@@ -1,0 +1,19 @@
+<x-layouts.app titulo="Técnicos">
+    <div class="mb-4 flex"><a href="{{ route('tecnicos.create') }}" class="btn-primary btn-sm ml-auto">+ Técnico</a></div>
+    <div class="card overflow-x-auto">
+        <table class="tabla">
+            <thead><tr><th>Técnico</th><th>Especialidad</th><th>Teléfono</th><th>Usuario</th><th class="num">Comisión M.O.</th><th class="num">Órdenes abiertas</th></tr></thead>
+            <tbody>
+            @forelse ($tecnicos as $t)
+                <tr class="{{ $t->activo ? '' : 'opacity-50' }}">
+                    <td><a href="{{ route('tecnicos.edit', $t) }}" class="link">{{ $t->nombre }}</a></td><td>{{ $t->especialidad }}</td><td>{{ $t->telefono }}</td>
+                    <td class="text-xs">{{ $t->user?->email ?? '—' }}</td><td class="num">{{ $t->comision_pct + 0 }} %</td>
+                    <td class="num"><a href="{{ route('ordenes.index', ['tecnico' => $t->id]) }}" class="link">{{ $t->abiertas_count }}</a></td>
+                </tr>
+            @empty
+                <tr><td colspan="6" class="py-8 text-center text-espresso-600">Sin técnicos.</td></tr>
+            @endforelse
+            </tbody>
+        </table>
+    </div>
+</x-layouts.app>

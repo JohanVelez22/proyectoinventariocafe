@@ -1,0 +1,71 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+
+/* Paleta: espresso (marrón profundo), crema (fondo), cobre (acento de acción) */
+@theme {
+    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+    --color-espresso-950: #1c120d;
+    --color-espresso-900: #2a1b13;
+    --color-espresso-800: #3b271c;
+    --color-espresso-700: #553a2b;
+    --color-espresso-600: #73513d;
+    --color-crema-50: #fbf8f4;
+    --color-crema-100: #f5efe6;
+    --color-crema-200: #eadfce;
+    --color-crema-300: #dccbb2;
+    --color-cobre-500: #c0712f;
+    --color-cobre-600: #a85d22;
+    --color-cobre-700: #8a4a19;
+}
+
+@layer base {
+    body { @apply bg-crema-50 text-espresso-900 antialiased; }
+    [x-cloak] { display: none !important; }
+    /* En móvil: los hijos de grid pueden encogerse y las tablas sueltas en tarjetas hacen scroll propio */
+    .grid > * { min-width: 0; }
+    @media (max-width: 767px) { .card > .tabla { display: block; overflow-x: auto; } }
+    label { @apply text-sm font-medium text-espresso-700; }
+}
+
+@utility card {
+    @apply rounded-xl border border-crema-200 bg-white shadow-[0_1px_2px_rgb(28_18_13/0.04)];
+}
+
+@utility btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition focus-visible:ring-2 focus-visible:ring-cobre-500/40 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50;
+}
+
+@layer components {
+    .card-h { @apply flex items-center justify-between gap-3 border-b border-crema-200 px-5 py-3; }
+    .card-t { @apply text-sm font-semibold tracking-wide text-espresso-800 uppercase; }
+
+    .input { @apply mt-1 block w-full rounded-lg border border-crema-300 bg-white px-3 py-2 text-sm text-espresso-900 shadow-xs placeholder:text-espresso-600/50 focus:border-cobre-500 focus:ring-2 focus:ring-cobre-500/20 focus:outline-none disabled:bg-crema-100; }
+    .input-sm { @apply rounded-md border border-crema-300 bg-white px-2 py-1 text-sm focus:border-cobre-500 focus:ring-2 focus:ring-cobre-500/20 focus:outline-none; }
+
+    .btn-primary { @apply btn bg-cobre-600 text-white hover:bg-cobre-700; }
+    .btn-dark { @apply btn bg-espresso-900 text-crema-50 hover:bg-espresso-800; }
+    .btn-light { @apply btn border border-crema-300 bg-white text-espresso-800 hover:bg-crema-100; }
+    .btn-danger { @apply btn border border-red-200 bg-white text-red-700 hover:bg-red-50; }
+    .btn-sm { @apply px-2.5 py-1 text-xs; }
+
+    .tabla { @apply w-full text-sm; }
+    .tabla thead th { @apply border-b border-crema-200 bg-crema-100/60 px-3 py-2 text-left text-xs font-semibold tracking-wide text-espresso-600 uppercase; }
+    .tabla tbody td { @apply border-b border-crema-100 px-3 py-2 align-middle; }
+    .tabla tbody tr:hover td { @apply bg-crema-50; }
+    .num { @apply text-right tabular-nums whitespace-nowrap; }
+
+    .badge { @apply inline-flex items-center rounded-full px-2 py-0.5 text-xs font-semibold whitespace-nowrap; }
+    .link { @apply font-medium text-cobre-700 hover:text-cobre-600 hover:underline; }
+    .kpi { @apply card p-4; }
+    .kpi-l { @apply text-xs font-semibold tracking-wide text-espresso-600 uppercase; }
+    .kpi-v { @apply mt-1 text-2xl font-semibold tabular-nums text-espresso-950; }
+}
+
+@media print {
+    .no-print { display: none !important; }
+    body { background: white; }
+}

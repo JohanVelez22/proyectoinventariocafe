@@ -1,0 +1,86 @@
+<?php
+
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\BusquedaController;
+use App\Http\Controllers\ClienteController;
+use App\Http\Controllers\ConfiguracionController;
+use App\Http\Controllers\ConsultaController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\ImportacionController;
+use App\Http\Controllers\MaquinaController;
+use App\Http\Controllers\OrdenServicioController;
+use App\Http\Controllers\ProductoController;
+use App\Http\Controllers\ProveedorController;
+use App\Http\Controllers\ReporteController;
+use App\Http\Controllers\ServicioController;
+use App\Http\Controllers\TecnicoController;
+use App\Http\Controllers\UsuarioController;
+use App\Http\Controllers\VentaController;
+use Illuminate\Support\Facades\Route;
+
+// Público
+Route::get('/login', [AuthController::class, 'form'])->name('login');
+Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
+Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+Route::get('/consulta', [ConsultaController::class, 'form'])->name('consulta');
+Route::post('/consulta', [ConsultaController::class, 'buscar'])->middleware('throttle:20,1')->name('consulta.buscar');
+
+Route::middleware(['auth', 'rol:vendedor,tecnico'])->group(function () {
+    Route::get('/', DashboardController::class)->name('dashboard');
+    Route::get('/buscar/productos', [BusquedaController::class, 'productos'])->name('buscar.productos');
+
+    // Inventario (consulta para todos)
+    Route::get('productos', [ProductoController::class, 'index'])->name('productos.index');
+    Route::get('productos/{producto}', [ProductoController::class, 'show'])->whereNumber('producto')->name('productos.show');
+
+    // Taller
+    Route::resource('maquinas', MaquinaController::class)->except(['destroy']);
+    Route::resource('ordenes', OrdenServicioController::class)->parameters(['ordenes' => 'orden'])->except(['destroy']);
+    Route::post('ordenes/{orden}/estado', [OrdenServicioController::class, 'estado'])->name('ordenes.estado');
+    Route::post('ordenes/{orden}/nota', [OrdenServicioController::class, 'nota'])->name('ordenes.nota');
+    Route::post('ordenes/{orden}/repuestos', [OrdenServicioController::class, 'agregarRepuesto'])->name('ordenes.repuestos.store');
+    Route::delete('ordenes/{orden}/repuestos/{repuesto}', [OrdenServicioController::class, 'quitarRepuesto'])->name('ordenes.repuestos.destroy');
+    Route::post('ordenes/{orden}/trabajos', [OrdenServicioController::class, 'agregarTrabajo'])->name('ordenes.trabajos.store');
+    Route::delete('ordenes/{orden}/trabajos/{trabajo}', [OrdenServicioController::class, 'quitarTrabajo'])->name('ordenes.trabajos.destroy');
+    Route::post('ordenes/{orden}/pagos', [OrdenServicioController::class, 'pago'])->name('ordenes.pagos.store');
+    Route::get('ordenes/{orden}/imprimir', [OrdenServicioController::class, 'imprimir'])->name('ordenes.imprimir');
+
+    // Clientes (técnicos también registran clientes al recibir máquinas)
+    Route::resource('clientes', ClienteController::class)->except(['destroy']);
+});
+
+Route::middleware(['auth', 'rol:vendedor'])->group(function () {
+    Route::resource('ventas', VentaController::class)->only(['index', 'create', 'store', 'show']);
+    Route::post('ventas/{venta}/pagos', [VentaController::class, 'pago'])->name('ventas.pagos.store');
+    Route::post('ventas/{venta}/anular', [VentaController::class, 'anular'])->name('ventas.anular');
+    Route::get('ventas/{venta}/imprimir', [VentaController::class, 'imprimir'])->name('ventas.imprimir');
+});
+
+Route::middleware(['auth', 'rol:admin'])->group(function () {
+    Route::get('productos/crear', [ProductoController::class, 'create'])->name('productos.create');
+    Route::post('productos', [ProductoController::class, 'store'])->name('productos.store');
+    Route::get('productos/{producto}/editar', [ProductoController::class, 'edit'])->name('productos.edit');
+    Route::put('productos/{producto}', [ProductoController::class, 'update'])->name('productos.update');
+    Route::post('productos/{producto}/ajuste', [ProductoController::class, 'ajuste'])->name('productos.ajuste');
+    Route::get('inventario/exportar', [ProductoController::class, 'exportar'])->name('productos.exportar');
+
+    Route::resource('proveedores', ProveedorController::class)->parameters(['proveedores' => 'proveedor'])->except(['show', 'destroy']);
+    Route::resource('tecnicos', TecnicoController::class)->except(['show', 'destroy']);
+    Route::resource('servicios', ServicioController::class)->except(['show', 'destroy']);
+
+    Route::resource('importaciones', ImportacionController::class)->parameters(['importaciones' => 'importacion'])->except(['destroy']);
+    Route::post('importaciones/{importacion}/items', [ImportacionController::class, 'agregarItem'])->name('importaciones.items.store');
+    Route::put('importaciones/{importacion}/items', [ImportacionController::class, 'actualizarItems'])->name('importaciones.items.update');
+    Route::delete('importaciones/{importacion}/items/{item}', [ImportacionController::class, 'quitarItem'])->name('importaciones.items.destroy');
+    Route::post('importaciones/{importacion}/pegar', [ImportacionController::class, 'pegar'])->name('importaciones.pegar');
+    Route::post('importaciones/{importacion}/recibir', [ImportacionController::class, 'recibir'])->name('importaciones.recibir');
+    Route::post('importaciones/{importacion}/anular', [ImportacionController::class, 'anular'])->name('importaciones.anular');
+    Route::get('importaciones/{importacion}/exportar', [ImportacionController::class, 'exportar'])->name('importaciones.exportar');
+
+    Route::get('reportes', [ReporteController::class, 'index'])->name('reportes');
+
+    Route::get('configuracion', [ConfiguracionController::class, 'index'])->name('configuracion');
+    Route::put('configuracion', [ConfiguracionController::class, 'guardar'])->name('configuracion.guardar');
+    Route::put('configuracion/listas', [ConfiguracionController::class, 'listas'])->name('configuracion.listas');
+    Route::resource('usuarios', UsuarioController::class)->except(['show', 'destroy']);
+});
