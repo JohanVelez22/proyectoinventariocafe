@@ -1,7 +1,7 @@
 <x-layouts.app titulo="Nueva venta">
     <form method="POST" action="{{ route('ventas.store') }}"
           x-data="venta({ clienteId: '{{ old('cliente_id', $clienteId) }}', listaId: '{{ old('lista_precio_id', $clientes->firstWhere('id', $clienteId)?->lista_precio_id ?? $listas->first()->id) }}', clientes: @js($clientes) })"
-          @keydown.enter.prevent="" class="grid gap-6 lg:grid-cols-[1fr_22rem]">
+          @keydown.enter="$event.target.tagName === 'INPUT' && $event.preventDefault()" class="grid gap-6 lg:grid-cols-[1fr_22rem]">
         @csrf
         <div class="space-y-4">
             <section class="card grid gap-4 p-5 sm:grid-cols-[1fr_16rem]">
@@ -15,7 +15,7 @@
                 </div>
                 <div>
                     <label>Lista de precio</label>
-                    <select name="lista_precio_id" x-model="listaId" @change="repreciar()" class="input">
+                    <select name="lista_precio_id" x-ref="lista" x-model="listaId" @change="repreciar()" class="input">
                         @foreach ($listas as $l)<option value="{{ $l->id }}">{{ $l->nombre }}</option>@endforeach
                     </select>
                     <p class="mt-1 text-xs text-espresso-600">Se toma del tipo de cliente; puede cambiarla.</p>
@@ -50,7 +50,7 @@
                                 <td class="num"><input type="number" step="100" min="0" :name="`items[${i}][precio_unitario]`" x-model="l.precio_unitario" class="input-sm w-28 text-right">
                                     <p class="text-xs text-amber-700" x-show="Number(l.precio_unitario) !== Number(l.precio_lista)">Lista: <span x-text="pesos(l.precio_lista)"></span></p></td>
                                 <td class="num font-semibold" x-text="pesos(l.cantidad * l.precio_unitario)"></td>
-                                <td><button type="button" @click="quitar(i)" class="text-red-600 hover:underline">✕</button></td>
+                                <td><button type="button" @click="quitar(i)" class="btn-icon" aria-label="Quitar"><x-icono n="x" class="size-4" /></button></td>
                             </tr>
                         </template>
                         <tr x-show="!lineas.length"><td colspan="5" class="py-8 text-center text-espresso-600">Busque un producto para empezar.</td></tr>

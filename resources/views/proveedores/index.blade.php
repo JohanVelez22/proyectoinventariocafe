@@ -1,9 +1,12 @@
 <x-layouts.app titulo="Proveedores">
-    <form class="card mb-4 grid gap-3 p-4 sm:grid-cols-[1fr_auto_auto]">
+    <form class="card mb-4 grid gap-3 p-4 sm:grid-cols-[1fr_auto]">
         <input name="q" value="{{ request('q') }}" class="input mt-0" placeholder="Buscar proveedor…">
-        <button class="btn-dark">Buscar</button>
-        <a href="{{ route('proveedores.create') }}" class="btn-primary">+ Proveedor</a>
+        <button class="btn-dark"><x-icono n="buscar" class="size-4" /> Buscar</button>
     </form>
+    <x-encabezado :texto="\App\Support\Formato::cuenta($proveedores->total(), 'proveedor', 'proveedores')">
+        <x-exportar conjunto="proveedores" />
+        <a href="{{ route('proveedores.create') }}" class="btn-primary btn-sm"><x-icono n="mas" class="size-4" /> Proveedor</a>
+    </x-encabezado>
     <div class="card overflow-x-auto">
         <table class="tabla">
             <thead><tr><th>Proveedor</th><th>Tipo</th><th>País</th><th>Moneda</th><th>Contacto</th><th class="num">Productos</th><th class="num">Importaciones</th></tr></thead>

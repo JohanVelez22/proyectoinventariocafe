@@ -76,6 +76,11 @@ class OrdenServicioService
                 $orden->repuestos()->delete();
                 $orden->trabajos()->delete();
                 $this->recalcular($orden);
+                $abonado = (float) $orden->pagos()->where('anulado', false)->sum('monto');
+                if ($abonado > 0) {
+                    $orden->pagos()->update(['anulado' => true]);
+                    $this->evento($orden, 'pago', 'Abonos anulados por cancelación: devolver '.Formato::pesos($abonado).' al cliente.');
+                }
             }
             $orden->update(['estado' => $nuevo]);
             $this->evento($orden, 'estado', $nota ?: 'Cambio de estado a '.OrdenServicio::ESTADOS[$nuevo].'.', $anterior, $nuevo);
@@ -113,6 +118,7 @@ class OrdenServicioService
 
         return DB::transaction(function () use ($orden, $producto, $cantidad, $precio) {
             $precio ??= $this->precios->precio($producto, $orden->listaPrecio);
+            app(VentaService::class)->validarPiso($producto, $precio, $orden->listaPrecio);
             $mov = $this->inventario->salida($producto, $cantidad, 'salida_servicio', $orden, $orden->numero);
             $r = $orden->repuestos()->create([
                 'producto_id' => $producto->id,

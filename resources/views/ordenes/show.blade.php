@@ -8,8 +8,9 @@
         @if ($orden->ordenOriginal)<a href="{{ route('ordenes.show', $orden->ordenOriginal) }}" class="badge bg-violet-100 text-violet-800">Reingreso en garantía de {{ $orden->ordenOriginal->numero }}</a>@endif
         <span class="text-sm text-espresso-600">Código de consulta: <b class="font-mono tracking-wider">{{ $orden->codigo_consulta }}</b></span>
         <div class="ml-auto flex gap-2">
-            <a href="{{ route('ordenes.imprimir', $orden) }}" target="_blank" class="btn-light btn-sm">Imprimir</a>
-            <a href="{{ route('ordenes.edit', $orden) }}" class="btn-light btn-sm">Editar diagnóstico</a>
+            <a href="{{ route('ordenes.imprimir', $orden) }}" target="_blank" class="btn-light btn-sm"><x-icono n="imprimir" class="size-4" /> Imprimir</a>
+            <a href="{{ route('ordenes.pdf', $orden) }}" class="btn-light btn-sm"><x-icono n="pdf" class="size-4" /> PDF</a>
+            <a href="{{ route('ordenes.edit', $orden) }}" class="btn-light btn-sm"><x-icono n="editar" class="size-4" /> Editar</a>
         </div>
     </div>
 
@@ -48,7 +49,7 @@
                     <tbody>
                     @forelse ($orden->trabajos as $t)
                         <tr><td>{{ $t->descripcion }}<p class="text-xs text-espresso-600">{{ $t->tecnico?->nombre }}</p></td><td class="num">{{ F::num($t->cantidad, 2) }} × {{ F::pesos($t->valor_unitario) }}</td><td class="num font-semibold">{{ F::pesos($t->total) }}</td>
-                            <td class="w-8">@if ($abierta)<form method="POST" action="{{ route('ordenes.trabajos.destroy', [$orden, $t]) }}">@csrf @method('DELETE')<button class="text-red-600" title="Quitar">✕</button></form>@endif</td></tr>
+                            <td class="w-8">@if ($abierta)<form method="POST" action="{{ route('ordenes.trabajos.destroy', [$orden, $t]) }}">@csrf @method('DELETE')<button class="btn-icon" title="Quitar" aria-label="Quitar"><x-icono n="x" class="size-4" /></button></form>@endif</td></tr>
                     @empty
                         <tr><td colspan="4" class="py-4 text-center text-espresso-600">Sin mano de obra registrada.</td></tr>
                     @endforelse
@@ -76,7 +77,7 @@
                     @forelse ($orden->repuestos as $r)
                         <tr><td class="font-mono text-xs"><a href="{{ route('productos.show', $r->producto_id) }}" class="link">{{ $r->producto->codigo }}</a></td><td>{{ $r->descripcion }}</td>
                             <td class="num">{{ F::num($r->cantidad, 2) }} × {{ F::pesos($r->precio_unitario) }}</td><td class="num font-semibold">{{ F::pesos($r->total) }}</td>
-                            <td class="w-8">@if ($abierta)<form method="POST" action="{{ route('ordenes.repuestos.destroy', [$orden, $r]) }}" onsubmit="return confirm('¿Devolver este repuesto al inventario?')">@csrf @method('DELETE')<button class="text-red-600" title="Devolver al inventario">✕</button></form>@endif</td></tr>
+                            <td class="w-8">@if ($abierta)<form method="POST" action="{{ route('ordenes.repuestos.destroy', [$orden, $r]) }}" data-titulo="¿Devolver el repuesto?" data-confirmar="Se quita de la orden y vuelve al inventario.">@csrf @method('DELETE')<button class="btn-icon" title="Devolver al inventario" aria-label="Devolver al inventario"><x-icono n="x" class="size-4" /></button></form>@endif</td></tr>
                     @empty
                         <tr><td colspan="5" class="py-4 text-center text-espresso-600">Sin repuestos.</td></tr>
                     @endforelse
@@ -146,7 +147,9 @@
             @if ($abierta)
                 <section class="card p-5">
                     <h2 class="card-t">Cambiar estado</h2>
-                    <form method="POST" action="{{ route('ordenes.estado', $orden) }}" class="mt-3 space-y-2" onsubmit="return this.estado.value !== 'cancelada' || confirm('¿Cancelar la orden? Los repuestos vuelven al inventario.')">
+                    <form method="POST" action="{{ route('ordenes.estado', $orden) }}" class="mt-3 space-y-2" x-data="{ estado: '' }" x-init="estado = $el.querySelector('select').value" @change="estado = $event.target.value ?? estado"
+                          :data-confirmar="estado === 'cancelada' ? 'Los repuestos vuelven al inventario y los abonos se anulan.' : (estado === 'entregada' ? 'Se cierra la orden, empieza la garantía y ya no se podrá modificar.' : null)"
+                          :data-titulo="estado === 'cancelada' ? '¿Cancelar la orden?' : '¿Entregar la máquina?'" :data-peligro="estado === 'cancelada' ? '' : null">
                         @csrf
                         @php
                             $claves = array_keys(\App\Models\OrdenServicio::ESTADOS);
@@ -166,7 +169,7 @@
                 <div class="card-h"><h2 class="card-t">Abonos</h2></div>
                 <ul class="divide-y divide-crema-100 text-sm">
                     @forelse ($orden->pagos as $p)
-                        <li class="flex justify-between px-5 py-2 {{ $p->anulado ? 'line-through opacity-50' : '' }}"><span>{{ $p->fecha->format('d/m/Y') }} · {{ \App\Models\Pago::METODOS[$p->metodo] ?? $p->metodo }}</span><b>{{ F::pesos($p->monto) }}</b></li>
+                        <x-pago :pago="$p" />
                     @empty
                         <li class="px-5 py-3 text-espresso-600">Sin abonos.</li>
                     @endforelse

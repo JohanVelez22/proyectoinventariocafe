@@ -1,10 +1,13 @@
 <x-layouts.app titulo="Máquinas de clientes">
-    <form class="card mb-4 grid gap-3 p-4 sm:grid-cols-[1fr_auto_auto_auto]">
+    <form class="card mb-4 grid items-center gap-3 p-4 sm:grid-cols-[1fr_auto_auto]">
         <input name="q" value="{{ request('q') }}" class="input mt-0" placeholder="Marca, modelo, serie o cliente…">
-        <label class="flex items-center gap-2 font-normal"><input type="checkbox" name="preventivo" value="1" @checked(request('preventivo'))> Preventivo en 30 días</label>
-        <button class="btn-dark">Filtrar</button>
-        <a href="{{ route('maquinas.create') }}" class="btn-primary">+ Máquina</a>
+        <label class="flex h-[42px] items-center gap-2 px-1 font-normal"><input type="checkbox" name="preventivo" value="1" @checked(request('preventivo'))> Preventivo en 30 días</label>
+        <button class="btn-dark"><x-icono n="buscar" class="size-4" /> Filtrar</button>
     </form>
+    <x-encabezado :texto="\App\Support\Formato::cuenta($maquinas->total(), 'máquina', 'máquinas')">
+        <x-exportar conjunto="maquinas" />
+        <a href="{{ route('maquinas.create') }}" class="btn-primary btn-sm"><x-icono n="mas" class="size-4" /> Máquina</a>
+    </x-encabezado>
     <div class="card overflow-x-auto">
         <table class="tabla">
             <thead><tr><th>Máquina</th><th>Tipo</th><th>Serie</th><th>Cliente</th><th class="num">Órdenes</th><th>Próx. mantenimiento</th></tr></thead>

@@ -1,6 +1,6 @@
 @php use App\Support\Formato as F; @endphp
 <x-layouts.app titulo="Órdenes de servicio">
-    <form class="card mb-4 grid gap-3 p-4 sm:grid-cols-[1fr_auto_auto_auto_auto]">
+    <form class="card mb-4 grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-[1fr_14rem_14rem_auto]">
         <input name="q" value="{{ request('q') }}" class="input mt-0" placeholder="Número, cliente, marca o serie…">
         <select name="estado" class="input mt-0">
             <option value="abiertas">Abiertas</option>
@@ -11,9 +11,12 @@
             <option value="">Todos los técnicos</option>
             @foreach ($tecnicos as $t)<option value="{{ $t->id }}" @selected(request('tecnico') == $t->id)>{{ $t->nombre }}</option>@endforeach
         </select>
-        <button class="btn-dark">Filtrar</button>
-        <a href="{{ route('ordenes.create') }}" class="btn-primary">+ Orden</a>
+        <button class="btn-dark"><x-icono n="buscar" class="size-4" /> Filtrar</button>
     </form>
+    <x-encabezado :texto="F::cuenta($ordenes->total(), 'orden', 'órdenes')">
+        <x-exportar conjunto="ordenes" />
+        <a href="{{ route('ordenes.create') }}" class="btn-primary btn-sm"><x-icono n="mas" class="size-4" /> Orden</a>
+    </x-encabezado>
     <div class="card overflow-x-auto">
         <table class="tabla">
             <thead><tr><th>Orden</th><th>Ingreso</th><th>Cliente</th><th>Máquina</th><th>Técnico</th><th>Estado</th><th class="num">Total</th><th class="num">Saldo</th></tr></thead>

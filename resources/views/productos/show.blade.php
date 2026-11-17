@@ -60,7 +60,7 @@
     </div>
 
     <section class="card mt-6">
-        <div class="card-h"><h2 class="card-t">Kardex (movimientos)</h2></div>
+        <div class="card-h"><h2 class="card-t">Kardex (movimientos)</h2><x-exportar conjunto="kardex" :params="['producto' => $producto->id]" /></div>
         <div class="overflow-x-auto">
             <table class="tabla">
                 <thead><tr><th>Fecha</th><th>Movimiento</th><th>Referencia</th><th class="num">Cantidad</th><th class="num">Saldo</th>@if ($admin)<th class="num">Costo unit.</th><th class="num">Costo prom.</th>@endif<th>Usuario</th></tr></thead>

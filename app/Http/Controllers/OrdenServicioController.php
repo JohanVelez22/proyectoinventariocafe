@@ -96,9 +96,16 @@ class OrdenServicioController extends Controller
             'garantia_dias' => 'required|integer|min:0|max:365',
         ]);
         $d['descuento'] = (float) ($d['descuento'] ?? 0);
-        $cambios = array_keys(array_diff_assoc(array_map('strval', $d), array_map('strval', $orden->only(array_keys($d)))));
-        $orden->update($d);
-        $this->servicio->recalcular($orden);
+        if (! $orden->abierta) {
+            // Orden cerrada: solo se corrigen textos; nada que altere lo ya cobrado o la garantía otorgada
+            $d = array_intersect_key($d, array_flip(['diagnostico', 'trabajo_realizado', 'recomendaciones', 'accesorios_recibidos']));
+        }
+        $orden->fill($d);
+        $cambios = array_keys($orden->getDirty());
+        $orden->save();
+        if ($orden->abierta) {
+            $this->servicio->recalcular($orden);
+        }
         if ($cambios) {
             $this->servicio->evento($orden, 'nota', 'Datos actualizados: '.implode(', ', str_replace('_', ' ', $cambios)).'.');
         }

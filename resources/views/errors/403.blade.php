@@ -1,0 +1,1 @@
+@include('errors.plantilla', ['codigo' => '403', 'titulo' => 'Sin permiso', 'mensaje' => (isset($exception) && $exception->getMessage()) ? $exception->getMessage() : 'Su rol no tiene acceso a esta sección. Si lo necesita, pídaselo al administrador.'])

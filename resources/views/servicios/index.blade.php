@@ -1,6 +1,6 @@
 @php use App\Support\Formato as F; @endphp
 <x-layouts.app titulo="Tarifas de mano de obra">
-    <div class="mb-4 flex items-center"><p class="text-sm text-espresso-600">Catálogo que se elige al registrar la mano de obra en una orden.</p><a href="{{ route('servicios.create') }}" class="btn-primary btn-sm ml-auto">+ Servicio</a></div>
+    <x-encabezado texto="Catálogo que se elige al registrar la mano de obra en una orden."><a href="{{ route('servicios.create') }}" class="btn-primary btn-sm"><x-icono n="mas" class="size-4" /> Servicio</a></x-encabezado>
     <div class="card overflow-x-auto">
         <table class="tabla">
             <thead><tr><th>Servicio</th><th class="num">Tarifa</th><th class="num">Próximo preventivo</th></tr></thead>

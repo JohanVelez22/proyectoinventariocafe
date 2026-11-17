@@ -17,8 +17,8 @@ class VentaController extends Controller
         $ventas = Venta::with('cliente', 'pagos', 'listaPrecio')
             ->when($request->q, fn ($q, $t) => $q->where(fn ($w) => $w->where('numero', 'like', "%$t%")
                 ->orWhereHas('cliente', fn ($c) => $c->where('nombre', 'like', "%$t%"))))
-            ->when($request->desde, fn ($q, $d) => $q->where('fecha', '>=', $d))
-            ->when($request->hasta, fn ($q, $d) => $q->where('fecha', '<=', $d))
+            ->when($request->desde, fn ($q, $d) => $q->whereDate('fecha', '>=', $d))
+            ->when($request->hasta, fn ($q, $d) => $q->whereDate('fecha', '<=', $d))
             ->latest('id')->paginate(25)->withQueryString();
 
         return view('ventas.index', compact('ventas'));

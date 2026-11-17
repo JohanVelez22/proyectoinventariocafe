@@ -1,5 +1,5 @@
 <x-layouts.app titulo="Usuarios">
-    <div class="mb-4 flex"><a href="{{ route('usuarios.create') }}" class="btn-primary btn-sm ml-auto">+ Usuario</a></div>
+    <x-encabezado :texto="\App\Support\Formato::cuenta($usuarios->count(), 'usuario', 'usuarios')"><a href="{{ route('usuarios.create') }}" class="btn-primary btn-sm"><x-icono n="mas" class="size-4" /> Usuario</a></x-encabezado>
     <div class="card overflow-x-auto">
         <table class="tabla">
             <thead><tr><th>Nombre</th><th>Correo</th><th>Rol</th><th>Estado</th></tr></thead>

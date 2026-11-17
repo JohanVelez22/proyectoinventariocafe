@@ -6,12 +6,15 @@ use App\Http\Controllers\ClienteController;
 use App\Http\Controllers\ConfiguracionController;
 use App\Http\Controllers\ConsultaController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\ExportacionController;
 use App\Http\Controllers\ImportacionController;
 use App\Http\Controllers\MaquinaController;
 use App\Http\Controllers\OrdenServicioController;
+use App\Http\Controllers\PagoController;
 use App\Http\Controllers\ProductoController;
 use App\Http\Controllers\ProveedorController;
 use App\Http\Controllers\ReporteController;
+use App\Http\Controllers\RespaldoController;
 use App\Http\Controllers\ServicioController;
 use App\Http\Controllers\TecnicoController;
 use App\Http\Controllers\UsuarioController;
@@ -28,6 +31,12 @@ Route::post('/consulta', [ConsultaController::class, 'buscar'])->middleware('thr
 Route::middleware(['auth', 'rol:vendedor,tecnico'])->group(function () {
     Route::get('/', DashboardController::class)->name('dashboard');
     Route::get('/buscar/productos', [BusquedaController::class, 'productos'])->name('buscar.productos');
+    Route::get('/buscar', [BusquedaController::class, 'global'])->name('buscar.global');
+
+    // Exportaciones (cada conjunto valida su propio permiso: costos e importaciones solo admin)
+    Route::get('exportar/{conjunto}/{formato}', [ExportacionController::class, 'listado'])->name('exportar')
+        ->whereIn('formato', ['excel', 'pdf']);
+    Route::get('ordenes/{orden}/pdf', [ExportacionController::class, 'orden'])->name('ordenes.pdf');
 
     // Inventario (consulta para todos)
     Route::get('productos', [ProductoController::class, 'index'])->name('productos.index');
@@ -54,6 +63,7 @@ Route::middleware(['auth', 'rol:vendedor'])->group(function () {
     Route::post('ventas/{venta}/pagos', [VentaController::class, 'pago'])->name('ventas.pagos.store');
     Route::post('ventas/{venta}/anular', [VentaController::class, 'anular'])->name('ventas.anular');
     Route::get('ventas/{venta}/imprimir', [VentaController::class, 'imprimir'])->name('ventas.imprimir');
+    Route::get('ventas/{venta}/pdf', [ExportacionController::class, 'venta'])->name('ventas.pdf');
 });
 
 Route::middleware(['auth', 'rol:admin'])->group(function () {
@@ -62,7 +72,6 @@ Route::middleware(['auth', 'rol:admin'])->group(function () {
     Route::get('productos/{producto}/editar', [ProductoController::class, 'edit'])->name('productos.edit');
     Route::put('productos/{producto}', [ProductoController::class, 'update'])->name('productos.update');
     Route::post('productos/{producto}/ajuste', [ProductoController::class, 'ajuste'])->name('productos.ajuste');
-    Route::get('inventario/exportar', [ProductoController::class, 'exportar'])->name('productos.exportar');
 
     Route::resource('proveedores', ProveedorController::class)->parameters(['proveedores' => 'proveedor'])->except(['show', 'destroy']);
     Route::resource('tecnicos', TecnicoController::class)->except(['show', 'destroy']);
@@ -75,8 +84,13 @@ Route::middleware(['auth', 'rol:admin'])->group(function () {
     Route::post('importaciones/{importacion}/pegar', [ImportacionController::class, 'pegar'])->name('importaciones.pegar');
     Route::post('importaciones/{importacion}/recibir', [ImportacionController::class, 'recibir'])->name('importaciones.recibir');
     Route::post('importaciones/{importacion}/anular', [ImportacionController::class, 'anular'])->name('importaciones.anular');
-    Route::get('importaciones/{importacion}/exportar', [ImportacionController::class, 'exportar'])->name('importaciones.exportar');
 
+    Route::post('pagos/{pago}/anular', [PagoController::class, 'anular'])->name('pagos.anular');
+    Route::get('respaldos', [RespaldoController::class, 'index'])->name('respaldos.index');
+    Route::post('respaldos', [RespaldoController::class, 'crear'])->name('respaldos.crear');
+    Route::post('respaldos/restaurar', [RespaldoController::class, 'restaurar'])->name('respaldos.restaurar');
+    Route::get('respaldos/{nombre}', [RespaldoController::class, 'descargar'])->name('respaldos.descargar');
+    Route::delete('respaldos/{nombre}', [RespaldoController::class, 'eliminar'])->name('respaldos.eliminar');
     Route::get('reportes', [ReporteController::class, 'index'])->name('reportes');
 
     Route::get('configuracion', [ConfiguracionController::class, 'index'])->name('configuracion');

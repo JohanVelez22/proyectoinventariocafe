@@ -5,80 +5,134 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>{{ isset($titulo) ? $titulo.' · ' : '' }}Ricambio Caffè</title>
+    <title>{{ $titulo ? $titulo.' · ' : '' }}Ricambio Caffè</title>
+    @include('partials.tema')
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="min-h-screen" x-data="{ menu: false }">
+<body x-data="{ menu: false }" @keydown.window.ctrl.k.prevent="$refs.buscador?.focus()">
 @php
     $u = auth()->user();
     $nav = [
-        ['Panel', 'dashboard', 'dashboard', null],
-        ['Ventas', 'ventas.index', 'ventas.*', 'vendedor'],
-        ['Órdenes de servicio', 'ordenes.index', 'ordenes.*', 'tecnico'],
-        ['Máquinas', 'maquinas.index', 'maquinas.*', 'tecnico'],
-        ['Clientes', 'clientes.index', 'clientes.*', 'tecnico'],
-        ['Inventario', 'productos.index', 'productos.*', null],
-        ['Importaciones', 'importaciones.index', 'importaciones.*', 'admin'],
-        ['Proveedores', 'proveedores.index', 'proveedores.*', 'admin'],
-        ['Técnicos', 'tecnicos.index', 'tecnicos.*', 'admin'],
-        ['Tarifas de servicio', 'servicios.index', 'servicios.*', 'admin'],
-        ['Reportes', 'reportes', 'reportes', 'admin'],
-        ['Configuración', 'configuracion', 'configuracion', 'admin'],
-        ['Usuarios', 'usuarios.index', 'usuarios.*', 'admin'],
+        'Operación' => [
+            ['Panel', 'dashboard', 'dashboard', null, 'panel'],
+            ['Ventas', 'ventas.index', 'ventas.*', 'vendedor', 'venta'],
+            ['Órdenes de servicio', 'ordenes.index', 'ordenes.*', 'tecnico', 'orden'],
+            ['Máquinas', 'maquinas.index', 'maquinas.*', 'tecnico', 'maquina'],
+            ['Clientes', 'clientes.index', 'clientes.*', 'tecnico', 'cliente'],
+        ],
+        'Inventario' => [
+            ['Repuestos', 'productos.index', 'productos.*', null, 'inventario'],
+            ['Importaciones', 'importaciones.index', 'importaciones.*', 'admin', 'importacion'],
+            ['Proveedores', 'proveedores.index', 'proveedores.*', 'admin', 'proveedor'],
+        ],
+        'Administración' => [
+            ['Técnicos', 'tecnicos.index', 'tecnicos.*', 'admin', 'tecnico'],
+            ['Tarifas de servicio', 'servicios.index', 'servicios.*', 'admin', 'tarifa'],
+            ['Reportes', 'reportes', 'reportes', 'admin', 'reporte'],
+            ['Respaldos', 'respaldos.index', 'respaldos.*', 'admin', 'respaldo'],
+            ['Configuración', 'configuracion', 'configuracion', 'admin', 'config'],
+            ['Usuarios', 'usuarios.index', 'usuarios.*', 'admin', 'usuario'],
+        ],
     ];
 @endphp
 
 <div class="flex min-h-screen">
     {{-- Barra lateral --}}
-    <aside class="no-print fixed inset-y-0 left-0 z-40 w-64 -translate-x-full bg-espresso-950 text-crema-200 transition lg:static lg:translate-x-0"
+    <aside class="no-print fixed inset-y-0 left-0 z-40 flex w-64 -translate-x-full flex-col bg-barra/95 text-[#eadfce] backdrop-blur-xl transition-transform duration-200 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0"
            :class="menu && 'translate-x-0'">
-        <div class="flex h-16 items-center gap-3 border-b border-white/10 px-5">
-            <svg viewBox="0 0 32 32" class="h-8 w-8 text-cobre-500" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 12h17v7a7 7 0 0 1-7 7h-3a7 7 0 0 1-7-7v-7Z"/><path d="M23 14h2a3 3 0 0 1 0 6h-2"/><path d="M11 4c-1 2 1 3 0 5M16 4c-1 2 1 3 0 5"/></svg>
-            <div>
-                <p class="font-semibold leading-tight text-white">Ricambio Caffè</p>
-                <p class="text-xs text-crema-300/70">Inventario · Ventas · Taller</p>
+        <div class="flex h-16 shrink-0 items-center gap-3 border-b border-white/10 px-5">
+            <span class="grid size-9 place-items-center rounded-xl bg-[#a85d22] text-white shadow-lg shadow-black/30">
+                <svg viewBox="0 0 32 32" class="size-6" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 12h17v7a7 7 0 0 1-7 7h-3a7 7 0 0 1-7-7v-7Z"/><path d="M23 14h2a3 3 0 0 1 0 6h-2"/><path d="M11 4c-1 2 1 3 0 5M16 4c-1 2 1 3 0 5"/></svg>
+            </span>
+            <div class="leading-tight">
+                <p class="font-semibold text-white">Ricambio Caffè</p>
+                <p class="text-[11px] text-[#dccbb2]/70">Inventario · Ventas · Taller</p>
             </div>
         </div>
-        <nav class="space-y-0.5 p-3 text-sm">
-            @foreach ($nav as [$texto, $ruta, $patron, $rol])
-                @if (! $rol || $u->tieneRol($rol))
-                    <a href="{{ route($ruta) }}"
-                       class="block rounded-lg px-3 py-2 {{ request()->routeIs($patron) ? 'bg-cobre-600 font-semibold text-white' : 'hover:bg-white/5 hover:text-white' }}">{{ $texto }}</a>
+        <nav class="flex-1 space-y-5 overflow-y-auto px-3 py-4 text-sm">
+            @foreach ($nav as $grupo => $items)
+                @php $visibles = array_filter($items, fn ($i) => ! $i[3] || $u->tieneRol($i[3])); @endphp
+                @if ($visibles)
+                    <div>
+                        <p class="mb-1.5 px-3 text-[10px] font-semibold tracking-[0.14em] text-[#dccbb2]/45 uppercase">{{ $grupo }}</p>
+                        @foreach ($visibles as [$texto, $ruta, $patron, $rol, $icono])
+                            <a href="{{ route($ruta) }}"
+                               class="flex h-10 items-center gap-3 rounded-xl px-3 transition {{ request()->routeIs($patron) ? 'bg-[#a85d22] font-semibold text-white shadow-md shadow-black/25' : 'text-[#eadfce]/80 hover:bg-white/[0.06] hover:text-white' }}">
+                                <x-icono :n="$icono" class="size-[18px]" /> {{ $texto }}
+                            </a>
+                        @endforeach
+                    </div>
                 @endif
             @endforeach
         </nav>
+        <div class="shrink-0 border-t border-white/10 p-3">
+            <div class="flex items-center gap-3 rounded-xl px-2 py-2">
+                <span class="grid size-9 shrink-0 place-items-center rounded-full bg-white/10 text-sm font-semibold text-white">{{ mb_strtoupper(mb_substr($u->name, 0, 1)) }}</span>
+                <div class="min-w-0 flex-1 leading-tight">
+                    <p class="truncate text-sm font-medium text-white">{{ $u->name }}</p>
+                    <p class="text-[11px] text-[#dccbb2]/60">{{ \App\Models\User::ROLES[$u->rol] ?? $u->rol }}</p>
+                </div>
+                <form method="POST" action="{{ route('logout') }}">@csrf
+                    <button class="inline-flex size-8 items-center justify-center rounded-lg text-[#eadfce]/70 hover:bg-white/10 hover:text-white" title="Cerrar sesión" aria-label="Cerrar sesión"><x-icono n="salir" class="size-[18px]" /></button>
+                </form>
+            </div>
+        </div>
     </aside>
-    <div class="fixed inset-0 z-30 bg-black/40 lg:hidden" x-show="menu" x-cloak @click="menu=false"></div>
+    <div class="fixed inset-0 z-30 bg-black/40 backdrop-blur-sm lg:hidden" x-show="menu" x-cloak x-transition.opacity @click="menu=false"></div>
 
     <div class="flex min-w-0 flex-1 flex-col">
-        <header class="no-print sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-crema-200 bg-white/90 px-4 backdrop-blur lg:px-8">
-            <button class="btn-light btn-sm lg:hidden" @click="menu=true" aria-label="Abrir menú">☰</button>
-            <h1 class="truncate text-lg font-semibold text-espresso-950">{{ $titulo ?? '' }}</h1>
-            <div class="ml-auto flex items-center gap-2">
-                @if ($u->tieneRol('vendedor'))
-                    <a href="{{ route('ventas.create') }}" class="btn-primary btn-sm hidden sm:inline-flex">+ Venta</a>
-                @endif
-                <a href="{{ route('ordenes.create') }}" class="btn-dark btn-sm hidden sm:inline-flex">+ Orden</a>
-                <div class="hidden text-right text-xs sm:block">
-                    <p class="font-semibold">{{ $u->name }}</p>
-                    <p class="text-espresso-600">{{ \App\Models\User::ROLES[$u->rol] ?? $u->rol }}</p>
+        <header class="no-print sticky top-0 z-20 flex min-h-16 flex-wrap items-center gap-x-3 gap-y-2 border-b border-crema-200/70 px-4 py-3 backdrop-blur-xl md:flex-nowrap md:py-0 lg:px-8" style="background: color-mix(in srgb, var(--color-crema-50) 72%, transparent)">
+            <button class="btn-light btn-sm w-8 px-0 lg:hidden" @click="menu=true" aria-label="Abrir menú"><x-icono n="menu" class="size-4" /></button>
+            <h1 class="min-w-0 truncate text-lg font-semibold text-espresso-950">{{ $titulo ?? '' }}</h1>
+
+            {{-- Buscador global --}}
+            <div class="relative order-last w-full md:order-none md:ml-auto md:max-w-md" x-data="buscadorGlobal" @click.outside="abierto=false">
+                <x-icono n="buscar" class="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-espresso-600" />
+                <input x-ref="buscador" x-model="q" @input.debounce.250ms="buscar()" @focus="q.length > 1 && (abierto = true)"
+                       @keydown.down.prevent="mover(1)" @keydown.up.prevent="mover(-1)" @keydown.enter.prevent="ir()" @keydown.escape="abierto=false; $el.blur()"
+                       class="input mt-0 h-10 pr-16 pl-10" placeholder="Buscar repuesto, cliente, orden, serie…" autocomplete="off" aria-label="Buscador global">
+                <kbd class="pointer-events-none absolute hidden md:block top-1/2 right-3 -translate-y-1/2 rounded-md border border-crema-300 px-1.5 text-[10px] font-semibold text-espresso-600">Ctrl K</kbd>
+                <div x-show="abierto" x-cloak x-transition.opacity.duration.150ms class="menu-flotante top-12 right-0 left-0 max-h-[70vh] overflow-y-auto p-2">
+                    <template x-for="g in grupos" :key="g.grupo">
+                        <div class="mb-1">
+                            <p class="px-3 pt-2 pb-1 text-[10px] font-semibold tracking-wider text-espresso-600 uppercase" x-text="g.grupo"></p>
+                            <template x-for="it in g.items" :key="it.url">
+                                <a :href="it.url" class="menu-item" :class="posicion(it) === indice && 'bg-cobre-500/10 text-cobre-700'" @mouseenter="indice = posicion(it)">
+                                    <span class="min-w-0 flex-1"><span class="block truncate font-medium" x-text="it.titulo"></span><span class="block truncate text-xs text-espresso-600" x-text="it.detalle"></span></span>
+                                    <span class="text-xs font-semibold whitespace-nowrap text-espresso-600" x-text="it.extra"></span>
+                                </a>
+                            </template>
+                        </div>
+                    </template>
+                    <p x-show="!cargando && !grupos.length" class="px-3 py-4 text-center text-sm text-espresso-600">Sin resultados para "<span x-text="q"></span>"</p>
                 </div>
-                <form method="POST" action="{{ route('logout') }}">@csrf<button class="btn-light btn-sm">Salir</button></form>
+            </div>
+
+            <div class="ml-auto flex items-center gap-2 md:ml-0">
+                <button type="button" class="btn-light btn-sm w-8 px-0" @click="$store.tema.alternar()" :title="$store.tema.oscuro ? 'Modo claro' : 'Modo oscuro'" aria-label="Cambiar tema">
+                    <span x-show="!$store.tema.oscuro"><x-icono n="luna" class="size-4" /></span>
+                    <span x-show="$store.tema.oscuro" x-cloak><x-icono n="sol" class="size-4" /></span>
+                </button>
+                @if ($u->tieneRol('vendedor'))
+                    <a href="{{ route('ventas.create') }}" class="btn-primary btn-sm hidden sm:inline-flex"><x-icono n="mas" class="size-4" /> Venta</a>
+                @endif
+                <a href="{{ route('ordenes.create') }}" class="btn-dark btn-sm hidden sm:inline-flex"><x-icono n="mas" class="size-4" /> Orden</a>
             </div>
         </header>
 
         <main class="mx-auto w-full max-w-7xl flex-1 px-4 py-6 lg:px-8">
-            @if (session('ok'))
-                <div class="mb-4 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{{ session('ok') }}</div>
-            @endif
             @if ($errors->any())
-                <div class="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
-                    <ul class="list-inside list-disc">@foreach ($errors->all() as $e)<li>{{ $e }}</li>@endforeach</ul>
+                <div class="mb-5 flex gap-3 rounded-xl border border-red-200 bg-red-50/90 px-4 py-3 text-sm text-red-800 backdrop-blur" role="alert">
+                    <svg class="mt-0.5 size-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg>
+                    <ul class="space-y-0.5">@foreach ($errors->all() as $e)<li>{{ $e }}</li>@endforeach</ul>
                 </div>
             @endif
             {{ $slot }}
         </main>
     </div>
 </div>
+
+@include('partials.capas')
+<script>window.__avisos = @json(session('ok') ? [[session('ok'), 'ok']] : []);</script>
 </body>
 </html>

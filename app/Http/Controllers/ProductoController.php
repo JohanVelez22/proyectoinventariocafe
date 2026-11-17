@@ -8,7 +8,6 @@ use App\Models\ListaPrecio;
 use App\Models\Producto;
 use App\Models\Proveedor;
 use App\Services\InventarioService;
-use App\Services\PrecioService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -101,27 +100,6 @@ class ProductoController extends Controller
         });
 
         return back()->with('ok', 'Ajuste registrado en el kardex.');
-    }
-
-    /** Exporta el inventario con precios por lista en CSV (abre directo en Excel). */
-    public function exportar(PrecioService $precios)
-    {
-        $listas = ListaPrecio::activas()->get();
-
-        return response()->streamDownload(function () use ($listas, $precios) {
-            $out = fopen('php://output', 'w');
-            fwrite($out, "\xEF\xBB\xBF");
-            fputcsv($out, array_merge(['Código', 'Descripción', 'Categoría', 'Stock', 'Mínimo', 'Costo promedio', 'Valor inventario'],
-                $listas->pluck('nombre')->all()), ';');
-            Producto::activos()->with('categoria', 'precios')->orderBy('descripcion')->chunk(200, function ($ps) use ($out, $listas, $precios) {
-                foreach ($ps as $p) {
-                    fputcsv($out, array_merge([$p->codigo, $p->descripcion, $p->categoria?->nombre, $p->stock, $p->stock_minimo,
-                        round($p->costo_promedio), round($p->stock * $p->costo_promedio)],
-                        $listas->map(fn ($l) => $precios->precio($p, $l))->all()), ';');
-                }
-            });
-            fclose($out);
-        }, 'inventario_'.now()->format('Y-m-d').'.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
     }
 
     private function datosForm(Producto $producto): array

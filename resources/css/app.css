@@ -1,11 +1,19 @@
 @import 'tailwindcss';
+@import 'tom-select/dist/css/tom-select.css';
+@import 'flatpickr/dist/flatpickr.min.css';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 
-/* Paleta: espresso (marrón profundo), crema (fondo), cobre (acento de acción) */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ================================================================
+   Sistema visual "vidrio acrílico" (mismo lenguaje que control-mantenimiento)
+   con la paleta de la marca: espresso, crema y cobre.
+   Los colores son variables: el modo oscuro solo las redefine.
+   ================================================================ */
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
     --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
     --color-espresso-950: #1c120d;
@@ -20,50 +28,174 @@
     --color-cobre-500: #c0712f;
     --color-cobre-600: #a85d22;
     --color-cobre-700: #8a4a19;
+    --color-superficie: #ffffff;
+    --color-barra: #1c120d;
+}
+
+:root {
+    --vidrio: rgba(255, 255, 255, 0.62);
+    --vidrio-fuerte: rgba(255, 255, 255, 0.86);
+    --flotante: rgba(255, 253, 250, 0.97);
+    --vidrio-borde: rgba(220, 203, 178, 0.75);
+    --vidrio-brillo: inset 0 1px 0 0 rgba(255, 255, 255, 0.95);
+    --sombra: 0 12px 32px -10px rgba(42, 27, 19, 0.14), 0 2px 8px rgba(42, 27, 19, 0.05);
+    --fondo: radial-gradient(1200px 600px at 0% 0%, rgba(192, 113, 47, 0.10), transparent 60%),
+             radial-gradient(900px 500px at 100% 10%, rgba(234, 223, 206, 0.9), transparent 60%),
+             linear-gradient(180deg, #fbf8f4 0%, #f5efe6 100%);
+    color-scheme: light;
+}
+
+.dark {
+    --color-espresso-950: #fbf3ea;
+    --color-espresso-900: #f2e6d8;
+    --color-espresso-800: #e5d4c0;
+    --color-espresso-700: #d3bda4;
+    --color-espresso-600: #b49a80;
+    --color-crema-50: #1a120d;
+    --color-crema-100: #241811;
+    --color-crema-200: #3a2a20;
+    --color-crema-300: #4d3a2d;
+    --color-cobre-700: #e39a5c;
+    --color-superficie: #20160f;
+    --color-barra: #120c08;
+    --vidrio: rgba(36, 24, 17, 0.62);
+    --vidrio-fuerte: rgba(36, 24, 17, 0.9);
+    --flotante: rgba(34, 23, 16, 0.98);
+    --vidrio-borde: rgba(255, 255, 255, 0.10);
+    --vidrio-brillo: inset 0 1px 0 0 rgba(255, 255, 255, 0.07);
+    --sombra: 0 18px 40px -12px rgba(0, 0, 0, 0.6), 0 2px 8px rgba(0, 0, 0, 0.3);
+    --fondo: radial-gradient(1200px 600px at 0% 0%, rgba(192, 113, 47, 0.16), transparent 60%),
+             linear-gradient(180deg, #160f0b 0%, #1d140e 100%);
+    color-scheme: dark;
 }
 
 @layer base {
-    body { @apply bg-crema-50 text-espresso-900 antialiased; }
+    html { scrollbar-width: thin; scrollbar-color: rgba(168, 93, 34, 0.35) transparent; }
+    body { @apply text-espresso-900 antialiased; background: var(--fondo) fixed; min-height: 100vh; }
     [x-cloak] { display: none !important; }
-    /* En móvil: los hijos de grid pueden encogerse y las tablas sueltas en tarjetas hacen scroll propio */
+    label { @apply text-[13px] font-medium text-espresso-700; }
     .grid > * { min-width: 0; }
-    @media (max-width: 767px) { .card > .tabla { display: block; overflow-x: auto; } }
-    label { @apply text-sm font-medium text-espresso-700; }
+    ::selection { background: rgba(192, 113, 47, 0.25); }
 }
 
 @utility card {
-    @apply rounded-xl border border-crema-200 bg-white shadow-[0_1px_2px_rgb(28_18_13/0.04)];
+    background: var(--vidrio);
+    border: 1px solid var(--vidrio-borde);
+    border-radius: 1.125rem;
+    box-shadow: var(--sombra), var(--vidrio-brillo);
+    -webkit-backdrop-filter: blur(22px) saturate(170%);
+    backdrop-filter: blur(22px) saturate(170%);
 }
 
 @utility btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition focus-visible:ring-2 focus-visible:ring-cobre-500/40 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex h-[42px] items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold whitespace-nowrap transition focus-visible:ring-2 focus-visible:ring-cobre-500/40 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50;
 }
 
 @layer components {
-    .card-h { @apply flex items-center justify-between gap-3 border-b border-crema-200 px-5 py-3; }
-    .card-t { @apply text-sm font-semibold tracking-wide text-espresso-800 uppercase; }
+    .card-h { @apply flex min-h-[52px] items-center justify-between gap-3 border-b border-crema-200 px-5 py-2.5; }
+    .card-t { @apply text-[13px] font-semibold tracking-wide text-espresso-800 uppercase; }
 
-    .input { @apply mt-1 block w-full rounded-lg border border-crema-300 bg-white px-3 py-2 text-sm text-espresso-900 shadow-xs placeholder:text-espresso-600/50 focus:border-cobre-500 focus:ring-2 focus:ring-cobre-500/20 focus:outline-none disabled:bg-crema-100; }
-    .input-sm { @apply rounded-md border border-crema-300 bg-white px-2 py-1 text-sm focus:border-cobre-500 focus:ring-2 focus:ring-cobre-500/20 focus:outline-none; }
+    .input {
+        @apply mt-1.5 block h-[42px] w-full rounded-xl border border-crema-300 px-3.5 text-sm text-espresso-900 placeholder:text-espresso-600/60 focus:border-cobre-500 focus:ring-4 focus:ring-cobre-500/15 focus:outline-none disabled:opacity-60;
+        background: var(--vidrio-fuerte);
+        box-shadow: var(--vidrio-brillo);
+    }
+    textarea.input { @apply h-auto py-2.5; }
+    .input-sm {
+        @apply h-8 rounded-lg border border-crema-300 px-2 text-sm text-espresso-900 focus:border-cobre-500 focus:ring-2 focus:ring-cobre-500/20 focus:outline-none;
+        background: var(--vidrio-fuerte);
+    }
+    input[type='checkbox'] { @apply size-4 rounded border-crema-300 accent-cobre-600; }
 
-    .btn-primary { @apply btn bg-cobre-600 text-white hover:bg-cobre-700; }
+    .btn-primary { @apply btn bg-cobre-600 text-white shadow-sm shadow-cobre-600/30 hover:bg-cobre-700; }
     .btn-dark { @apply btn bg-espresso-900 text-crema-50 hover:bg-espresso-800; }
-    .btn-light { @apply btn border border-crema-300 bg-white text-espresso-800 hover:bg-crema-100; }
-    .btn-danger { @apply btn border border-red-200 bg-white text-red-700 hover:bg-red-50; }
-    .btn-sm { @apply px-2.5 py-1 text-xs; }
+    .btn-light { @apply btn border border-crema-300 text-espresso-800 hover:border-cobre-500/50 hover:text-cobre-700; background: var(--vidrio-fuerte); }
+    .btn-danger { @apply btn border border-red-300/60 text-red-600 hover:bg-red-500/10; background: var(--vidrio-fuerte); }
+    .btn-sm { @apply h-8 rounded-lg px-3 text-xs; }
+    .btn-icon { @apply inline-flex size-8 items-center justify-center rounded-lg text-espresso-600 transition hover:bg-red-500/10 hover:text-red-600; }
 
     .tabla { @apply w-full text-sm; }
-    .tabla thead th { @apply border-b border-crema-200 bg-crema-100/60 px-3 py-2 text-left text-xs font-semibold tracking-wide text-espresso-600 uppercase; }
-    .tabla tbody td { @apply border-b border-crema-100 px-3 py-2 align-middle; }
-    .tabla tbody tr:hover td { @apply bg-crema-50; }
-    .num { @apply text-right tabular-nums whitespace-nowrap; }
+    .tabla thead th { @apply h-10 border-b border-crema-200 px-3 text-left align-middle text-[11px] font-semibold tracking-wider whitespace-nowrap text-espresso-600 uppercase; background: color-mix(in srgb, var(--color-crema-100) 70%, transparent); }
+    .tabla tbody td { @apply h-12 border-b border-crema-200/60 px-3 py-2 align-middle; }
+    .tabla tbody tr { @apply transition-colors; }
+    .tabla tbody tr:hover td { background: color-mix(in srgb, var(--color-cobre-500) 5%, transparent); }
+    .tabla tfoot td { @apply h-10 px-3 align-middle; }
+    .num, .tabla th.num, .tabla td.num { @apply text-right tabular-nums whitespace-nowrap; }
 
-    .badge { @apply inline-flex items-center rounded-full px-2 py-0.5 text-xs font-semibold whitespace-nowrap; }
-    .link { @apply font-medium text-cobre-700 hover:text-cobre-600 hover:underline; }
-    .kpi { @apply card p-4; }
-    .kpi-l { @apply text-xs font-semibold tracking-wide text-espresso-600 uppercase; }
-    .kpi-v { @apply mt-1 text-2xl font-semibold tabular-nums text-espresso-950; }
+    .badge { @apply inline-flex h-6 items-center rounded-full px-2.5 text-xs font-semibold whitespace-nowrap; }
+    .link { @apply font-medium text-cobre-700 hover:underline; }
+    .kpi { @apply card flex flex-col justify-between p-5; min-height: 116px; }
+    .kpi-l { @apply text-[11px] font-semibold tracking-wider text-espresso-600 uppercase; }
+    .kpi-v { @apply mt-1.5 truncate text-2xl leading-tight font-semibold tabular-nums whitespace-nowrap text-espresso-950; }
+    .kpi-s { @apply mt-1 text-xs text-espresso-600; }
+    .dato dt { @apply text-[11px] font-semibold tracking-wider text-espresso-600 uppercase; }
+    .dato dd { @apply mt-0.5 text-sm text-espresso-900; }
+    .menu-flotante { @apply card absolute z-50 overflow-hidden p-1; background: var(--flotante); }
+    .menu-item { @apply flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-espresso-800 hover:bg-cobre-500/10 hover:text-cobre-700; }
 }
+
+/* ---- TomSelect: desplegables con búsqueda en vidrio ---- */
+/* TomSelect copia las clases del <select> (input, mt-0…) al contenedor: se conserva el margen y se quita la caja */
+.ts-wrapper.input { height: auto; padding: 0; border: 0; background: none; box-shadow: none; }
+.ts-wrapper.input:focus-within { box-shadow: none; }
+.ts-wrapper.single .ts-control, .ts-wrapper .ts-control {
+    min-height: 42px; border-radius: 0.75rem; border: 1px solid var(--color-crema-300);
+    background: var(--vidrio-fuerte) !important; box-shadow: var(--vidrio-brillo);
+    padding: 0 2.25rem 0 0.875rem; display: flex; align-items: center; font-size: 0.875rem; color: var(--color-espresso-900);
+}
+.ts-wrapper.focus .ts-control { border-color: var(--color-cobre-500); box-shadow: 0 0 0 4px rgba(192, 113, 47, 0.15); }
+.ts-control input { color: var(--color-espresso-900) !important; font-size: 0.875rem !important; }
+.ts-control input::placeholder { color: color-mix(in srgb, var(--color-espresso-600) 60%, transparent); }
+.ts-wrapper.single .ts-control::after {
+    content: ''; position: absolute; right: 0.95rem; top: 50%; width: 8px; height: 8px; margin-top: -6px; border: solid var(--color-espresso-600);
+    border-width: 0 1.8px 1.8px 0; transform: rotate(45deg); transition: transform 0.15s, margin 0.15s;
+}
+.ts-wrapper.single.dropdown-active .ts-control::after { transform: rotate(-135deg); margin-top: -2px; }
+.ts-wrapper .ts-control { position: relative; cursor: pointer; flex-wrap: nowrap; overflow: hidden; }
+.ts-wrapper.single .ts-control > .item { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ts-wrapper.escribiendo .ts-control > .item { display: none; }
+.ts-dropdown {
+    border-radius: 0.875rem; border: 1px solid var(--vidrio-borde); margin-top: 6px; overflow: hidden; z-index: 60;
+    background: var(--flotante); box-shadow: var(--sombra);
+    -webkit-backdrop-filter: blur(28px) saturate(180%); backdrop-filter: blur(28px) saturate(180%);
+    color: var(--color-espresso-900);
+}
+.ts-dropdown .option { padding: 0.55rem 0.875rem; font-size: 0.875rem; }
+.ts-dropdown .active { background: rgba(192, 113, 47, 0.12) !important; color: var(--color-cobre-700) !important; }
+.ts-dropdown .selected { font-weight: 600; }
+.ts-dropdown .no-results { padding: 0.6rem 0.875rem; color: var(--color-espresso-600); font-size: 0.8125rem; }
+.ts-dropdown-content { max-height: 280px; }
+.ts-dropdown .highlight { background: rgba(192, 113, 47, 0.22); border-radius: 3px; }
+
+/* ---- Flatpickr en vidrio ---- */
+.flatpickr-calendar { border-radius: 1rem !important; border: 1px solid var(--vidrio-borde) !important; box-shadow: var(--sombra) !important;
+    background: var(--flotante) !important; -webkit-backdrop-filter: blur(28px); backdrop-filter: blur(28px); }
+.flatpickr-calendar::before, .flatpickr-calendar::after { display: none; }
+.flatpickr-months .flatpickr-month, .flatpickr-current-month .flatpickr-monthDropdown-months, span.flatpickr-weekday { color: var(--color-espresso-900) !important; fill: var(--color-espresso-900) !important; background: transparent !important; }
+.flatpickr-day { color: var(--color-espresso-900); border-radius: 0.6rem; }
+.flatpickr-day:hover { background: rgba(192, 113, 47, 0.12); border-color: transparent; }
+.flatpickr-day.today { border-color: var(--color-cobre-500); }
+.flatpickr-day.selected, .flatpickr-day.selected:hover { background: var(--color-cobre-600); border-color: var(--color-cobre-600); color: #fff; }
+.flatpickr-day.flatpickr-disabled, .flatpickr-day.prevMonthDay, .flatpickr-day.nextMonthDay { color: color-mix(in srgb, var(--color-espresso-600) 45%, transparent); }
+.flatpickr-months .flatpickr-prev-month svg, .flatpickr-months .flatpickr-next-month svg { fill: var(--color-espresso-700); }
+input.flatpickr-input[readonly] { cursor: pointer; }
+.campo-fecha { position: relative; }
+.campo-fecha svg { position: absolute; right: 0.85rem; bottom: 12px; width: 18px; height: 18px; pointer-events: none; color: var(--color-espresso-600); }
+
+/* ---- Modo oscuro: insignias y colores de estado legibles ---- */
+.dark .badge[class*='bg-'] { background-color: color-mix(in srgb, currentColor 16%, transparent) !important; }
+.dark [class*='text-emerald-7'], .dark [class*='text-emerald-8'] { color: #6ee7b7 !important; }
+.dark [class*='text-red-6'], .dark [class*='text-red-7'], .dark [class*='text-red-8'] { color: #fca5a5 !important; }
+.dark [class*='text-amber-7'], .dark [class*='text-amber-8'] { color: #fcd34d !important; }
+.dark [class*='text-sky-8'] { color: #7dd3fc !important; }
+.dark [class*='text-violet-8'], .dark [class*='text-indigo-8'] { color: #c4b5fd !important; }
+.dark [class*='text-orange-8'] { color: #fdba74 !important; }
+.dark [class*='text-slate-7'] { color: #cbd5e1 !important; }
+.dark .bg-emerald-50, .dark .bg-red-50, .dark .bg-amber-50 { background-color: rgba(255, 255, 255, 0.05) !important; }
+.dark [class*='border-emerald-2'], .dark [class*='border-red-2'] { border-color: rgba(255, 255, 255, 0.12) !important; }
+
+/* ---- Móvil: tablas sueltas en tarjetas con scroll propio ---- */
+@media (max-width: 767px) { .card > .tabla { display: block; overflow-x: auto; } }
 
 @media print {
     .no-print { display: none !important; }

@@ -169,29 +169,6 @@ class ImportacionController extends Controller
         return back()->with('ok', 'Importación anulada.');
     }
 
-    /** Exporta el costeo en CSV con las mismas columnas del Excel. */
-    public function exportar(Importacion $importacion, CosteoImportacion $costeo)
-    {
-        $importacion->load('items');
-        $calc = $costeo->paraImportacion($importacion);
-
-        return response()->streamDownload(function () use ($importacion, $calc) {
-            $out = fopen('php://output', 'w');
-            fwrite($out, "\xEF\xBB\xBF");
-            fputcsv($out, ['CANTIDAD', 'CODIGO', 'DESCRIPCION', "VALOR {$importacion->moneda}", 'CONVERSION', 'ARANCELES', 'IVA',
-                'PESO (g)', 'ENVIO UNIT', 'SUBTOTAL (COSTO)', 'F. GANANCIA', 'GANANCIA', 'F. GASTOS', 'OTROS GASTOS (PRECIO)',
-                'POSIBLE VENTA', 'MAXIMO', 'TOTAL UNIDADES'], ';');
-            foreach ($importacion->items as $it) {
-                $c = $calc['lineas'][$it->id];
-                fputcsv($out, [$it->cantidad, $it->codigo, $it->descripcion, $it->precio_moneda, round($c['valor_cop'], 2),
-                    round($c['con_arancel'], 2), round($c['con_iva'], 2), $it->peso_g, round($c['flete_unitario'] + $c['otros_unitario'], 2),
-                    round($c['costo_unitario'], 2), $c['factor_ganancia'], round($c['con_ganancia'], 2), $c['factor_gastos'],
-                    round($c['precio_calculado'], 2), $it->precio_sugerido, $it->precio_maximo, round($c['total_venta'], 2)], ';');
-            }
-            fclose($out);
-        }, "costeo_{$importacion->numero}.csv", ['Content-Type' => 'text/csv; charset=UTF-8']);
-    }
-
     private static function num(string $v): float
     {
         $v = trim(str_replace(['€', '$', ' '], '', $v));

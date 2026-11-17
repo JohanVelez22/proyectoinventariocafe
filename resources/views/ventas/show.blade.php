@@ -3,7 +3,8 @@
     <div class="mb-4 flex flex-wrap items-center gap-2">
         <a href="{{ route('ventas.index') }}" class="link text-sm">← Ventas</a>
         <x-estado :estado="$venta->estado" />
-        <a href="{{ route('ventas.imprimir', $venta) }}" target="_blank" class="btn-light btn-sm ml-auto">Imprimir</a>
+        <div class="ml-auto flex gap-2"><a href="{{ route('ventas.imprimir', $venta) }}" target="_blank" class="btn-light btn-sm"><x-icono n="imprimir" class="size-4" /> Imprimir</a>
+            <a href="{{ route('ventas.pdf', $venta) }}" class="btn-light btn-sm"><x-icono n="pdf" class="size-4" /> PDF</a></div>
     </div>
     <div class="grid gap-6 lg:grid-cols-3">
         <section class="card lg:col-span-2">
@@ -41,7 +42,7 @@
                 <div class="card-h"><h2 class="card-t">Pagos</h2><span class="font-semibold {{ $venta->saldo > 0 ? 'text-red-700' : 'text-emerald-700' }}">Saldo {{ F::pesos($venta->saldo) }}</span></div>
                 <ul class="divide-y divide-crema-100 text-sm">
                     @forelse ($venta->pagos as $p)
-                        <li class="flex justify-between px-5 py-2 {{ $p->anulado ? 'line-through opacity-50' : '' }}"><span>{{ $p->fecha->format('d/m/Y') }} · {{ \App\Models\Pago::METODOS[$p->metodo] ?? $p->metodo }}</span><span class="font-semibold">{{ F::pesos($p->monto) }}</span></li>
+                        <x-pago :pago="$p" />
                     @empty
                         <li class="px-5 py-3 text-espresso-600">Sin pagos.</li>
                     @endforelse
@@ -56,7 +57,7 @@
                 @endif
             </section>
             @if ($admin && $venta->estado === 'activa')
-                <form method="POST" action="{{ route('ventas.anular', $venta) }}" class="card space-y-2 p-5" onsubmit="return confirm('¿Anular la venta? El stock vuelve al inventario y los pagos se anulan.')">
+                <form method="POST" action="{{ route('ventas.anular', $venta) }}" class="card space-y-2 p-5" data-titulo="¿Anular la venta?" data-confirmar="El stock vuelve al inventario y los pagos se anulan." data-peligro>
                     @csrf
                     <label>Anular venta</label>
                     <input name="motivo" class="input" placeholder="Motivo" required>

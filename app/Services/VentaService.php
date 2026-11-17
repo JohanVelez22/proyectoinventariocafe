@@ -45,6 +45,7 @@ class VentaService
                 $precio = isset($i['precio_unitario']) && $i['precio_unitario'] !== '' && $i['precio_unitario'] !== null
                     ? (float) $i['precio_unitario']
                     : $this->precios->precio($producto, $lista);
+                $this->validarPiso($producto, $precio, $lista);
 
                 $mov = $this->inventario->salida($producto, $cant, 'salida_venta', $venta, $venta->numero);
 
@@ -74,6 +75,23 @@ class VentaService
 
             return $venta->fresh(['items', 'pagos']);
         });
+    }
+
+    /**
+     * Solo el administrador puede vender por debajo del piso de la lista (costo + margen mínimo).
+     * Evita que un precio digitado a mano deje la venta en pérdida.
+     */
+    public function validarPiso(Producto $producto, float $precio, ListaPrecio $lista): void
+    {
+        if (auth()->user()?->rol === 'admin' || $producto->costo_promedio <= 0) {
+            return;
+        }
+        $piso = PrecioService::redondear($producto->costo_promedio * (1 + $lista->margen_minimo_pct / 100));
+        if ($precio < $piso) {
+            throw ValidationException::withMessages([
+                'precio' => "{$producto->codigo}: el precio mínimo para la lista {$lista->nombre} es ".number_format($piso, 0, ',', '.').'. Solo un administrador puede vender por debajo.',
+            ]);
+        }
     }
 
     public function registrarPago(Venta $venta, float $monto, string $metodo, ?string $referencia = null): Pago

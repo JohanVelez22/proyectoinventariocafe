@@ -15,6 +15,7 @@ use App\Models\Venta;
 use App\Services\ImportacionService;
 use App\Services\OrdenServicioService;
 use App\Services\PrecioService;
+use App\Services\RespaldoService;
 use App\Services\VentaService;
 use Database\Seeders\DatabaseSeeder;
 use Database\Seeders\DemoSeeder;
@@ -191,18 +192,86 @@ class FlujosNegocioTest extends TestCase
         $m = Maquina::first();
 
         foreach ([
-            '/', '/productos', "/productos/{$p->id}", '/productos/crear', "/productos/{$p->id}/editar", '/inventario/exportar',
-            '/ventas', '/ventas/create', "/ventas/{$venta->id}", "/ventas/{$venta->id}/imprimir",
-            '/ordenes', '/ordenes/create', "/ordenes/{$orden->id}", "/ordenes/{$orden->id}/edit", "/ordenes/{$orden->id}/imprimir",
+            '/', '/productos', "/productos/{$p->id}", '/productos/crear', "/productos/{$p->id}/editar",
+            '/ventas', '/ventas/create', "/ventas/{$venta->id}", "/ventas/{$venta->id}/imprimir", "/ventas/{$venta->id}/pdf",
+            '/ordenes', '/ordenes/create', "/ordenes/{$orden->id}", "/ordenes/{$orden->id}/edit", "/ordenes/{$orden->id}/imprimir", "/ordenes/{$orden->id}/pdf",
             '/maquinas', '/maquinas/create', "/maquinas/{$m->id}", "/maquinas/{$m->id}/edit",
             '/clientes', '/clientes/create', "/clientes/{$c->id}", "/clientes/{$c->id}/edit",
-            '/importaciones', '/importaciones/create', "/importaciones/{$imp->id}", "/importaciones/{$imp->id}/exportar",
+            '/importaciones', '/importaciones/create', "/importaciones/{$imp->id}",
             '/proveedores', '/proveedores/create', '/tecnicos', '/tecnicos/create', '/servicios', '/servicios/create',
-            '/reportes', '/configuracion', '/usuarios', '/usuarios/create', '/consulta',
-            '/buscar/productos?q=junta&lista=1',
+            '/reportes', '/configuracion', '/usuarios', '/usuarios/create', '/consulta', '/respaldos',
+            '/buscar/productos?q=junta&lista=1', '/buscar?q=cimbali',
         ] as $url) {
             $this->get($url)->assertOk();
         }
+
+        // Todas las exportaciones, en Excel y PDF
+        foreach (['inventario', 'ventas', 'ordenes', 'clientes', 'proveedores', 'maquinas'] as $conjunto) {
+            foreach (['excel', 'pdf'] as $formato) {
+                $this->get("/exportar/{$conjunto}/{$formato}")->assertOk()->assertDownload();
+            }
+        }
+        $this->get("/exportar/kardex/excel?producto={$p->id}")->assertOk();
+        $this->get("/exportar/importacion/pdf?id={$imp->id}")->assertOk();
+    }
+
+    public function test_buscador_global_agrupa_resultados(): void
+    {
+        $r = $this->getJson('/buscar?q=resistencia')->assertOk()->json();
+        $this->assertSame('Repuestos', $r[0]['grupo']);
+        $this->assertNotEmpty($r[0]['items']);
+    }
+
+    public function test_vendedor_no_puede_vender_bajo_el_piso(): void
+    {
+        $vendedor = User::create(['name' => 'Vend', 'email' => 'v@x.test', 'password' => 'secreto123', 'rol' => 'vendedor']);
+        $this->actingAs($vendedor);
+        $cliente = Cliente::first();
+        $p = Producto::where('codigo', '400615')->first();
+
+        $this->post('/ventas', ['cliente_id' => $cliente->id, 'lista_precio_id' => $cliente->lista_precio_id,
+            'items' => [['producto_id' => $p->id, 'cantidad' => 1, 'precio_unitario' => 1000]]])->assertSessionHasErrors('precio');
+        $this->assertEquals(2, $p->fresh()->stock);
+    }
+
+    public function test_orden_entregada_no_cambia_lo_cobrado_y_cancelar_anula_abonos(): void
+    {
+        $svc = app(OrdenServicioService::class);
+        $maquina = Maquina::create(['cliente_id' => Cliente::first()->id, 'tipo' => 'espresso', 'marca' => 'Wega']);
+        $o = $svc->crear($maquina, ['tipo' => 'correctivo', 'fecha_ingreso' => now()->toDateString(), 'falla_reportada' => 'x']);
+        $svc->agregarTrabajo($o, ['descripcion' => 'Revisión', 'valor_unitario' => 50000]);
+        $svc->cambiarEstado($o->fresh(), 'entregada');
+
+        $this->put("/ordenes/{$o->id}", ['tipo' => 'correctivo', 'prioridad' => 'normal', 'falla_reportada' => 'x', 'descuento' => 50000,
+            'garantia_dias' => 365, 'diagnostico' => 'Corregido'])->assertRedirect();
+        $o->refresh();
+        $this->assertEquals(50000, $o->total);
+        $this->assertSame('Corregido', $o->diagnostico);
+        $this->assertEquals(30, $o->garantia_dias);
+
+        $o2 = $svc->crear($maquina, ['tipo' => 'correctivo', 'fecha_ingreso' => now()->toDateString(), 'falla_reportada' => 'y']);
+        $svc->agregarTrabajo($o2, ['descripcion' => 'Revisión', 'valor_unitario' => 80000]);
+        $svc->registrarPago($o2->fresh(), 30000, 'efectivo');
+        $svc->cambiarEstado($o2->fresh(), 'cancelada');
+        $this->assertEquals(0, $o2->pagos()->where('anulado', false)->sum('monto'));
+    }
+
+    public function test_respaldo_se_crea_y_se_lista(): void
+    {
+        $servicio = app(RespaldoService::class);
+        $this->post('/respaldos')->assertRedirect();
+        $lista = $servicio->listar();
+        $this->assertNotEmpty($lista);
+        $this->get('/respaldos/'.$lista[0]['nombre'])->assertOk();
+        $this->get('/respaldos/..%2F.env')->assertNotFound();
+        foreach ($lista as $r) {
+            @unlink($servicio->carpeta().'/'.$r['nombre']);
+        }
+    }
+
+    public function test_cabeceras_de_seguridad(): void
+    {
+        $this->get('/')->assertHeader('X-Frame-Options', 'SAMEORIGIN')->assertHeader('X-Content-Type-Options', 'nosniff');
     }
 
     public function test_roles_restringen_acceso(): void

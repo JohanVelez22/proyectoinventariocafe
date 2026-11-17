@@ -86,6 +86,29 @@ class CosteoImportacionTest extends TestCase
         $this->assertEqualsWithDelta(304000, $r['lineas'][1]['flete_unitario'], 0.01);
     }
 
+    /**
+     * Las 46 filas con datos de las 4 hojas del Excel, extraídas con sus valores calculados por Excel
+     * (tests/Unit/excel_precios_importaciones.json). Hojas 1-2: envío fijo por unidad; hojas 3-4: COP/g × peso.
+     */
+    public function test_todas_las_filas_del_excel_coinciden(): void
+    {
+        $filas = json_decode(file_get_contents(__DIR__.'/excel_precios_importaciones.json'), true);
+        $this->assertCount(46, $filas);
+
+        foreach ($filas as $f) {
+            $params = isset($f['tarifa'])
+                ? ['metodo_flete' => 'tarifa_gramo', 'tarifa_gramo' => $f['tarifa']]
+                // En el Excel el envío fijo se suma a cada unidad: equivale a fijo por línea × cantidad
+                : ['metodo_flete' => 'fijo_linea', 'fijo_linea_cop' => $f['envio'] * $f['cantidad']];
+            $c = $this->calcular($params, ['cantidad' => $f['cantidad'], 'precio_moneda' => $f['eur'],
+                'peso_g' => $f['peso'] ?? null, 'factor_ganancia' => $f['fg'], 'factor_gastos' => $f['fx']]);
+
+            $donde = "hoja {$f['hoja']} fila {$f['fila']}";
+            $this->assertEqualsWithDelta($f['costo'], $c['costo_unitario'], 0.01, "Subtotal $donde");
+            $this->assertEqualsWithDelta($f['precio'], $c['precio_calculado'], 0.05, "Precio $donde");
+        }
+    }
+
     public function test_iva_descontable_no_suma_al_costo(): void
     {
         $c = $this->calcular(['iva_como_costo' => false], ['cantidad' => 1, 'precio_moneda' => 1]);

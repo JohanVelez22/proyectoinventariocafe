@@ -1,9 +1,8 @@
 @php use App\Support\Formato as F; @endphp
 <x-layouts.app titulo="Importaciones y compras">
-    <div class="mb-4 flex items-center gap-3">
-        <p class="text-sm text-espresso-600">Cada importación costea sus repuestos con la fórmula del Excel y, al recibirse, entra el stock.</p>
-        <a href="{{ route('importaciones.create') }}" class="btn-primary btn-sm ml-auto">+ Importación</a>
-    </div>
+    <x-encabezado texto="Cada importación costea sus repuestos con la fórmula del Excel y, al recibirse, entra el stock.">
+        <a href="{{ route('importaciones.create') }}" class="btn-primary btn-sm"><x-icono n="mas" class="size-4" /> Importación</a>
+    </x-encabezado>
     <div class="card overflow-x-auto">
         <table class="tabla">
             <thead><tr><th>Número</th><th>Fecha</th><th>Proveedor</th><th>Factura</th><th class="num">Líneas</th><th class="num">Unidades</th><th class="num">TRM</th><th>Estado</th></tr></thead>

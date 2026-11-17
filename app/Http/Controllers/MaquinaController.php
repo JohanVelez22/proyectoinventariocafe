@@ -16,7 +16,7 @@ class MaquinaController extends Controller
                 ->orWhere('modelo', 'like', "%$t%")->orWhere('serie', 'like', "%$t%")
                 ->orWhereHas('cliente', fn ($c) => $c->where('nombre', 'like', "%$t%"))))
             ->when($request->preventivo, fn ($q) => $q->whereNotNull('proximo_mantenimiento')
-                ->where('proximo_mantenimiento', '<=', now()->addDays(30)->toDateString())->orderBy('proximo_mantenimiento'))
+                ->whereDate('proximo_mantenimiento', '<=', now()->addDays(30)->toDateString())->orderBy('proximo_mantenimiento'))
             ->orderBy('marca')->paginate(25)->withQueryString();
 
         return view('maquinas.index', compact('maquinas'));

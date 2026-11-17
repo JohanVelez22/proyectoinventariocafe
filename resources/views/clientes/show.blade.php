@@ -6,7 +6,7 @@
         <span class="badge bg-sky-100 text-sky-800">{{ $cliente->listaPrecio->nombre }}</span>
         <div class="ml-auto flex gap-2">
             <a href="{{ route('clientes.edit', $cliente) }}" class="btn-light btn-sm">Editar</a>
-            <a href="{{ route('maquinas.create', ['cliente_id' => $cliente->id]) }}" class="btn-light btn-sm">+ Máquina</a>
+            <a href="{{ route('maquinas.create', ['cliente_id' => $cliente->id]) }}" class="btn-light btn-sm"><x-icono n="mas" class="size-4" /> Máquina</a>
             @if (auth()->user()->tieneRol('vendedor'))<a href="{{ route('ventas.create', ['cliente_id' => $cliente->id]) }}" class="btn-primary btn-sm">Vender</a>@endif
         </div>
     </div>

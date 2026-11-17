@@ -5,18 +5,18 @@
         <x-estado :estado="$imp->estado === 'recibida' ? 'recibida_imp' : $imp->estado" />
         <span class="text-sm text-espresso-600">Factura {{ $imp->factura_proveedor ?: '—' }} · {{ $imp->fecha->format('d/m/Y') }}{{ $imp->recibida_en ? ' · recibida '.$imp->recibida_en->format('d/m/Y H:i') : '' }}</span>
         <div class="ml-auto flex gap-2">
-            <a href="{{ route('importaciones.exportar', $imp) }}" class="btn-light btn-sm">Exportar a Excel (CSV)</a>
+            <x-exportar conjunto="importacion" :params="['id' => $imp->id]" />
             @if ($edit)
                 <a href="{{ route('importaciones.edit', $imp) }}" class="btn-light btn-sm">Parámetros</a>
-                <form method="POST" action="{{ route('importaciones.recibir', $imp) }}" onsubmit="return confirm('¿Recibir la mercancía? Entra el stock y se actualizan costos y precios. No se puede editar después.')">@csrf<button class="btn-primary btn-sm">Recibir mercancía</button></form>
+                <form method="POST" action="{{ route('importaciones.recibir', $imp) }}" data-titulo="¿Recibir la mercancía?" data-confirmar="Entra el stock al inventario y se actualizan costos y precios. Después no se puede editar.">@csrf<button class="btn-primary btn-sm">Recibir mercancía</button></form>
             @elseif ($imp->estado === 'recibida')
-                <form method="POST" action="{{ route('importaciones.anular', $imp) }}" onsubmit="return confirm('¿Anular la importación? Se saca del inventario el stock que entró.')">@csrf<button class="btn-danger btn-sm">Anular</button></form>
+                <form method="POST" action="{{ route('importaciones.anular', $imp) }}" data-titulo="¿Anular la importación?" data-confirmar="Se saca del inventario el stock que entró con ella." data-peligro>@csrf<button class="btn-danger btn-sm">Anular</button></form>
             @endif
         </div>
     </div>
 
     {{-- Resumen de la cadena de costo --}}
-    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-6">
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6">
         <div class="kpi"><p class="kpi-l">Mercancía</p><p class="kpi-v text-xl">{{ F::moneda($t['valor_moneda'], $imp->moneda) }}</p><p class="text-xs text-espresso-600">× TRM {{ F::num($imp->trm, 2) }} = {{ F::pesos($t['valor_cop']) }}</p></div>
         <div class="kpi"><p class="kpi-l">Arancel {{ F::num($imp->arancel_pct, 2) }} %</p><p class="kpi-v text-xl">{{ F::pesos($t['arancel']) }}</p></div>
         <div class="kpi"><p class="kpi-l">IVA {{ F::num($imp->iva_pct, 2) }} %</p><p class="kpi-v text-xl">{{ F::pesos($t['iva']) }}</p><p class="text-xs text-espresso-600">{{ $imp->iva_como_costo ? 'sumado al costo' : 'descontable (no suma)' }}</p></div>
@@ -88,7 +88,7 @@
                         <td class="num">@if ($edit)<input name="{{ $n }}[precio_sugerido]" value="{{ $it->precio_sugerido ? $it->precio_sugerido + 0 : '' }}" class="input-sm w-24 text-right">@else{{ $it->precio_sugerido ? F::num($it->precio_sugerido) : '—' }}@endif</td>
                         <td class="num">@if ($edit)<input name="{{ $n }}[precio_maximo]" value="{{ $it->precio_maximo ? $it->precio_maximo + 0 : '' }}" class="input-sm w-24 text-right">@else{{ $it->precio_maximo ? F::num($it->precio_maximo) : '—' }}@endif</td>
                         <td class="num">{{ F::num($c['total_venta']) }}</td>
-                        @if ($edit)<td><button form="del-{{ $it->id }}" class="text-red-600 hover:underline" title="Quitar línea">✕</button></td>@endif
+                        @if ($edit)<td><button form="del-{{ $it->id }}" class="btn-icon" title="Quitar línea" aria-label="Quitar línea"><x-icono n="x" class="size-4" /></button></td>@endif
                     </tr>
                 @endforeach
                 </tbody>

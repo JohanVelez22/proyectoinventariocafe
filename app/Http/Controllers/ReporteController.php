@@ -18,17 +18,17 @@ class ReporteController extends Controller
         $desde = $request->input('desde', now()->startOfMonth()->toDateString());
         $hasta = $request->input('hasta', now()->toDateString());
 
-        $ventas = Venta::where('estado', 'activa')->whereBetween('fecha', [$desde, $hasta]);
+        $ventas = Venta::where('estado', 'activa')->whereDate('fecha', '>=', $desde)->whereDate('fecha', '<=', $hasta);
         $porLista = (clone $ventas)->join('listas_precio', 'listas_precio.id', '=', 'ventas.lista_precio_id')
             ->selectRaw('listas_precio.nombre, COUNT(*) n, SUM(total) total, SUM(total - costo_total) utilidad')
             ->groupBy('listas_precio.nombre')->get();
 
         // Productos más vendidos (mostrador + taller)
         $vendidos = VentaItem::query()->join('ventas', 'ventas.id', '=', 'venta_items.venta_id')
-            ->where('ventas.estado', 'activa')->whereBetween('ventas.fecha', [$desde, $hasta])
+            ->where('ventas.estado', 'activa')->whereDate('ventas.fecha', '>=', $desde)->whereDate('ventas.fecha', '<=', $hasta)
             ->selectRaw('venta_items.producto_id, SUM(venta_items.cantidad) cant, SUM(venta_items.total) total')->groupBy('venta_items.producto_id');
         $usados = OrdenRepuesto::query()->join('ordenes_servicio as o', 'o.id', '=', 'orden_repuestos.orden_servicio_id')
-            ->where('o.estado', '!=', 'cancelada')->whereBetween('o.fecha_ingreso', [$desde, $hasta])
+            ->where('o.estado', '!=', 'cancelada')->whereDate('o.fecha_ingreso', '>=', $desde)->whereDate('o.fecha_ingreso', '<=', $hasta)
             ->selectRaw('orden_repuestos.producto_id, SUM(orden_repuestos.cantidad) cant, SUM(orden_repuestos.total) total')->groupBy('orden_repuestos.producto_id');
         $top = DB::query()->fromSub($vendidos->unionAll($usados), 't')
             ->selectRaw('producto_id, SUM(cant) cant, SUM(total) total')->groupBy('producto_id')

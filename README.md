@@ -15,6 +15,9 @@ El análisis completo (fórmula del Excel, errores encontrados y cómo se corrig
 | **Consulta pública** | `/consulta`: el cliente escribe el código impreso en su orden y ve el avance de su máquina, sin iniciar sesión. |
 | **Terceros** | Clientes (usuario final, empresa, técnico, distribuidor/proveedor), proveedores nacionales e internacionales y técnicos con comisión. |
 | **Reportes** | Ventas y utilidad por tipo de cliente, taller entregado, comisiones de técnicos, repuestos con más movimiento e inventario valorizado por categoría. |
+| **Exportar** | Cada listado (inventario, ventas, órdenes, clientes, proveedores, máquinas, kardex, costeo) sale a **Excel (.xlsx)** o **PDF** con los filtros en pantalla. Remisiones y órdenes de servicio en PDF. |
+| **Respaldos** | Copia de la base de datos con un clic, automática a las 11:00 p. m. (`php artisan schedule:work`), se conservan 30; descarga y restauración (antes de restaurar guarda el estado actual). |
+| **Interfaz** | Mismo lenguaje visual de control-mantenimiento: tarjetas de vidrio con desenfoque, desplegables con búsqueda (TomSelect), calendarios (Flatpickr), modo oscuro, buscador global (Ctrl+K), confirmaciones y avisos propios, gráficos (Chart.js). |
 
 ### Precios por tipo de cliente
 
@@ -37,7 +40,7 @@ Todos los valores se editan en **Configuración**.
 
 ## Instalación local
 
-Requisitos: PHP 8.3 o superior (con `pdo_sqlite`), Composer y Node 20 o superior.
+Requisitos: **PHP 8.4.1 o superior** (con `pdo_sqlite`, `gd`, `zip`, `mbstring`; el de ServBay sirve: `C:\ServBay\packages\php\8.4\php.exe`), Composer y Node 20 o superior.
 
 ```bash
 composer install
@@ -83,7 +86,7 @@ Para usar MySQL en producción, cambie `DB_CONNECTION=mysql` y los datos de cone
 php artisan test
 ```
 
-19 pruebas, entre ellas la **paridad con el Excel celda por celda** (hoja 3 fila 2: 8.628,09584; hoja 1 fila 5: 5.030.797,728), la carga completa de la factura 8724, el costo promedio ponderado, ventas, anulaciones, el ciclo completo de una orden, garantías, roles y que todas las pantallas cargan.
+25 pruebas, entre ellas la **paridad con las 46 filas del Excel** (costo y precio de cada fila de las 4 hojas), la carga completa de la factura 8724, el costo promedio ponderado, ventas, anulaciones, el piso de precio para vendedores, el ciclo completo de una orden, garantías, roles, cabeceras de seguridad, respaldos, todas las exportaciones y que todas las pantallas cargan.
 
 ## Estructura
 
