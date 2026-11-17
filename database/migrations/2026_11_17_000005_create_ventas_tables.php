@@ -10,7 +10,7 @@ return new class extends Migration
     {
         Schema::create('ventas', function (Blueprint $table) {
             $table->id();
-            $table->string('numero', 20)->unique();     // V-000001
+            $table->string('numero', 20)->unique();     // V-01
             $table->foreignId('cliente_id')->constrained();
             $table->foreignId('lista_precio_id')->constrained('listas_precio');
             $table->date('fecha');

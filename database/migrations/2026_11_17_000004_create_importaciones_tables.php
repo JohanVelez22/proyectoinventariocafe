@@ -10,7 +10,7 @@ return new class extends Migration
     {
         Schema::create('importaciones', function (Blueprint $table) {
             $table->id();
-            $table->string('numero', 20)->unique();             // IMP-000001
+            $table->string('numero', 20)->unique();             // IMP-01
             $table->foreignId('proveedor_id')->constrained('proveedores');
             $table->string('factura_proveedor', 40)->nullable();
             $table->date('fecha');

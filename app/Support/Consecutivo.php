@@ -4,7 +4,7 @@ namespace App\Support;
 
 use Illuminate\Support\Facades\DB;
 
-/** Consecutivos sin huecos ni duplicados (V-000001, OS-000001, IMP-000001). Llamar dentro de una transacción. */
+/** Consecutivos sin huecos ni duplicados (V-01 … V-10 … V-100: mínimo dos dígitos). Llamar dentro de una transacción. */
 class Consecutivo
 {
     public const PREFIJOS = ['venta' => 'V', 'orden' => 'OS', 'importacion' => 'IMP', 'compra' => 'C'];
@@ -22,7 +22,7 @@ class Consecutivo
         $nuevo = $ultimo + 1;
         DB::table('consecutivos')->where('tipo', $tipo)->update(['ultimo' => $nuevo]);
 
-        return sprintf('%s-%06d', $prefijo, $nuevo);
+        return sprintf('%s-%02d', $prefijo, $nuevo);
     }
 
     /** Código corto para que el cliente consulte su orden (sin 0/O/1/I para evitar confusiones). */

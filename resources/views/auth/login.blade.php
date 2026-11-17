@@ -9,10 +9,11 @@
 </head>
 <body class="fondo-login grid min-h-screen place-items-center px-4 py-10" x-data>
     {{-- Cambio de tema --}}
-    <button type="button" class="btn-light btn-sm fixed top-4 right-4 w-auto gap-2 px-3" @click="$store.tema.alternar()"
-            :aria-label="$store.tema.oscuro ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro'">
-        <span x-show="!$store.tema.oscuro" class="inline-flex items-center gap-2"><x-icono n="luna" class="size-4" /> Oscuro</span>
-        <span x-show="$store.tema.oscuro" x-cloak class="inline-flex items-center gap-2"><x-icono n="sol" class="size-4" /> Claro</span>
+    <button type="button" class="btn-light fixed top-4 right-4 grid size-10 place-items-center rounded-full p-0" @click="$store.tema.alternar()"
+            :aria-label="$store.tema.oscuro ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro'"
+            :title="$store.tema.oscuro ? 'Tema claro' : 'Tema oscuro'">
+        <x-icono n="luna" class="size-5" x-show="!$store.tema.oscuro" />
+        <x-icono n="sol" class="size-5" x-show="$store.tema.oscuro" x-cloak />
     </button>
 
     <div class="w-full max-w-sm">

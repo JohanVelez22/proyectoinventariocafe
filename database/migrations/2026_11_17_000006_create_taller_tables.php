@@ -40,7 +40,7 @@ return new class extends Migration
 
         Schema::create('ordenes_servicio', function (Blueprint $table) {
             $table->id();
-            $table->string('numero', 20)->unique();         // OS-000001
+            $table->string('numero', 20)->unique();         // OS-01
             $table->string('codigo_consulta', 12)->unique(); // el cliente consulta el estado con este código
             $table->foreignId('maquina_id')->constrained();
             $table->foreignId('cliente_id')->constrained();

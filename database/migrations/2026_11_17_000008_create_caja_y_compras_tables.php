@@ -58,7 +58,7 @@ return new class extends Migration
         // Compras nacionales (en pesos) que alimentan el inventario
         Schema::create('compras', function (Blueprint $table) {
             $table->id();
-            $table->string('numero', 20)->unique();     // C-000001
+            $table->string('numero', 20)->unique();     // C-01
             $table->foreignId('proveedor_id')->constrained('proveedores');
             $table->string('factura_proveedor', 40)->nullable();
             $table->date('fecha');

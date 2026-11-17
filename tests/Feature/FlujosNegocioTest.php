@@ -84,7 +84,7 @@ class FlujosNegocioTest extends TestCase
         $this->assertEquals(60, $p->fresh()->stock);
         $this->assertEquals($esperado * 10, $venta->total);
         $this->assertEquals($venta->total - 5000, $venta->saldo);
-        $this->assertSame('V-000001', $venta->numero);
+        $this->assertSame('V-01', $venta->numero);
 
         app(VentaService::class)->anular($venta->load('items.producto'), 'Prueba');
         $this->assertEquals(70, $p->fresh()->stock);
@@ -109,7 +109,7 @@ class FlujosNegocioTest extends TestCase
         $preventivo = Servicio::where('dias_proximo_mantenimiento', 90)->first();
 
         $orden = $svc->crear($maquina, ['tipo' => 'correctivo', 'fecha_ingreso' => now()->toDateString(), 'falla_reportada' => 'No calienta']);
-        $this->assertSame('OS-000001', $orden->numero);
+        $this->assertSame('OS-01', $orden->numero);
         $this->assertSame(8, strlen($orden->codigo_consulta));
 
         $svc->agregarTrabajo($orden, ['servicio_id' => $preventivo->id, 'descripcion' => null]);

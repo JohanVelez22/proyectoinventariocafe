@@ -35,7 +35,7 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        // Secuencias de consecutivos (V-000001, OS-000001, IMP-000001)
+        // Secuencias de consecutivos (V-01, OS-01, IMP-01)
         Schema::create('consecutivos', function (Blueprint $table) {
             $table->string('tipo', 20)->primary();
             $table->string('prefijo', 10);

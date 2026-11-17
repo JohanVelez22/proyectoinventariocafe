@@ -22,7 +22,7 @@ Marque cada punto cuando lo compruebe.
 
 **Inventario e importación**
 - [ ] *Repuestos*: hay 263 referencias; buscar "resistencia" y abrir una. Ver kardex, precios por tipo de cliente y fotos.
-- [ ] *Importaciones → IMP-000001*: la hoja de costeo tiene las mismas columnas del Excel. La referencia 502140 aparece en rojo (posible venta bajo costo).
+- [ ] *Importaciones → IMP-01*: la hoja de costeo tiene las mismas columnas del Excel. La referencia 502140 aparece en rojo (posible venta bajo costo).
 - [ ] Exportar la hoja de costeo a Excel y a PDF.
 
 **Compras nacionales**
