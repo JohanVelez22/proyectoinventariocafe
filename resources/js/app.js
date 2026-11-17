@@ -71,13 +71,37 @@ export function iniciarSelects(raiz = document) {
             // Mientras se escribe, se oculta la opción elegida para que el texto no se amontone
             onType(texto) { this.wrapper.classList.toggle('escribiendo', texto.length > 0); },
             onDropdownClose() { this.wrapper.classList.remove('escribiendo'); },
+            // Al elegir, el control suelta el foco: la opción se ve completa de inmediato (como control-mantenimiento)
+            onItemAdd() { this.wrapper.classList.remove('escribiendo'); setTimeout(() => this.blur(), 0); },
         });
         // Alpine (x-model) cambia el select original: sincronizar el control visible
         sel.addEventListener('sincronizar', () => ts.setValue(sel.value, true));
     });
 }
 window.iniciarSelects = iniciarSelects;
+const reubicarDesplegables = () => document.querySelectorAll('select.tomselected').forEach((s) => s.tomselect?.isOpen && s.tomselect.positionDropdown());
+window.addEventListener('resize', reubicarDesplegables);
+window.addEventListener('scroll', reubicarDesplegables, true);
 window.sincronizarSelect = (el) => el?.dispatchEvent(new Event('sincronizar'));
+
+/* El calendario abre hacia abajo, centrado bajo el campo; en pantallas de hasta 640 px, centrado en la pantalla */
+function centrarCalendario(fp) {
+    const cal = fp.calendarContainer;
+    if (!cal) return;
+    requestAnimationFrame(() => {
+        const r = (fp.altInput || fp.input).getBoundingClientRect();
+        const ancho = cal.offsetWidth || 308;
+        const vw = document.documentElement.clientWidth;
+        let left = vw <= 640 ? (vw - ancho) / 2 : r.left + window.scrollX + (r.width - ancho) / 2;
+        left = Math.max(8, Math.min(left, vw - ancho - 8));
+        cal.style.top = `${r.bottom + window.scrollY + 6}px`;
+        cal.style.left = `${Math.round(left)}px`;
+        cal.style.right = 'auto';
+        cal.classList.remove('arrowBottom', 'arrowRight', 'arrowLeft');
+        const abajo = cal.getBoundingClientRect().bottom - window.innerHeight;
+        if (abajo > 0) window.scrollBy({ top: abajo + 12, behavior: 'smooth' });
+    });
+}
 
 /* ─── Calendarios (Flatpickr): muestra dd/mm/aaaa, envía aaaa-mm-dd ─────── */
 export function iniciarFechas(raiz = document) {
@@ -89,7 +113,9 @@ export function iniciarFechas(raiz = document) {
         envoltura.appendChild(el);
         envoltura.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>');
         flatpickr(el, { locale: Spanish, dateFormat: 'Y-m-d', altInput: true, altFormat: 'd/m/Y', allowInput: true, disableMobile: true,
-            onReady: (_, __, fp) => { fp.altInput.className = el.className; fp.altInput.placeholder = 'dd/mm/aaaa'; } });
+            monthSelectorType: 'static', appendTo: document.body, position: 'below center',
+            onReady: (_, __, fp) => { fp.altInput.className = el.className; fp.altInput.placeholder = 'dd/mm/aaaa'; },
+            onOpen: (_, __, fp) => centrarCalendario(fp) });
     });
 }
 

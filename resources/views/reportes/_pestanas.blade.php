@@ -1,6 +1,11 @@
 {{-- Pestañas de reportes + atajos de periodo --}}
 @php
-    $pestanas = [['reportes', 'Acumulado', 'Cómo va la empresa en un periodo'], ['reportes.diario', 'Diario', 'Todo lo de un día'], ['reportes.operaciones', 'Por operaciones', 'Listado por tipo']];
+    // Orden: Diario → Acumulado → Por operaciones; cada uno con su color (azul, cobre, violeta)
+    $pestanas = [
+        ['reportes.diario', 'Diario', 'Todo lo de un día', 'azul', 'calendario'],
+        ['reportes', 'Acumulado', 'Cómo va la empresa en un periodo', 'cobre', 'reporte'],
+        ['reportes.operaciones', 'Por operaciones', 'Listado por tipo', 'violeta', 'lista'],
+    ];
     $hoy = now();
     $atajos = [
         'Hoy' => [$hoy->toDateString(), $hoy->toDateString()],
@@ -11,8 +16,11 @@
     ];
 @endphp
 <nav class="card mb-4 flex flex-wrap gap-1 p-1.5" aria-label="Tipo de reporte">
-    @foreach ($pestanas as [$ruta, $texto, $ayuda])
-        <a href="{{ route($ruta) }}" title="{{ $ayuda }}" class="flex h-9 flex-1 items-center justify-center rounded-lg px-4 text-sm font-semibold whitespace-nowrap transition {{ request()->routeIs($ruta) ? 'bg-cobre-600 text-white shadow-sm' : 'text-espresso-700 hover:bg-cobre-500/10' }}">{{ $texto }}</a>
+    @foreach ($pestanas as [$ruta, $texto, $ayuda, $tono, $icono])
+        <a href="{{ route($ruta) }}" title="{{ $ayuda }}" data-tono-pestana="{{ $tono }}"
+           class="pestana-reporte flex h-10 flex-1 items-center justify-center gap-2 rounded-lg px-3 text-sm font-semibold whitespace-nowrap transition {{ request()->routeIs($ruta) ? 'activa' : '' }}">
+            <x-icono :n="$icono" class="size-4" /> {{ $texto }}
+        </a>
     @endforeach
 </nav>
 @isset($conAtajos)

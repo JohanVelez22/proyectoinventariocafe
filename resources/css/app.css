@@ -181,6 +181,17 @@
     .barra-lateral.abierta nav > div + div { border-top: 0; }
 }
 
+/* ---- Pestañas de reportes: cada tipo con su color ---- */
+.pestana-reporte[data-tono-pestana='azul'] { --tono: #2b86a8; }
+.pestana-reporte[data-tono-pestana='cobre'] { --tono: #b5651d; }
+.pestana-reporte[data-tono-pestana='violeta'] { --tono: #7c63c4; }
+.dark .pestana-reporte[data-tono-pestana='azul'] { --tono: #4fa9c7; }
+.dark .pestana-reporte[data-tono-pestana='cobre'] { --tono: #cf7a30; }
+.dark .pestana-reporte[data-tono-pestana='violeta'] { --tono: #9d89d8; }
+.pestana-reporte { color: var(--tono); }
+.pestana-reporte:hover { background: color-mix(in srgb, var(--tono) 12%, transparent); }
+.pestana-reporte.activa { background: var(--tono); color: #fff; box-shadow: 0 4px 12px -4px color-mix(in srgb, var(--tono) 60%, transparent); }
+
 /* ---- TomSelect: desplegables con búsqueda en vidrio ---- */
 /* TomSelect copia las clases del <select> (input, mt-0…) al contenedor: se conserva el margen y se quita la caja */
 .ts-wrapper.input { height: auto; padding: 0; border: 0; background: none; box-shadow: none; }
@@ -201,6 +212,12 @@
 .ts-wrapper .ts-control { position: relative; cursor: pointer; flex-wrap: nowrap; overflow: hidden; }
 .ts-wrapper.single .ts-control > .item { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ts-wrapper.escribiendo .ts-control > .item { display: none; }
+/* El cuadro de búsqueda se superpone: nunca recorta ni empuja la opción elegida */
+.ts-wrapper.single.has-items .ts-control > input { position: absolute !important; left: 0.875rem; right: 2.25rem; width: auto !important; min-width: 0 !important; background: transparent; }
+.ts-wrapper.single.has-items:not(.escribiendo) .ts-control > input { caret-color: transparent; }
+.ts-wrapper.single .ts-control > .item { flex: 1 1 auto; }
+/* El calendario centrado no lleva la flecha lateral de Flatpickr */
+.flatpickr-calendar.arrowTop::before, .flatpickr-calendar.arrowTop::after { left: 50% !important; transform: translateX(-50%); }
 .ts-dropdown {
     border-radius: 0.875rem; border: 1px solid var(--vidrio-borde); margin-top: 6px; overflow: hidden; z-index: 60;
     background: var(--flotante); box-shadow: var(--sombra);

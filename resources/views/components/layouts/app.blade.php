@@ -30,7 +30,7 @@
         'Administración' => [
             ['Técnicos', 'tecnicos.index', 'tecnicos.*', 'admin', 'tecnico'],
             ['Tarifas de servicio', 'servicios.index', 'servicios.*', 'admin', 'tarifa'],
-            ['Reportes', 'reportes', 'reportes', 'admin', 'reporte'],
+            ['Reportes', 'reportes.diario', 'reportes*', 'admin', 'reporte'],
             ['Respaldos', 'respaldos.index', 'respaldos.*', 'admin', 'respaldo'],
             ['Configuración', 'configuracion', 'configuracion', 'admin', 'config'],
             ['Usuarios', 'usuarios.index', 'usuarios.*', 'admin', 'usuario'],

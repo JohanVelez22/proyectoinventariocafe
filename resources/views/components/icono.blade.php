@@ -36,6 +36,8 @@
         'caja' => '<rect x="2" y="6" width="20" height="13" rx="2"/><path d="M2 10h20M6 15h3M16 3H8l-2 3h12z"/>',
         'compra' => '<circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6"/>',
         'contraer' => '<path d="m11 17-5-5 5-5M18 17l-5-5 5-5"/>',
+        'calendario' => '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h3v3H8z"/>',
+        'lista' => '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
         'editar' => '<path d="M12 20h9M16.5 3.5a2.1 2.1 0 1 1 3 3L7 19l-4 1 1-4z"/>',
     ][$n] ?? '';
 @endphp
