@@ -55,9 +55,9 @@ class CompraService
             foreach ($compra->items as $item) {
                 $producto = $item->producto_id ? Producto::find($item->producto_id) : Producto::where('codigo', $item->codigo)->first();
                 if (! $producto) {
-                    $otros ??= Categoria::firstOrCreate(['nombre' => 'Otros']);
+                    $categoria = $item->categoria_id ?: ($otros ??= Categoria::firstOrCreate(['nombre' => 'Otros']))->id;
                     $producto = Producto::create(['codigo' => $item->codigo, 'descripcion' => $item->descripcion,
-                        'categoria_id' => $otros->id, 'proveedor_id' => $compra->proveedor_id, 'stock_minimo' => 1]);
+                        'categoria_id' => $categoria, 'proveedor_id' => $compra->proveedor_id, 'stock_minimo' => 1]);
                     $item->update(['producto_id' => $producto->id]);
                 }
                 $costo = $this->costoInventario($compra, $item->costo_unitario);
@@ -66,8 +66,11 @@ class CompraService
 
                 $producto->refresh();
                 $producto->ultimo_costo = $costo;
-                // Precio público: si el producto no tenía o si se pidió actualizar (regla de factores del Excel)
-                if ($compra->actualizar_precios || $producto->precio_publico <= 0) {
+                // Precio público: el que se escribió en la compra manda; si no, la regla de factores del Excel
+                // cuando el producto no tenía precio o se pidió actualizar
+                if ($item->precio_venta > 0) {
+                    $producto->precio_publico = PrecioService::redondear((float) $item->precio_venta);
+                } elseif ($compra->actualizar_precios || $producto->precio_publico <= 0) {
                     $alto = $costo > Configuracion::num('umbral_costo_alto');
                     $factor = $alto ? Configuracion::num('factor_ganancia_alto') * Configuracion::num('factor_gastos_alto')
                         : Configuracion::num('factor_ganancia') * Configuracion::num('factor_gastos');

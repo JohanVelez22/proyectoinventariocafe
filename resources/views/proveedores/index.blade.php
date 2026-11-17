@@ -15,7 +15,7 @@
                 <tr class="{{ $p->activo ? '' : 'opacity-50' }}">
                     <td><a href="{{ route('proveedores.edit', $p) }}" class="link">{{ $p->nombre }}</a><p class="text-xs text-espresso-600">{{ $p->documento }}</p></td>
                     <td>{{ ucfirst($p->tipo) }}</td><td>{{ $p->pais }}</td><td>{{ $p->moneda }}</td>
-                    <td class="text-xs">{{ $p->email }}<br>{{ $p->telefono }}</td>
+                    <td class="text-xs">{{ $p->email }}@if ($p->email && $p->telefono)<br>@endif<x-telefono :numero="$p->telefono" vacio="" :mensaje="'Hola, le escribimos de '.\App\Support\Telefono::empresa().'.'" /></td>
                     <td class="num">{{ $p->productos_count }}</td><td class="num">{{ $p->importaciones_count }}</td>
                 </tr>
             @empty

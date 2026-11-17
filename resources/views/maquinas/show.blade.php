@@ -12,7 +12,11 @@
         <section class="card p-5">
             <h2 class="card-t">Hoja de vida</h2>
             <dl class="mt-3 space-y-2 text-sm">
-                <div><dt class="kpi-l">Propietario</dt><dd><a href="{{ route('clientes.show', $maquina->cliente) }}" class="link">{{ $maquina->cliente->nombre }}</a></dd></div>
+                <div><dt class="kpi-l">Propietario</dt><dd><a href="{{ route('clientes.show', $maquina->cliente) }}" class="link">{{ $maquina->cliente->nombre }}</a>
+                    @php $maq = trim($maquina->marca.' '.$maquina->modelo); @endphp
+                    <p><x-telefono :numero="$maquina->cliente->telefono" vacio="" :mensaje="$maquina->proximo_mantenimiento
+                        ? 'Hola '.$maquina->cliente->nombre.', le saludamos de '.\App\Support\Telefono::empresa().'. Le recordamos que su '.$maq.' tiene mantenimiento programado para el '.$maquina->proximo_mantenimiento->format('d/m/Y').'. ¿Le agendamos la visita?'
+                        : 'Hola '.$maquina->cliente->nombre.', le saludamos de '.\App\Support\Telefono::empresa().' sobre su '.$maq.'.'" /></p></dd></div>
                 <div><dt class="kpi-l">Tipo</dt><dd>{{ $maquina->tipo_nombre }}{{ $maquina->grupos ? ' · '.$maquina->grupos.' grupos' : '' }}{{ $maquina->voltaje ? ' · '.$maquina->voltaje : '' }}</dd></div>
                 <div><dt class="kpi-l">Serie</dt><dd class="font-mono">{{ $maquina->serie ?? '—' }}</dd></div>
                 <div><dt class="kpi-l">Ubicación</dt><dd>{{ $maquina->ubicacion ?? '—' }}</dd></div>

@@ -18,7 +18,7 @@
                     <td>{{ $c->tipo_documento }} {{ $c->documento }}</td>
                     <td>{{ $c->tipo_nombre }}</td>
                     <td>{{ $c->listaPrecio->nombre }}</td>
-                    <td>{{ $c->telefono }}</td>
+                    <td><x-telefono :numero="$c->telefono" :mensaje="'Hola '.$c->nombre.', le saludamos de '.\App\Support\Telefono::empresa().'.'" /></td>
                     <td class="num">{{ $c->maquinas_count }}</td>
                 </tr>
             @empty

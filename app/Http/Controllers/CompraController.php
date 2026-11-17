@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Categoria;
 use App\Models\Compra;
 use App\Models\CompraItem;
+use App\Models\Configuracion;
 use App\Models\Pago;
 use App\Models\Producto;
 use App\Models\Proveedor;
@@ -47,7 +49,18 @@ class CompraController extends Controller
 
     public function show(Compra $compra)
     {
-        return view('compras.show', ['compra' => $compra->load('proveedor', 'items.producto', 'pagos.user', 'user')]);
+        return view('compras.show', [
+            'compra' => $compra->load('proveedor', 'items.producto', 'items.categoria', 'pagos.user', 'user'),
+            'categorias' => Categoria::where('activo', true)->orderBy('nombre')->get(['id', 'nombre']),
+            // Para calcular en pantalla el costo al inventario y el precio sugerido, con la misma regla del Excel
+            'regla' => [
+                'ivaComoCosto' => (bool) Configuracion::valor('iva_como_costo'),
+                'umbral' => Configuracion::num('umbral_costo_alto'),
+                'factor' => Configuracion::num('factor_ganancia') * Configuracion::num('factor_gastos'),
+                'factorAlto' => Configuracion::num('factor_ganancia_alto') * Configuracion::num('factor_gastos_alto'),
+                'redondeo' => max(1, (int) Configuracion::num('redondeo')),
+            ],
+        ]);
     }
 
     public function edit(Compra $compra)
@@ -75,21 +88,45 @@ class CompraController extends Controller
             'producto_id' => 'nullable|exists:productos,id',
             'codigo' => 'required_without:producto_id|nullable|string|max:40',
             'descripcion' => 'required_without:producto_id|nullable|string|max:255',
+            'categoria_id' => 'nullable|exists:categorias,id',
             'cantidad' => 'required|numeric|min:0.01',
-            'costo_unitario' => 'required|numeric|min:0',
-        ]);
-        $producto = ! empty($d['producto_id']) ? Producto::find($d['producto_id']) : Producto::where('codigo', $d['codigo'])->first();
-        $compra->items()->create([
-            'producto_id' => $producto?->id,
-            'codigo' => $producto?->codigo ?? $d['codigo'],
-            'descripcion' => $producto?->descripcion ?? $d['descripcion'],
-            'cantidad' => $d['cantidad'],
-            'costo_unitario' => $d['costo_unitario'],
-            'total' => round($d['cantidad'] * $d['costo_unitario'], 2),
-        ]);
+            // Se escribe el costo unitario o el valor total de la línea (como viene en la factura)
+            'costo_unitario' => 'required_without:valor_total|nullable|numeric|min:0',
+            'valor_total' => 'required_without:costo_unitario|nullable|numeric|min:0',
+            'precio_venta' => 'nullable|numeric|min:0',
+        ], ['costo_unitario.required_without' => 'Escriba el costo unitario o el valor total de la línea.',
+            'valor_total.required_without' => 'Escriba el costo unitario o el valor total de la línea.']);
+
+        $cantidad = (float) $d['cantidad'];
+        $total = isset($d['valor_total']) && $d['valor_total'] !== null ? round((float) $d['valor_total'], 2) : round($cantidad * (float) $d['costo_unitario'], 2);
+        $unitario = isset($d['valor_total']) && $d['valor_total'] !== null ? round($total / $cantidad, 2) : round((float) $d['costo_unitario'], 2);
+        $precioVenta = ! empty($d['precio_venta']) ? round((float) $d['precio_venta'], 2) : null;
+
+        $producto = ! empty($d['producto_id']) ? Producto::find($d['producto_id']) : Producto::where('codigo', trim((string) $d['codigo']))->first();
+        $codigo = $producto?->codigo ?? trim((string) $d['codigo']);
+
+        // El mismo artículo al mismo costo se suma a la línea que ya está (no se duplica)
+        $igual = $compra->items()->where('codigo', $codigo)->where('costo_unitario', $unitario)->first();
+        if ($igual) {
+            $igual->update(['cantidad' => $igual->cantidad + $cantidad, 'total' => round($igual->total + $total, 2),
+                'precio_venta' => $precioVenta ?? $igual->precio_venta]);
+            $mensaje = "Se sumaron {$cantidad} u a la línea de {$codigo}.";
+        } else {
+            $compra->items()->create([
+                'producto_id' => $producto?->id,
+                'codigo' => $codigo,
+                'descripcion' => $producto?->descripcion ?? $d['descripcion'],
+                'categoria_id' => $producto ? null : ($d['categoria_id'] ?? null),
+                'cantidad' => $cantidad,
+                'costo_unitario' => $unitario,
+                'total' => $total,
+                'precio_venta' => $precioVenta,
+            ]);
+            $mensaje = $producto ? 'Artículo agregado.' : "Artículo nuevo {$codigo} agregado: se crea en el inventario al recibir la compra.";
+        }
         $this->compras->recalcular($compra);
 
-        return back()->with('ok', 'Producto agregado.');
+        return back()->with('ok', $mensaje);
     }
 
     public function quitarItem(Compra $compra, CompraItem $item)

@@ -27,7 +27,14 @@
                 <div>
                     <p class="kpi-l">Cliente</p>
                     <p class="mt-1 font-semibold"><a href="{{ route('clientes.show', $orden->cliente) }}" class="link">{{ $orden->cliente->nombre }}</a></p>
-                    <p class="text-sm text-espresso-600">{{ $orden->cliente->telefono }} · Precios: {{ $orden->listaPrecio->nombre }}</p>
+                    @php
+                        $maq = trim($orden->maquina->marca.' '.$orden->maquina->modelo);
+                        $msj = $orden->estado === 'lista'
+                            ? "Hola {$orden->cliente->nombre}, le saludamos de ".\App\Support\Telefono::empresa().". Su {$maq} (orden {$orden->numero}) ya está lista para entregar.".($orden->saldo > 0 ? ' Saldo pendiente: '.F::pesos($orden->saldo).'.' : '')." Puede consultar el estado con el código {$orden->codigo_consulta} en ".route('consulta')
+                            : "Hola {$orden->cliente->nombre}, le saludamos de ".\App\Support\Telefono::empresa()." sobre su {$maq} (orden {$orden->numero}). Estado actual: ".(\App\Models\OrdenServicio::ESTADOS[$orden->estado] ?? $orden->estado).". Consulte el avance con el código {$orden->codigo_consulta} en ".route('consulta');
+                    @endphp
+                    <p class="flex flex-wrap items-center gap-x-1.5 text-sm text-espresso-600"><x-telefono :numero="$orden->cliente->telefono" :mensaje="$msj" vacio="Sin teléfono" /></p>
+                    <p class="text-xs text-espresso-600">Precios: {{ $orden->listaPrecio->nombre }}</p>
                 </div>
                 <div class="sm:col-span-2 grid gap-4 border-t border-crema-100 pt-4 sm:grid-cols-3 text-sm">
                     <div><p class="kpi-l">Ingreso</p><p>{{ $orden->fecha_ingreso->format('d/m/Y') }}</p></div>

@@ -9,7 +9,7 @@
                     <label>Cliente</label>
                     <select name="cliente_id" x-model="clienteId" class="input" required>
                         <option value="">Seleccione…</option>
-                        @foreach ($clientes as $c)<option value="{{ $c->id }}">{{ $c->nombre }}{{ $c->documento ? ' · '.$c->documento : '' }}</option>@endforeach
+                        @foreach ($clientes as $c)<option value="{{ $c->id }}">{{ $c->nombre }}{{ $c->documento && $c->documento !== '222222222222' ? ' · '.$c->documento : '' }}</option>@endforeach
                     </select>
                     <a href="{{ route('clientes.create', ['volver' => route('ventas.create', [], false)]) }}" class="link mt-1 inline-block text-xs">+ Crear cliente nuevo</a>
                 </div>

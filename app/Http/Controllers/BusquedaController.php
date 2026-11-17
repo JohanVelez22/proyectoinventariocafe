@@ -84,13 +84,15 @@ class BusquedaController extends Controller
             $q->buscar(trim((string) $request->string('q')))->orderByDesc('stock')->limit(15);
         }
 
+        // El costo solo lo ve el administrador (el vendedor y el técnico trabajan sin costos)
+        $admin = $request->user()->rol === 'admin';
+
         return $q->get()->map(fn (Producto $p) => [
             'id' => $p->id,
             'codigo' => $p->codigo,
             'descripcion' => $p->descripcion,
             'stock' => $p->stock,
             'precio' => $precios->precio($p, $lista),
-            'costo' => $p->costo_promedio,
-        ]);
+        ] + ($admin ? ['costo' => $p->costo_promedio, 'ultimo_costo' => $p->ultimo_costo ?: $p->costo_promedio, 'precio_publico' => $p->precio_publico] : []));
     }
 }

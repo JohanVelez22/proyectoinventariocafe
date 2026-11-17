@@ -8,10 +8,10 @@
                 <div><label>Código *</label><input name="codigo" value="{{ old('codigo', $producto->codigo) }}" class="input font-mono" required></div>
                 <div class="sm:col-span-3"><label>Descripción *</label><input name="descripcion" value="{{ old('descripcion', $producto->descripcion) }}" class="input" required></div>
                 <div><label>Categoría</label>
-                    <select name="categoria_id" class="input"><option value="">—</option>@foreach ($categorias as $c)<option value="{{ $c->id }}" @selected(old('categoria_id', $producto->categoria_id) == $c->id)>{{ $c->nombre }}</option>@endforeach</select></div>
+                    <select name="categoria_id" class="input"><option value="">Sin categoría</option>@foreach ($categorias as $c)<option value="{{ $c->id }}" @selected(old('categoria_id', $producto->categoria_id) == $c->id)>{{ $c->nombre }}</option>@endforeach</select></div>
                 <div><label>o nueva categoría</label><input name="nueva_categoria" value="{{ old('nueva_categoria') }}" class="input"></div>
                 <div><label>Proveedor</label>
-                    <select name="proveedor_id" class="input"><option value="">—</option>@foreach ($proveedores as $p)<option value="{{ $p->id }}" @selected(old('proveedor_id', $producto->proveedor_id) == $p->id)>{{ $p->nombre }}</option>@endforeach</select></div>
+                    <select name="proveedor_id" class="input"><option value="">Sin proveedor</option>@foreach ($proveedores as $p)<option value="{{ $p->id }}" @selected(old('proveedor_id', $producto->proveedor_id) == $p->id)>{{ $p->nombre }}</option>@endforeach</select></div>
                 <div><label>Marca / máquina compatible</label><input name="marca_compatible" value="{{ old('marca_compatible', $producto->marca_compatible) }}" class="input" placeholder="Cimbali, Astoria…"></div>
                 <div><label>Unidad</label><select name="unidad" class="input">@foreach (['UND', 'MT', 'KIT', 'PAR', 'JGO'] as $u)<option @selected(old('unidad', $producto->unidad) === $u)>{{ $u }}</option>@endforeach</select></div>
                 <div><label>Ubicación</label><input name="ubicacion" value="{{ old('ubicacion', $producto->ubicacion) }}" class="input" placeholder="Estante A3"></div>

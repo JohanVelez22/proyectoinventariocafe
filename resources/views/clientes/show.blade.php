@@ -17,7 +17,7 @@
             <dl class="mt-3 space-y-2">
                 <div><dt class="kpi-l">Documento</dt><dd>{{ $cliente->tipo_documento }} {{ $cliente->documento ?? '—' }}</dd></div>
                 <div><dt class="kpi-l">Contacto</dt><dd>{{ $cliente->contacto ?? '—' }}</dd></div>
-                <div><dt class="kpi-l">Teléfono</dt><dd>{{ $cliente->telefono ?? '—' }}</dd></div>
+                <div><dt class="kpi-l">Teléfono</dt><dd><x-telefono :numero="$cliente->telefono" :mensaje="'Hola '.$cliente->nombre.', le saludamos de '.\App\Support\Telefono::empresa().'.'" /></dd></div>
                 <div><dt class="kpi-l">Correo</dt><dd>{{ $cliente->email ?? '—' }}</dd></div>
                 <div><dt class="kpi-l">Dirección</dt><dd>{{ $cliente->direccion }} {{ $cliente->ciudad }}</dd></div>
                 @if ($cliente->notas)<div><dt class="kpi-l">Notas</dt><dd>{{ $cliente->notas }}</dd></div>@endif

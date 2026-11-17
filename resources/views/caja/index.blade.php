@@ -18,7 +18,7 @@
                 <input type="date" name="hasta" value="{{ $hasta }}" class="input mt-0" aria-label="Hasta">
                 <select name="tipo" class="input mt-0"><option value="">Ingresos y egresos</option><option value="ingreso" @selected(request('tipo') === 'ingreso')>Solo ingresos</option><option value="egreso" @selected(request('tipo') === 'egreso')>Solo egresos</option></select>
                 <select name="concepto" class="input mt-0"><option value="">Todos los conceptos</option>@foreach ($conceptos as $c)<option value="{{ $c->id }}" @selected(request('concepto') == $c->id)>{{ $c->nombre }}</option>@endforeach</select>
-                <select name="metodo" class="input mt-0"><option value="">Todo método</option>@foreach (\App\Models\Pago::METODOS as $k => $v)<option value="{{ $k }}" @selected(request('metodo') === $k)>{{ $v }}</option>@endforeach</select>
+                <select name="metodo" class="input mt-0"><option value="">Todos los métodos</option>@foreach (\App\Models\Pago::METODOS as $k => $v)<option value="{{ $k }}" @selected(request('metodo') === $k)>{{ $v }}</option>@endforeach</select>
                 <button class="btn-dark"><x-icono n="buscar" class="size-4" /> Filtrar</button>
             </form>
 

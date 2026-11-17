@@ -9,7 +9,7 @@
             <div class="sm:col-span-2"><label>Tipo de cliente *</label>
                 <select name="tipo" x-model="tipo" class="input">@foreach (\App\Models\Cliente::TIPOS as $k => $v)<option value="{{ $k }}">{{ $v }}</option>@endforeach</select></div>
             <div class="sm:col-span-2"><label>Lista de precio</label>
-                <select name="lista_precio_id" x-ref="lista" x-model="lista" class="input">@foreach ($listas as $l)<option value="{{ $l->id }}">{{ $l->nombre }} ({{ $l->ajuste_pct > 0 ? '+' : '' }}{{ $l->ajuste_pct + 0 }} %)</option>@endforeach</select>
+                <select name="lista_precio_id" x-ref="lista" x-model="lista" class="input">@foreach ($listas as $l)<option value="{{ $l->id }}">{{ $l->nombre }} · {{ (float) $l->ajuste_pct == 0 ? 'precio base' : ($l->ajuste_pct > 0 ? '+' : '−').abs($l->ajuste_pct + 0).' %' }}</option>@endforeach</select>
                 <p class="mt-1 text-xs text-espresso-600">Se asigna sola según el tipo; puede cambiarla para un cliente especial.</p></div>
             <div><label>Tipo doc.</label><select name="tipo_documento" class="input">@foreach (['CC' => 'Cédula', 'NIT' => 'NIT', 'CE' => 'Cédula extranjería', 'PAS' => 'Pasaporte'] as $k => $v)<option value="{{ $k }}" @selected(old('tipo_documento', $cliente->tipo_documento) === $k)>{{ $v }}</option>@endforeach</select></div>
             <div><label>Documento</label><input name="documento" value="{{ old('documento', $cliente->documento) }}" class="input"></div>

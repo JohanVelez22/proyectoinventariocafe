@@ -44,7 +44,8 @@
                 <p class="card mt-6 p-5 text-center text-sm text-red-700">No encontramos una orden con ese código. Verifíquelo e intente de nuevo.</p>
             @endif
         @endif
-        <p class="mt-8 text-center text-xs text-espresso-600">{{ \App\Models\Configuracion::valor('empresa_nombre') }} · {{ \App\Models\Configuracion::valor('empresa_telefono') }}</p>
+        <p class="mt-8 flex flex-wrap items-center justify-center gap-x-1.5 text-center text-xs text-espresso-600">{{ \App\Models\Configuracion::valor('empresa_nombre') }} ·
+            <x-telefono :numero="\App\Models\Configuracion::valor('empresa_telefono')" :mensaje="! empty($orden) ? 'Hola, consulto por mi orden '.$orden->numero.' ('.$orden->maquina->marca.' '.$orden->maquina->modelo.').' : 'Hola, quiero consultar por el servicio técnico de mi máquina.'" /></p>
     </div>
 </body>
 </html>

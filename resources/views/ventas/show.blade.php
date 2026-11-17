@@ -35,7 +35,8 @@
             <section class="card p-5">
                 <h2 class="card-t">Cliente</h2>
                 <p class="mt-2 font-semibold"><a href="{{ route('clientes.show', $venta->cliente) }}" class="link">{{ $venta->cliente->nombre }}</a></p>
-                <p class="text-sm text-espresso-600">{{ $venta->cliente->tipo_documento }} {{ $venta->cliente->documento }} · {{ $venta->cliente->telefono }}</p>
+                <p class="text-sm text-espresso-600">{{ $venta->cliente->tipo_documento }} {{ $venta->cliente->documento }}</p>
+                <p class="text-sm"><x-telefono :numero="$venta->cliente->telefono" vacio="Sin teléfono" :mensaje="'Hola '.$venta->cliente->nombre.', le saludamos de '.\App\Support\Telefono::empresa().' sobre su compra '.$venta->numero.' por '.F::pesos($venta->total).'.'" /></p>
                 <p class="mt-2 text-xs text-espresso-600">Atendió: {{ $venta->user?->name }}</p>
             </section>
             <section class="card">

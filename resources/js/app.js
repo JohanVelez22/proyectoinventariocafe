@@ -254,6 +254,43 @@ document.addEventListener('submit', (e) => {
 });
 
 /* ─── Notificaciones tipo toast ─────────────────────────────────────────── */
+/* ─── Compras: agregar un artículo (costo unitario ⇄ valor total, costo al inventario y precio sugerido) ─── */
+window.articuloCompra = (regla, iva) => ({
+    q: '', res: [], sel: null, abierto: false, nuevo: false,
+    cantidad: 1, unitario: 0, total: 0, modo: 'unitario', iva,
+    leer(texto) { return Number(String(texto).replace(/\./g, '').replace(',', '.').replace(/[^\d.]/g, '')) || 0; },
+    numero(v) { return v ? Math.round(v * 100) / 100 : ''; },
+    miles(v) { return window.miles(v); },
+    init() {
+        this.$watch('cantidad', () => this.sincronizar());
+        this.$watch('unitario', () => { if (this.modo === 'unitario') this.sincronizar(); });
+        this.$watch('total', () => { if (this.modo === 'total') this.sincronizar(); });
+    },
+    sincronizar() {
+        const c = Number(this.cantidad) || 0;
+        if (this.modo === 'unitario') this.total = Math.round(this.unitario * c * 100) / 100;
+        else this.unitario = c > 0 ? Math.round((this.total / c) * 100) / 100 : 0;
+    },
+    get costoInventario() { return this.unitario * (regla.ivaComoCosto ? 1 + this.iva / 100 : 1); },
+    get sugerido() {
+        const costo = this.costoInventario;
+        if (!costo) return 0;
+        const f = costo > regla.umbral ? regla.factorAlto : regla.factor;
+        return Math.ceil(Math.round(costo * f * 100) / 100 / regla.redondeo) * regla.redondeo;
+    },
+    async buscar() {
+        if (this.q.length < 2) { this.res = []; return; }
+        const r = await fetch(`/buscar/productos?q=${encodeURIComponent(this.q)}`, { headers: { Accept: 'application/json' } });
+        this.res = await r.json();
+        this.abierto = true;
+        this.$nextTick(() => window.verLista(this.$root.querySelector('.lista-busqueda')));
+    },
+    elegir(p) {
+        this.sel = p; this.q = p.codigo + ' · ' + p.descripcion; this.abierto = false;
+        if (!this.unitario && p.ultimo_costo) { this.modo = 'unitario'; this.unitario = Math.round(p.ultimo_costo); }
+    },
+});
+
 /* ─── Visor de una foto a pantalla completa (fotos de perfil de usuarios y técnicos) ─── */
 Alpine.store('visor', {
     abierto: false, url: '', texto: '',
