@@ -33,6 +33,17 @@
             <label class="flex items-center gap-2 font-normal"><input type="checkbox" name="recordar"> Recordarme</label>
             <button class="btn-primary w-full">Ingresar</button>
         </form>
+        @if (config('ricambio.demo'))
+            <div class="card mt-4 p-4">
+                <p class="text-sm font-semibold text-espresso-900">Cuentas de demostración</p>
+                <p class="mb-3 text-xs text-espresso-600">Toque una para llenar el formulario. Cada rol ve opciones distintas.</p>
+                <div class="grid grid-cols-3 gap-2">
+                    @foreach (config('ricambio.demo_cuentas') as [$rol, $correo, $clave])
+                        <button type="button" class="btn-light btn-sm" @click="document.getElementById('email').value = @js($correo); document.getElementById('password').value = @js($clave); document.getElementById('password').focus()">{{ $rol }}</button>
+                    @endforeach
+                </div>
+            </div>
+        @endif
         <p class="mt-5 text-center text-sm text-espresso-600">¿Dejó su máquina en el taller? <a href="{{ route('consulta') }}" class="link">Consulte su orden</a></p>
     </div>
 </body>

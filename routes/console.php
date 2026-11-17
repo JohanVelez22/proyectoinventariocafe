@@ -15,4 +15,5 @@ Artisan::command('sistema:actualizar', function (ActualizacionService $actualiza
     return $ok ? 0 : 1;
 })->purpose('Actualiza desde GitHub: respaldo, git pull, dependencias, migraciones y compilación');
 
-Schedule::command('respaldos:crear')->dailyAt('23:00');
+Schedule::command('respaldos:crear')->dailyAt('23:00')->skip(fn () => config('ricambio.demo'));
+Schedule::command('ricambio:reiniciar-demo')->dailyAt('03:00')->when(fn () => config('ricambio.demo'));

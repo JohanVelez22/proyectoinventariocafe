@@ -27,14 +27,14 @@
                     <label>Agregar producto</label>
                     <input x-ref="buscar" x-model="q" @input.debounce.250ms="buscar()" @keydown.enter.prevent="resultados[0] && agregar(resultados[0])"
                            class="input" placeholder="Código o descripción (Enter agrega el primero)" autocomplete="off">
-                    <ul x-show="abierto" x-cloak class="absolute inset-x-5 z-20 mt-1 max-h-80 overflow-auto rounded-lg border border-crema-300 bg-white shadow-lg">
+                    <ul x-show="abierto" x-cloak class="lista-busqueda inset-x-5">
                         <template x-for="p in resultados" :key="p.id">
-                            <li><button type="button" @click="agregar(p)" class="flex w-full items-center justify-between gap-3 px-3 py-2 text-left text-sm hover:bg-crema-100">
-                                <span class="min-w-0"><span class="font-mono text-xs text-espresso-600" x-text="p.codigo"></span> <span class="block truncate" x-text="p.descripcion"></span></span>
-                                <span class="text-right"><span class="block font-semibold" x-text="pesos(p.precio)"></span><span class="text-xs" :class="p.stock > 0 ? 'text-emerald-700' : 'text-red-700'" x-text="'Stock ' + p.stock"></span></span>
+                            <li><button type="button" @click="agregar(p)">
+                                <span class="min-w-0"><span class="codigo" x-text="p.codigo"></span><span class="descripcion" x-text="p.descripcion"></span></span>
+                                <span class="valores"><span class="block font-semibold" x-text="pesos(p.precio)"></span><span class="text-xs" :class="p.stock > 0 ? 'text-emerald-700' : 'text-red-700'" x-text="'Stock ' + p.stock"></span></span>
                             </button></li>
                         </template>
-                        <li x-show="!resultados.length" class="px-3 py-2 text-sm text-espresso-600">Sin resultados.</li>
+                        <li x-show="!resultados.length" class="vacio">Sin resultados.</li>
                     </ul>
                 </div>
                 <div class="overflow-x-auto">

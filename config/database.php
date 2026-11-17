@@ -35,7 +35,7 @@ return [
         'sqlite' => [
             'driver' => 'sqlite',
             'url' => env('DB_URL'),
-            'database' => env('DB_DATABASE', database_path('database.sqlite')),
+            'database' => (fn ($d) => ! $d ? database_path('database.sqlite') : (preg_match('#^([A-Za-z]:[\\\\/]|[\\\\/]|:memory:)#', $d) ? $d : base_path($d)))(env('DB_DATABASE')),
             'prefix' => '',
             'foreign_key_constraints' => env('DB_FOREIGN_KEYS', true),
             // Varios usuarios a la vez: WAL permite leer mientras otro escribe; se espera hasta 10 s un bloqueo

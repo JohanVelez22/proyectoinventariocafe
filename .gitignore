@@ -3,6 +3,8 @@
 .env
 .env.backup
 .env.production
+.env.demo
+/storage/app/demo
 .phpactor.json
 .phpunit.result.cache
 /.codex

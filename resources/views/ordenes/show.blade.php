@@ -85,7 +85,7 @@
                 </table>
                 @if ($abierta)
                     <form method="POST" action="{{ route('ordenes.repuestos.store', $orden) }}" class="relative border-t border-crema-200 p-4"
-                          x-data="{ q: '', res: [], sel: null, abierto: false, async buscar() { if (this.q.length < 2) { this.res = []; return; } const r = await fetch(`/buscar/productos?lista={{ $orden->lista_precio_id }}&q=${encodeURIComponent(this.q)}`); this.res = await r.json(); this.abierto = true; } }"
+                          x-data="{ q: '', res: [], sel: null, abierto: false, async buscar() { if (this.q.length < 2) { this.res = []; return; } const r = await fetch(`/buscar/productos?lista={{ $orden->lista_precio_id }}&q=${encodeURIComponent(this.q)}`); this.res = await r.json(); this.abierto = true; this.$nextTick(() => window.verLista(this.$root.querySelector('.lista-busqueda'))); } }"
                           @click.outside="abierto=false">
                         @csrf
                         <input type="hidden" name="producto_id" :value="sel?.id">
@@ -96,11 +96,11 @@
                             <div><label class="text-xs">Precio unit.</label><input data-pesos type="text" inputmode="decimal" name="precio_unitario" :value="sel ? miles(sel.precio) : ''" class="input" placeholder="Lista"></div>
                             <button class="btn-dark" :disabled="!sel">Agregar</button>
                         </div>
-                        <ul x-show="abierto && res.length" x-cloak class="absolute inset-x-4 z-20 mt-1 max-h-72 overflow-auto rounded-lg border border-crema-300 bg-white shadow-lg">
+                        <ul x-show="abierto && res.length" x-cloak class="lista-busqueda inset-x-4">
                             <template x-for="p in res" :key="p.id">
-                                <li><button type="button" @click="sel=p; q=p.codigo+' · '+p.descripcion; abierto=false" class="flex w-full justify-between gap-3 px-3 py-2 text-left text-sm hover:bg-crema-100">
-                                    <span class="min-w-0 truncate"><span class="font-mono text-xs" x-text="p.codigo"></span> <span x-text="p.descripcion"></span></span>
-                                    <span class="whitespace-nowrap"><b x-text="pesos(p.precio)"></b> <span class="text-xs" :class="p.stock > 0 ? 'text-emerald-700' : 'text-red-700'" x-text="'· ' + p.stock + ' u'"></span></span>
+                                <li><button type="button" @click="sel=p; q=p.codigo+' · '+p.descripcion; abierto=false">
+                                    <span class="min-w-0"><span class="codigo" x-text="p.codigo"></span><span class="descripcion" x-text="p.descripcion"></span></span>
+                                    <span class="valores"><span class="block font-semibold" x-text="pesos(p.precio)"></span><span class="text-xs" :class="p.stock > 0 ? 'text-emerald-700' : 'text-red-700'" x-text="'Stock ' + p.stock"></span></span>
                                 </button></li>
                             </template>
                         </ul>

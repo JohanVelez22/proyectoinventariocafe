@@ -46,6 +46,27 @@ Todos los valores se editan en **Configuración**.
 
 Ver **[docs/GUIA_PRUEBAS.md](docs/GUIA_PRUEBAS.md)**: instalación con `instalar.bat`, arranque con `iniciar.bat`, usuarios de prueba y un recorrido de 30 minutos para verificar cada módulo.
 
+## Demo pública para interesados
+
+Doble clic en **`demo.bat`**. Abre tres ventanas: el servidor (puerto 8020), las tareas programadas y el **túnel de Cloudflare**, donde aparece el enlace `https://….trycloudflare.com` para enviar a los interesados (requiere `cloudflared`: `winget install Cloudflare.cloudflared`; no necesita cuenta).
+
+- Usa **su propia base** (`database/demo.sqlite`) y carpetas (`storage/app/demo`): nunca toca los datos reales.
+- El login muestra botones con las cuentas de prueba (Administrador, Vendedor, Técnico).
+- Bloqueado en la demo: actualizar desde GitHub, restaurar o borrar respaldos y modificar las cuentas de prueba. Sin `APP_DEBUG`.
+- Los datos se reinician solos a las 3:00 a. m.; a mano: `demo.bat reiniciar`.
+- El enlace cambia cada vez que se inicia el túnel y solo funciona mientras este equipo esté encendido con `demo.bat` abierto. Para un enlace fijo se necesita una cuenta de Cloudflare con dominio propio (túnel con nombre) o un hosting.
+
+## Subir a GitHub
+
+Cree un repositorio **vacío y privado** en GitHub (sin README ni .gitignore) y luego, en esta carpeta:
+
+```bash
+git remote add origin https://github.com/USUARIO/ricambio-caffe.git
+git push -u origin main
+```
+
+Quedan subidos todos los commits. El `.env`, las bases `.sqlite`, los respaldos y las fotos no se suben (están en `.gitignore`).
+
 ## Instalación local
 
 Requisitos: **PHP 8.4.1 o superior** (con `pdo_sqlite`, `gd`, `zip`, `mbstring`; el de ServBay sirve: `C:\ServBay\packages\php\8.4\php.exe`), Composer y Node 20 o superior.

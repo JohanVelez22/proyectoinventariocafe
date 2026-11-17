@@ -155,6 +155,11 @@
         </header>
 
         <main class="mx-auto w-full max-w-7xl flex-1 px-4 py-6 lg:px-8">
+            @if (config('ricambio.demo'))
+                <div class="aviso-demo mb-5 flex items-center gap-2 rounded-xl px-4 py-2 text-sm" role="note">
+                    <x-icono n="info" class="size-4" /> <span><b>Versión de demostración.</b> Pruebe con libertad: los datos son ficticios y se reinician cada noche.</span>
+                </div>
+            @endif
             @if ($errors->any())
                 <div class="mb-5 flex gap-3 rounded-xl border border-red-200 bg-red-50/90 px-4 py-3 text-sm text-red-800 backdrop-blur" role="alert">
                     <svg class="mt-0.5 size-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg>

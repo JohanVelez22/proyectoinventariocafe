@@ -79,6 +79,14 @@ export function iniciarSelects(raiz = document) {
     });
 }
 window.iniciarSelects = iniciarSelects;
+/* Si la lista de resultados queda bajo el borde de la pantalla (tablet/celular), desplaza la página lo justo para verla completa */
+window.verLista = (lista) => {
+    if (!lista) return;
+    requestAnimationFrame(() => {
+        const abajo = lista.getBoundingClientRect().bottom - window.innerHeight;
+        if (abajo > 0) window.scrollBy({ top: abajo + 12, behavior: 'smooth' });
+    });
+};
 const reubicarDesplegables = () => document.querySelectorAll('select.tomselected').forEach((s) => s.tomselect?.isOpen && s.tomselect.positionDropdown());
 window.addEventListener('resize', reubicarDesplegables);
 window.addEventListener('scroll', reubicarDesplegables, true);
@@ -297,6 +305,7 @@ Alpine.data('venta', (config) => ({
         const r = await fetch(`/buscar/productos?lista=${this.listaId}&q=${encodeURIComponent(this.q)}`, { headers: { Accept: 'application/json' } });
         this.resultados = await r.json();
         this.abierto = true;
+        this.$nextTick(() => window.verLista(this.$root.querySelector('.lista-busqueda')));
     },
     agregar(p) {
         const ya = this.lineas.find((l) => l.producto_id === p.id);
