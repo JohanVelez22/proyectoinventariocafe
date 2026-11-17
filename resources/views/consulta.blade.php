@@ -4,9 +4,11 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Consulta de orden · Ricambio Caffè</title>
+    @include('partials.tema')
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="min-h-screen bg-crema-100 px-4 py-10">
+<body class="fondo-login min-h-screen px-4 py-10" x-data>
+    @include('partials.boton-tema', ['clase' => 'fixed top-4 right-4'])
     <div class="mx-auto max-w-lg">
         <h1 class="text-center text-2xl font-semibold text-espresso-950">Estado de su máquina</h1>
         <p class="mt-1 text-center text-sm text-espresso-600">Escriba el código de consulta impreso en su orden de servicio.</p>

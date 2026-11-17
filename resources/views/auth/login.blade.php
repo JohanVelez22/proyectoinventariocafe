@@ -9,12 +9,7 @@
 </head>
 <body class="fondo-login grid min-h-screen place-items-center px-4 py-10" x-data>
     {{-- Cambio de tema --}}
-    <button type="button" class="btn-light fixed top-4 right-4 grid size-10 place-items-center rounded-full p-0" @click="$store.tema.alternar()"
-            :aria-label="$store.tema.oscuro ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro'"
-            :title="$store.tema.oscuro ? 'Tema claro' : 'Tema oscuro'">
-        <x-icono n="luna" class="size-5" x-show="!$store.tema.oscuro" />
-        <x-icono n="sol" class="size-5" x-show="$store.tema.oscuro" x-cloak />
-    </button>
+    @include('partials.boton-tema', ['clase' => 'fixed top-4 right-4'])
 
     <div class="w-full max-w-sm">
         <div class="mb-7 text-center">

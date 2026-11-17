@@ -146,10 +146,7 @@
                         </div>
                     </div>
                 </div>
-                <button type="button" class="btn-light btn-sm w-8 px-0" @click="$store.tema.alternar()" :title="$store.tema.oscuro ? 'Modo claro' : 'Modo oscuro'" aria-label="Cambiar tema">
-                    <span x-show="!$store.tema.oscuro"><x-icono n="luna" class="size-4" /></span>
-                    <span x-show="$store.tema.oscuro" x-cloak><x-icono n="sol" class="size-4" /></span>
-                </button>
+                @include('partials.boton-tema')
                 @if ($u->tieneRol('vendedor'))
                     <a href="{{ route('ventas.create') }}" class="btn-primary btn-sm hidden xl:inline-flex"><x-icono n="mas" class="size-4" /> Venta</a>
                 @endif
