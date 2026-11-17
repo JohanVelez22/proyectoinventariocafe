@@ -2,10 +2,13 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Auditable;
 use Illuminate\Database\Eloquent\Model;
 
 class Foto extends Model
 {
+    use Auditable;
+
     public const ETAPAS = ['general' => 'General', 'antes' => 'Antes', 'durante' => 'Durante', 'despues' => 'Después'];
 
     /** Alias públicos (en la URL) de los modelos que admiten fotos. */

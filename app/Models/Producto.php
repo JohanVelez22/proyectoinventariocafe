@@ -2,11 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Auditable;
 use App\Services\PrecioService;
 use Illuminate\Database\Eloquent\Model;
 
 class Producto extends Model
 {
+    use Auditable;
+
     protected $attributes = ['stock' => 0, 'stock_minimo' => 0, 'costo_promedio' => 0, 'ultimo_costo' => 0,
         'precio_publico' => 0, 'unidad' => 'UND', 'es_servicio' => false, 'activo' => true];
 

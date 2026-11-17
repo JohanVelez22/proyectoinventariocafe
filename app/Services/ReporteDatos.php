@@ -2,7 +2,9 @@
 
 namespace App\Services;
 
+use App\Http\Controllers\EventoController;
 use App\Models\Cliente;
+use App\Models\Evento;
 use App\Models\Importacion;
 use App\Models\ListaPrecio;
 use App\Models\Maquina;
@@ -12,6 +14,7 @@ use App\Models\Pago;
 use App\Models\Producto;
 use App\Models\Proveedor;
 use App\Models\Venta;
+use App\Support\Auditoria;
 use Illuminate\Http\Request;
 
 /**
@@ -22,7 +25,7 @@ use Illuminate\Http\Request;
  */
 class ReporteDatos
 {
-    public const CONJUNTOS = ['inventario', 'ventas', 'ordenes', 'clientes', 'proveedores', 'maquinas', 'kardex', 'importacion', 'caja', 'diario', 'acumulado', 'operaciones'];
+    public const CONJUNTOS = ['inventario', 'ventas', 'ordenes', 'clientes', 'proveedores', 'maquinas', 'kardex', 'importacion', 'caja', 'diario', 'acumulado', 'operaciones', 'eventos'];
 
     public function __construct(private PrecioService $precios, private CosteoImportacion $costeo) {}
 
@@ -169,6 +172,33 @@ class ReporteDatos
                     $c['precio_calculado'], $it->precio_sugerido, $it->precio_maximo, $c['total_venta']];
             })->all(),
             'resumen' => ['Unidades' => (int) round($t['unidades']), 'Costo puesto' => (float) $t['costo'], 'Venta proyectada' => (float) $t['venta'], 'Utilidad' => (float) $t['utilidad']]];
+    }
+
+    private function eventos(Request $r): array
+    {
+        abort_unless($r->user()->rol === 'admin', 403);
+        $eventos = EventoController::consulta($r)->limit(5000)->get();
+        $porRegistro = $r->filled('modulo') && ctype_digit((string) $r->registro);
+
+        return ['titulo' => 'Registro de eventos', 'horizontal' => true,
+            'subtitulo' => $porRegistro ? 'Historial de un registro' : 'Del '.date('d/m/Y', strtotime(EventoController::desde($r))).' al '.date('d/m/Y', strtotime(EventoController::hasta($r))),
+            'columnas' => [['Fecha y hora', 'texto'], ['Usuario', 'texto'], ['Acción', 'texto'], ['Módulo', 'texto'], ['Referencia', 'texto'], ['Descripción', 'texto'], ['Cambios', 'texto'], ['Equipo', 'texto'], ['IP', 'texto']],
+            'filas' => $eventos->map(fn ($e) => [$e->created_at->format('d/m/Y H:i:s'), $e->usuario_nombre ?? 'Sistema', $e->accion_nombre, $e->modulo_nombre,
+                $e->referencia, $e->descripcion, $this->cambiosTexto($e), $e->dispositivo, $e->ip])->all()];
+    }
+
+    private function cambiosTexto(Evento $e): string
+    {
+        $A = Auditoria::class;
+        $campos = array_keys(($e->antes ?? []) + ($e->despues ?? []));
+
+        return collect($campos)->take(8)->map(function ($c) use ($e, $A) {
+            if ($e->antes && $e->despues) {
+                return $A::etiqueta($c).': '.$A::valor($c, $e->antes[$c] ?? null).' → '.$A::valor($c, $e->despues[$c] ?? null);
+            }
+
+            return $A::etiqueta($c).': '.$A::valor($c, ($e->despues ?? $e->antes)[$c] ?? null);
+        })->implode(' · ');
     }
 
     private function caja(Request $r): array

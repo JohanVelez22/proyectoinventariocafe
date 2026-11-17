@@ -2,12 +2,13 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Auditable;
 use App\Models\Concerns\TieneFotoPerfil;
 use Illuminate\Database\Eloquent\Model;
 
 class Tecnico extends Model
 {
-    use TieneFotoPerfil;
+    use Auditable, TieneFotoPerfil;
 
     protected $fillable = ['user_id', 'nombre', 'documento', 'telefono', 'especialidad', 'comision_pct', 'activo'];
 

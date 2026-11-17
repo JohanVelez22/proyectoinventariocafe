@@ -57,7 +57,9 @@ class ImportacionController extends Controller
 
     public function edit(Importacion $importacion)
     {
-        abort_unless($importacion->editable, 403, 'Solo se edita una importación en borrador.');
+        if (! $importacion->editable) {
+            return redirect()->route('importaciones.show', $importacion)->withErrors(['estado' => 'Esta importación ya fue recibida o anulada: solo se edita una importación en borrador.']);
+        }
 
         return view('importaciones.form', [
             'importacion' => $importacion,

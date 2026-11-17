@@ -8,6 +8,7 @@ use App\Http\Controllers\CompraController;
 use App\Http\Controllers\ConfiguracionController;
 use App\Http\Controllers\ConsultaController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\EventoController;
 use App\Http\Controllers\ExportacionController;
 use App\Http\Controllers\FotoController;
 use App\Http\Controllers\ImportacionController;
@@ -126,6 +127,8 @@ Route::middleware(['auth', 'rol:admin'])->group(function () {
     Route::post('sistema/actualizar', [SistemaController::class, 'actualizar'])->name('sistema.actualizar');
     Route::get('sistema/registro', [SistemaController::class, 'registro'])->name('sistema.registro');
 
+    Route::get('eventos', [EventoController::class, 'index'])->name('eventos.index');
+    Route::get('eventos/{evento}', [EventoController::class, 'show'])->whereNumber('evento')->name('eventos.show');
     Route::get('configuracion', [ConfiguracionController::class, 'index'])->name('configuracion');
     Route::put('configuracion', [ConfiguracionController::class, 'guardar'])->name('configuracion.guardar');
     Route::put('configuracion/listas', [ConfiguracionController::class, 'listas'])->name('configuracion.listas');

@@ -2,11 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Auditable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Cache;
 
 class Configuracion extends Model
 {
+    use Auditable;
+
     protected $table = 'configuraciones';
 
     protected $fillable = ['clave', 'valor', 'descripcion'];

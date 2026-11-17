@@ -5,6 +5,7 @@
         <x-estado :estado="$compra->estado === 'recibida' ? 'recibida_imp' : $compra->estado" />
         <span class="text-sm text-espresso-600">Factura {{ $compra->factura_proveedor ?: '—' }} · {{ $compra->fecha->format('d/m/Y') }} · {{ $compra->forma_pago === 'credito' ? 'Crédito' : 'Contado' }} · {{ \App\Models\Pago::METODOS[$compra->metodo] ?? $compra->metodo }}</span>
         <div class="ml-auto flex gap-2">
+            <x-historial modulo="compra" :id="$compra->id" />
             @if ($borrador)
                 <a href="{{ route('compras.edit', $compra) }}" class="btn-light btn-sm"><x-icono n="editar" class="size-4" /> Editar</a>
                 <form method="POST" action="{{ route('compras.recibir', $compra) }}" data-titulo="¿Recibir la compra?"

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Services\ActualizacionService;
+use App\Support\Auditoria;
 use RuntimeException;
 
 class SistemaController extends Controller
@@ -34,6 +35,7 @@ class SistemaController extends Controller
     public function actualizar()
     {
         $this->actualizacion->lanzarEnSegundoPlano();
+        Auditoria::registrar('sistema', 'sistema', 'Inició la actualización desde GitHub');
 
         return back()->with('ok', 'Actualización iniciada. Siga el avance en el registro.');
     }

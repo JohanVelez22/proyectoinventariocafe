@@ -2,10 +2,13 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Auditable;
 use Illuminate\Database\Eloquent\Model;
 
 class Pago extends Model
 {
+    use Auditable;
+
     public const METODOS = [
         'efectivo' => 'Efectivo', 'transferencia' => 'Transferencia', 'tarjeta' => 'Tarjeta',
         'nequi' => 'Nequi', 'daviplata' => 'Daviplata',

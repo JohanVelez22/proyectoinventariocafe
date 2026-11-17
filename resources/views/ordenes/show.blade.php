@@ -8,6 +8,7 @@
         @if ($orden->ordenOriginal)<a href="{{ route('ordenes.show', $orden->ordenOriginal) }}" class="badge bg-violet-100 text-violet-800">Reingreso en garantía de {{ $orden->ordenOriginal->numero }}</a>@endif
         <span class="text-sm text-espresso-600">Código de consulta: <b class="font-mono tracking-wider">{{ $orden->codigo_consulta }}</b></span>
         <div class="ml-auto flex gap-2">
+            <x-historial modulo="orden" :id="$orden->id" />
             <x-imprimir :url="route('ordenes.imprimir', $orden)" />
             <a href="{{ route('ordenes.pdf', $orden) }}" class="btn-light btn-sm"><x-icono n="pdf" class="size-4" /> PDF</a>
             <a href="{{ route('ordenes.edit', $orden) }}" class="btn-light btn-sm"><x-icono n="editar" class="size-4" /> Editar</a>

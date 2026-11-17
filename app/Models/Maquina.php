@@ -2,10 +2,13 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Auditable;
 use Illuminate\Database\Eloquent\Model;
 
 class Maquina extends Model
 {
+    use Auditable;
+
     public const TIPOS = [
         'espresso' => 'Espresso tradicional',
         'superautomatica' => 'Superautomática',

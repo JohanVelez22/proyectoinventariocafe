@@ -2,10 +2,13 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Auditable;
 use Illuminate\Database\Eloquent\Model;
 
 class ConceptoCaja extends Model
 {
+    use Auditable;
+
     protected $table = 'conceptos_caja';
 
     protected $fillable = ['nombre', 'tipo', 'clave', 'es_gasto', 'activo'];

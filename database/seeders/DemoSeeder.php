@@ -17,6 +17,7 @@ use App\Services\CajaService;
 use App\Services\CompraService;
 use App\Services\OrdenServicioService;
 use App\Services\VentaService;
+use App\Support\Auditoria;
 use App\Support\Consecutivo;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
@@ -35,6 +36,11 @@ class DemoSeeder extends Seeder
     private array $maquinas = [];
 
     public function run(): void
+    {
+        Auditoria::sinRegistro(fn () => $this->cargar());
+    }
+
+    private function cargar(): void
     {
         if (Cliente::where('documento', '900111222-3')->exists()) {
             $this->command?->warn('Los datos de demostración ya están cargados.');

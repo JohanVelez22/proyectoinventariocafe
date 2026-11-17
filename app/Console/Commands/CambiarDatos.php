@@ -7,6 +7,7 @@ use App\Models\Producto;
 use App\Models\User;
 use App\Services\FotoService;
 use App\Services\RespaldoService;
+use App\Support\Auditoria;
 use Database\Seeders\DatabaseSeeder;
 use Database\Seeders\DemoSeeder;
 use Illuminate\Console\Command;
@@ -69,9 +70,11 @@ class CambiarDatos extends Command
         }
 
         // 4. Devolver lo conservado
-        $this->devolverConservado($guardado);
+        Auditoria::sinRegistro(fn () => $this->devolverConservado($guardado));
         $this->limpiarFotosHuerfanas();
         Cache::flush();
+        Auditoria::registrar('sistema', 'sistema', $modo === 'demo' ? 'Cargó los datos de demostración' : 'Restauró el inventario real (factura 8724 + Excel)',
+            despues: ['respaldo previo' => basename($respaldo), 'repuestos' => Producto::count()], referencia: basename($respaldo));
 
         $p = Producto::count();
         $u = (float) Producto::sum('stock');

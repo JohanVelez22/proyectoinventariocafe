@@ -2,10 +2,13 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Auditable;
 use Illuminate\Database\Eloquent\Model;
 
 class ListaPrecio extends Model
 {
+    use Auditable;
+
     protected $table = 'listas_precio';
 
     protected $fillable = ['codigo', 'nombre', 'ajuste_pct', 'margen_minimo_pct', 'orden', 'activo'];

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Auditable;
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use App\Models\Concerns\TieneFotoPerfil;
 use Database\Factories\UserFactory;
@@ -16,7 +17,7 @@ use Illuminate\Notifications\Notifiable;
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable, TieneFotoPerfil;
+    use Auditable, HasFactory, Notifiable, TieneFotoPerfil;
 
     public const ROLES = ['admin' => 'Administrador', 'vendedor' => 'Vendedor', 'tecnico' => 'Técnico'];
 

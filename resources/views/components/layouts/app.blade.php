@@ -31,6 +31,7 @@
             ['Técnicos', 'tecnicos.index', 'tecnicos.*', 'admin', 'tecnico'],
             ['Tarifas de servicio', 'servicios.index', 'servicios.*', 'admin', 'tarifa'],
             ['Reportes', 'reportes.diario', 'reportes*', 'admin', 'reporte'],
+            ['Eventos', 'eventos.index', 'eventos.*', 'admin', 'eventos'],
             ['Respaldos', 'respaldos.index', 'respaldos.*', 'admin', 'respaldo'],
             ['Configuración', 'configuracion', 'configuracion', 'admin', 'config'],
             ['Usuarios', 'usuarios.index', 'usuarios.*', 'admin', 'usuario'],

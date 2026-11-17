@@ -11,8 +11,13 @@ use App\Models\Producto;
 use App\Models\Tecnico;
 use App\Models\User;
 use App\Models\Venta;
+use App\Support\Auditoria;
+use Illuminate\Auth\Events\Failed;
+use Illuminate\Auth\Events\Login;
+use Illuminate\Auth\Events\Logout;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -37,6 +42,16 @@ class AppServiceProvider extends ServiceProvider
             'usuario' => User::class,
             'tecnico' => Tecnico::class,
         ]);
+
+        // Trazabilidad de sesiones (Administración → Eventos)
+        Event::listen(Login::class, fn (Login $e) => Auditoria::registrar('login', 'sesion', 'Ingresó al sistema', $e->user, usuario: $e->user));
+        Event::listen(Logout::class, fn (Logout $e) => $e->user && Auditoria::registrar('logout', 'sesion', 'Cerró sesión', $e->user, usuario: $e->user));
+        Event::listen(Failed::class, function (Failed $e) {
+            $correo = mb_substr((string) ($e->credentials['email'] ?? ''), 0, 150);
+            $motivo = $e->user ? ($e->user->activo ? 'contraseña incorrecta' : 'usuario inactivo') : 'correo no registrado';
+            Auditoria::registrar('login_fallido', 'sesion', "Intento de ingreso fallido ($motivo)", null,
+                despues: ['correo' => $correo, 'resultado' => ucfirst($motivo)], referencia: $correo);
+        });
 
         // En desarrollo, las consultas N+1 quedan anotadas en storage/logs (sin romper la pantalla)
         if (! $this->app->isProduction()) {

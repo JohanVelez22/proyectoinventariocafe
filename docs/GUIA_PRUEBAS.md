@@ -52,6 +52,8 @@ Marque cada punto cuando lo compruebe.
 - [ ] *Respaldos → Crear respaldo ahora*; descargar el .zip y verificar que trae `database.sqlite` y la carpeta `fotos`.
 - [ ] Ingresar como técnico: no ve ventas, caja, costos, usuarios ni reportes.
 - [ ] Modo oscuro, menú contraído (flecha en el borde del menú) y uso desde el celular.
+- [ ] *Administración → Eventos*: ver quién ingresó (y los intentos fallidos), qué se creó, cambió o anuló, con el antes y el después de cada campo, el equipo y la IP. Filtrar por usuario, acción, módulo y fechas; exportar a Excel o PDF.
+- [ ] En una venta, orden, repuesto, cliente, compra o importación, botón *Historial*: toda la vida de ese registro.
 
 ## 4. Antes de usar datos reales
 

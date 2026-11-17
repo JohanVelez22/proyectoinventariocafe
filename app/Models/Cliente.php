@@ -2,10 +2,13 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Auditable;
 use Illuminate\Database\Eloquent\Model;
 
 class Cliente extends Model
 {
+    use Auditable;
+
     public const TIPOS = [
         'usuario_final' => 'Usuario final',
         'empresa' => 'Cliente frecuente / empresa',

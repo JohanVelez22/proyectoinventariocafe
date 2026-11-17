@@ -2,10 +2,13 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Auditable;
 use Illuminate\Database\Eloquent\Model;
 
 class CierreCaja extends Model
 {
+    use Auditable;
+
     protected $table = 'cierres_caja';
 
     protected $fillable = ['fecha', 'base_inicial', 'ingresos', 'egresos', 'por_metodo', 'efectivo_esperado',

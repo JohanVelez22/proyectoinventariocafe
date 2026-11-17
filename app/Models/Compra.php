@@ -2,10 +2,13 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Auditable;
 use Illuminate\Database\Eloquent\Model;
 
 class Compra extends Model
 {
+    use Auditable;
+
     protected $attributes = ['estado' => 'borrador', 'forma_pago' => 'contado', 'metodo' => 'efectivo', 'iva_pct' => 0,
         'subtotal' => 0, 'iva' => 0, 'total' => 0, 'actualizar_precios' => false];
 

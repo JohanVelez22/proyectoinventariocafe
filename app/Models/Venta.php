@@ -2,10 +2,13 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Auditable;
 use Illuminate\Database\Eloquent\Model;
 
 class Venta extends Model
 {
+    use Auditable;
+
     protected $attributes = ['estado' => 'activa', 'subtotal' => 0, 'descuento' => 0, 'total' => 0, 'costo_total' => 0];
 
     protected $fillable = ['numero', 'cliente_id', 'lista_precio_id', 'fecha', 'subtotal', 'descuento', 'total',

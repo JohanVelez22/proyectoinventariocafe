@@ -2,10 +2,13 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Auditable;
 use Illuminate\Database\Eloquent\Model;
 
 class Proveedor extends Model
 {
+    use Auditable;
+
     protected $table = 'proveedores';
 
     protected $fillable = ['tipo', 'documento', 'nombre', 'pais', 'ciudad', 'moneda', 'contacto', 'telefono',

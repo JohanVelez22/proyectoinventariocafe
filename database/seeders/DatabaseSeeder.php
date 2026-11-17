@@ -13,6 +13,7 @@ use App\Models\Proveedor;
 use App\Models\Servicio;
 use App\Models\User;
 use App\Services\ImportacionService;
+use App\Support\Auditoria;
 use App\Support\Consecutivo;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
@@ -20,6 +21,11 @@ use Illuminate\Support\Facades\DB;
 class DatabaseSeeder extends Seeder
 {
     public function run(): void
+    {
+        Auditoria::sinRegistro(fn () => $this->cargar());
+    }
+
+    private function cargar(): void
     {
         Configuracion::guardar(Configuracion::DEFAULTS);
 

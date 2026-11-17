@@ -52,7 +52,9 @@ class CompraController extends Controller
 
     public function edit(Compra $compra)
     {
-        abort_unless($compra->estado === 'borrador', 403, 'Solo se edita una compra en borrador.');
+        if ($compra->estado !== 'borrador') {
+            return redirect()->route('compras.show', $compra)->withErrors(['estado' => 'Esta compra ya fue recibida o anulada: solo se edita una compra en borrador.']);
+        }
 
         return view('compras.form', ['compra' => $compra, 'proveedores' => Proveedor::where('activo', true)->orderBy('nombre')->get()]);
     }

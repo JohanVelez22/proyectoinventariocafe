@@ -20,6 +20,7 @@ if not exist ".env.demo" (
 if not exist "database\demo.sqlite" set REINICIAR=1
 if /i "%1"=="reiniciar" set REINICIAR=1
 if defined REINICIAR "%PHP%" artisan ricambio:reiniciar-demo --env=demo
+"%PHP%" artisan migrate --env=demo --force
 
 where cloudflared >nul 2>nul
 if errorlevel 1 (
