@@ -56,6 +56,19 @@ Doble clic en **`demo.bat`**. Abre tres ventanas: el servidor (puerto 8020), las
 - Los datos se reinician solos a las 3:00 a. m.; a mano: `demo.bat reiniciar`.
 - El enlace cambia cada vez que se inicia el túnel y solo funciona mientras este equipo esté encendido con `demo.bat` abierto. Para un enlace fijo se necesita una cuenta de Cloudflare con dominio propio (túnel con nombre) o un hosting.
 
+## Demostración en este equipo y volver al inventario real
+
+| Acción | Doble clic | Comando |
+|---|---|---|
+| Cargar la demostración (inventario real + ventas, órdenes, clientes y caja de ejemplo) | `cargar-demo.bat` | `php artisan ricambio:datos demo` |
+| Terminar y dejar el inventario real limpio (263 referencias de la factura 8724 con el costeo del Excel, sin movimientos) | `restaurar-inventario-real.bat` | `php artisan ricambio:datos real` |
+
+- Antes de cambiar **siempre** se crea un respaldo (`respaldo_…_antes-de-demo.zip` / `…_antes-de-real.zip`). Si había datos que importaban, se recuperan desde **Respaldos → Restaurar**.
+- Se conservan: usuarios (contraseña y foto), configuración, márgenes de las listas de precio y fotos de los repuestos.
+- Se reemplazan: clientes, proveedores, técnicos, máquinas, ventas, órdenes, importaciones, compras, caja y kardex. Al volver a lo real se quitan las cuentas de la demo (vendedor y técnicos de prueba).
+- Si ya trabajó con datos reales y solo quiere mostrar la demo un rato, use el respaldo `antes-de-demo` para volver exactamente a como estaba.
+- La demo pública (`demo.bat`) no se ve afectada: usa su propia base.
+
 ## Subir a GitHub
 
 Cree un repositorio **vacío y privado** en GitHub (sin README ni .gitignore) y luego, en esta carpeta:

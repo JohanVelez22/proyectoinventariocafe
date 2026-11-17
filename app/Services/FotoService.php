@@ -62,7 +62,7 @@ class FotoService
         return $miniatura && File::exists($this->rutaMiniatura($ruta)) ? $this->rutaMiniatura($ruta) : $ruta;
     }
 
-    private function rutaMiniatura(string $ruta): string
+    public function rutaMiniatura(string $ruta): string
     {
         return preg_replace('/\.jpg$/', '_min.jpg', $ruta);
     }
