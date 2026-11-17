@@ -116,6 +116,7 @@ class OrdenServicioController extends Controller
     public function estado(Request $request, OrdenServicio $orden)
     {
         $d = $request->validate(['estado' => ['required', Rule::in(array_keys(OrdenServicio::ESTADOS))], 'nota' => 'nullable|string|max:1000']);
+        abort_if($d['estado'] === 'cancelada' && $request->user()->rol === 'tecnico', 403, 'Solo el vendedor o el administrador pueden cancelar una orden.');
         $this->servicio->cambiarEstado($orden, $d['estado'], $d['nota'] ?? null);
 
         return back()->with('ok', 'Estado actualizado a: '.OrdenServicio::ESTADOS[$d['estado']].'.');

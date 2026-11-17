@@ -2,9 +2,11 @@
 
 namespace App\Providers;
 
+use App\Models\Compra;
 use App\Models\Importacion;
 use App\Models\Maquina;
 use App\Models\OrdenServicio;
+use App\Models\Pago;
 use App\Models\Producto;
 use App\Models\Venta;
 use Illuminate\Database\Eloquent\Model;
@@ -28,6 +30,8 @@ class AppServiceProvider extends ServiceProvider
             'orden' => OrdenServicio::class,
             'venta' => Venta::class,
             'importacion' => Importacion::class,
+            'compra' => Compra::class,
+            'pago' => Pago::class,
         ]);
 
         // En desarrollo, las consultas N+1 quedan anotadas en storage/logs (sin romper la pantalla)

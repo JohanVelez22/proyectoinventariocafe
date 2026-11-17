@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\DB;
 /** Consecutivos sin huecos ni duplicados (V-000001, OS-000001, IMP-000001). Llamar dentro de una transacción. */
 class Consecutivo
 {
-    public const PREFIJOS = ['venta' => 'V', 'orden' => 'OS', 'importacion' => 'IMP'];
+    public const PREFIJOS = ['venta' => 'V', 'orden' => 'OS', 'importacion' => 'IMP', 'compra' => 'C'];
 
     public static function siguiente(string $tipo): string
     {

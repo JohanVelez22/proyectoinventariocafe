@@ -11,6 +11,8 @@ class MovimientoInventario extends Model
     public const TIPOS = [
         'inventario_inicial' => 'Inventario inicial',
         'entrada_importacion' => 'Entrada por importación',
+        'entrada_compra' => 'Entrada por compra nacional',
+        'devolucion_compra' => 'Salida por anulación de compra',
         'salida_venta' => 'Salida por venta',
         'devolucion_venta' => 'Devolución (venta anulada)',
         'salida_servicio' => 'Salida a orden de servicio',

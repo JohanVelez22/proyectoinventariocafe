@@ -104,10 +104,15 @@ class VentaService
             throw ValidationException::withMessages(['monto' => 'El pago debe ser mayor a 0 y no superar el saldo ('.number_format($venta->saldo, 0, ',', '.').').']);
         }
 
-        return $venta->pagos()->create([
-            'fecha' => now()->toDateString(), 'monto' => $monto, 'metodo' => $metodo,
-            'referencia' => $referencia, 'user_id' => auth()->id(),
-        ]);
+        return DB::transaction(function () use ($venta, $monto, $metodo, $referencia) {
+            $pago = $venta->pagos()->create([
+                'fecha' => now()->toDateString(), 'monto' => $monto, 'metodo' => $metodo,
+                'referencia' => $referencia, 'user_id' => auth()->id(),
+            ]);
+            app(CajaService::class)->ingresoPorPago($pago); // entra a caja (falla si el día está cerrado)
+
+            return $pago;
+        });
     }
 
     public function anular(Venta $venta, string $motivo): void
@@ -119,8 +124,10 @@ class VentaService
             foreach ($venta->items as $item) {
                 $this->inventario->entrada($item->producto, $item->cantidad, 0, 'devolucion_venta', $venta, "Anulación {$venta->numero}");
             }
-            $venta->pagos()->update(['anulado' => true]);
-            $venta->update(['estado' => 'anulada', 'motivo_anulacion' => $motivo]);
+            foreach ($venta->pagos()->where('anulado', false)->get() as $pago) {
+                app(CajaService::class)->anularPago($pago, "Anulación {$venta->numero}: $motivo");
+            }
+            $venta->update(['estado' => 'anulada', 'motivo_anulacion' => $motivo, 'anulada_en' => now()]);
         });
     }
 }

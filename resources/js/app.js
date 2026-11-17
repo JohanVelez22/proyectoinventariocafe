@@ -190,6 +190,17 @@ Alpine.store('tema', {
     },
 });
 
+/* ─── Menú lateral contraíble ──────────────────────────────────────────── */
+Alpine.store('barra', {
+    contraida: document.documentElement.classList.contains('barra-contraida'),
+    alternar() {
+        this.contraida = !this.contraida;
+        document.documentElement.classList.toggle('barra-contraida', this.contraida);
+        try { localStorage.setItem('barra', this.contraida ? 'contraida' : 'expandida'); } catch (e) { /* almacenamiento bloqueado */ }
+        setTimeout(() => window.dispatchEvent(new Event('resize')), 220); // los gráficos se reacomodan
+    },
+});
+
 /* ─── Buscador global (Ctrl+K) ─────────────────────────────────────────── */
 Alpine.data('buscadorGlobal', () => ({
     q: '', grupos: [], abierto: false, cargando: false, indice: 0,

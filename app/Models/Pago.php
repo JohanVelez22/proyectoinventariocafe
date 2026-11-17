@@ -21,4 +21,10 @@ class Pago extends Model
     {
         return $this->morphTo();
     }
+
+    /** Movimiento de caja (ingreso) que generó este pago. */
+    public function movimientoCaja()
+    {
+        return $this->morphOne(MovimientoCaja::class, 'origen');
+    }
 }

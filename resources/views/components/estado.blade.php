@@ -15,6 +15,8 @@
         'activa' => 'bg-emerald-100 text-emerald-800',
         'anulada' => 'bg-red-100 text-red-700',
     ][$estado] ?? 'bg-slate-100 text-slate-700';
-    $t = \App\Models\OrdenServicio::ESTADOS[$estado] ?? ucfirst(str_replace('_', ' ', $estado));
+    // 'recibida_imp' es la variante verde de "Recibida" para compras e importaciones (en el taller "recibida" es gris)
+    $t = ['recibida_imp' => 'Recibida', 'activa' => 'Activa', 'anulada' => 'Anulada', 'borrador' => 'Borrador'][$estado]
+        ?? \App\Models\OrdenServicio::ESTADOS[$estado] ?? ucfirst(str_replace('_', ' ', $estado));
 @endphp
 <span {{ $attributes->merge(['class' => "badge $c"]) }}>{{ $t }}</span>

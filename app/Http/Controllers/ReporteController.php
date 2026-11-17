@@ -8,15 +8,18 @@ use App\Models\OrdenTrabajo;
 use App\Models\Producto;
 use App\Models\Venta;
 use App\Models\VentaItem;
+use App\Services\ReporteFinancieroService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class ReporteController extends Controller
 {
+    public function __construct(private ReporteFinancieroService $reportes) {}
+
+    /** Acumulado: cómo va la empresa en un periodo. */
     public function index(Request $request)
     {
-        $desde = $request->input('desde', now()->startOfMonth()->toDateString());
-        $hasta = $request->input('hasta', now()->toDateString());
+        [$desde, $hasta] = $this->periodo($request);
 
         $ventas = Venta::where('estado', 'activa')->whereDate('fecha', '>=', $desde)->whereDate('fecha', '<=', $hasta);
         $porLista = (clone $ventas)->join('listas_precio', 'listas_precio.id', '=', 'ventas.lista_precio_id')
@@ -55,6 +58,7 @@ class ReporteController extends Controller
 
         return view('reportes.index', [
             'desde' => $desde, 'hasta' => $hasta,
+            'a' => $this->reportes->acumulado($desde, $hasta, $request->input('agrupar') === 'mes' ? 'mes' : 'dia'),
             'resumen' => [
                 'ventas' => (clone $ventas)->sum('total'),
                 'costo' => (clone $ventas)->sum('costo_total'),
@@ -63,5 +67,32 @@ class ReporteController extends Controller
             'porLista' => $porLista, 'top' => $top, 'productos' => $productos,
             'comisiones' => $comisiones, 'inventario' => $inventario, 'taller' => $taller,
         ]);
+    }
+
+    /** Diario: todo lo que pasó en un día. */
+    public function diario(Request $request)
+    {
+        $fecha = $request->input('fecha', now()->toDateString());
+        $request->validate(['fecha' => 'nullable|date']);
+
+        return view('reportes.diario', ['d' => $this->reportes->diario($fecha)]);
+    }
+
+    /** Por operaciones: listado filtrable de ventas, órdenes, compras, importaciones, ingresos o egresos. */
+    public function operaciones(Request $request)
+    {
+        [$desde, $hasta] = $this->periodo($request);
+        $tipo = array_key_exists($request->tipo, ReporteFinancieroService::OPERACIONES) ? $request->tipo : 'ventas';
+
+        return view('reportes.operaciones', ['tipo' => $tipo, 'desde' => $desde, 'hasta' => $hasta,
+            'o' => $this->reportes->operaciones($tipo, $desde, $hasta)]);
+    }
+
+    /** @return array{0:string,1:string} periodo validado (por defecto: mes en curso) */
+    private function periodo(Request $request): array
+    {
+        $request->validate(['desde' => 'nullable|date', 'hasta' => 'nullable|date|after_or_equal:desde']);
+
+        return [$request->input('desde', now()->startOfMonth()->toDateString()), $request->input('hasta', now()->toDateString())];
     }
 }

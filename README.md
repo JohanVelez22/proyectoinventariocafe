@@ -9,12 +9,14 @@ El análisis completo (fórmula del Excel, errores encontrados y cómo se corrig
 | Módulo | Qué hace |
 |---|---|
 | **Importaciones** | Factura del proveedor → hoja de costeo línea por línea, con las mismas columnas del Excel (conversión, arancel, IVA, envío, subtotal, ganancia, otros gastos, posible venta, máximo, total). Pegar líneas desde Excel. Al **recibir** entra el stock y se actualizan costo promedio y precios. Exporta a CSV. |
+| **Caja** | Libro de ingresos y egresos: cada pago de venta u orden entra solo, cada compra pagada sale sola; los gastos (arriendo, nómina, servicios…) se registran por concepto. **Cierre diario con arqueo**: base, efectivo esperado, contado y diferencia explicada; el día cerrado queda bloqueado y solo el administrador lo reabre. |
+| **Compras nacionales** | Compras en pesos a proveedores locales (contado o crédito, IVA 0/5/19 %). Al recibir entra el stock al costo, se recalcula el costo promedio y sale el pago de caja; las de crédito quedan como cuenta por pagar con abonos. Anulación devuelve todo. |
 | **Inventario** | 263 referencias de la factura 8724 ya cargadas, con categoría, marca compatible, ubicación y stock mínimo. Kardex de cada movimiento, ajustes con motivo, precio por lista y exportación. |
 | **Ventas** | Punto de venta: busca por código o descripción, aplica la lista del cliente, valida el stock, registra pagos parciales (crédito) y anula devolviendo el stock. Remisión imprimible. |
 | **Taller** | Máquinas de los clientes, órdenes de servicio con 9 estados, diagnóstico, mano de obra del catálogo de tarifas, repuestos que salen del inventario, abonos, **bitácora** de todo lo hecho, garantía (y reingresos ligados a la orden original) y fecha del próximo mantenimiento preventivo. |
 | **Consulta pública** | `/consulta`: el cliente escribe el código impreso en su orden y ve el avance de su máquina, sin iniciar sesión. |
 | **Terceros** | Clientes (usuario final, empresa, técnico, distribuidor/proveedor), proveedores nacionales e internacionales y técnicos con comisión. |
-| **Reportes** | Ventas y utilidad por tipo de cliente, taller entregado, comisiones de técnicos, repuestos con más movimiento e inventario valorizado por categoría. |
+| **Reportes** | **Acumulado** (ventas, taller, utilidad bruta, gastos, resultado operativo, caja, cartera y cuentas por pagar, con gráfico por día o mes), **Diario** (todo lo de un día y su cierre) y **Por operaciones** (ventas, órdenes, compras, importaciones, ingresos o egresos). Atajos de periodo y exportación a Excel y PDF. |
 | **Exportar** | Cada listado (inventario, ventas, órdenes, clientes, proveedores, máquinas, kardex, costeo) sale a **Excel (.xlsx)** o **PDF** con los filtros en pantalla. Remisiones y órdenes de servicio en PDF. |
 | **Fotos** | Foto de cada repuesto (miniatura en el inventario), fotos de la máquina y de cada orden en tres columnas **Antes · Durante · Después** para ver cómo llegó y cómo se entregó. Se optimizan (máx. 1600 px, sin datos GPS) y solo se ven con sesión iniciada. |
 | **Respaldos** | Un .zip con **la base de datos y todas las fotos**, con un clic, automática a las 11:00 p. m. (`php artisan schedule:work`), se conservan 30; descarga y restauración (antes de restaurar guarda el estado actual). |
@@ -39,6 +41,10 @@ Todos los valores se editan en **Configuración**.
 - **Administrador:** todo (costos, importaciones, configuración, usuarios, anular ventas).
 - **Vendedor:** ventas, clientes, taller y consulta del inventario (sin costos).
 - **Técnico:** órdenes (por defecto solo las suyas), máquinas, clientes y consulta del inventario.
+
+## Poner en pruebas
+
+Ver **[docs/GUIA_PRUEBAS.md](docs/GUIA_PRUEBAS.md)**: instalación con `instalar.bat`, arranque con `iniciar.bat`, usuarios de prueba y un recorrido de 30 minutos para verificar cada módulo.
 
 ## Instalación local
 

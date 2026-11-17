@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\OrdenServicio;
 use App\Models\Pago;
+use App\Services\CajaService;
 use App\Services\OrdenServicioService;
 use App\Support\Formato;
 use Illuminate\Http\Request;
@@ -16,7 +17,7 @@ class PagoController extends Controller
         $d = $request->validate(['motivo' => 'required|string|max:255']);
         abort_if($pago->anulado, 422, 'El pago ya está anulado.');
 
-        $pago->update(['anulado' => true, 'referencia' => trim(($pago->referencia ? $pago->referencia.' · ' : '').'ANULADO: '.$d['motivo'])]);
+        app(CajaService::class)->anularPago($pago, $d['motivo']); // también anula su ingreso de caja
         if ($pago->pagable instanceof OrdenServicio) {
             $ordenes->evento($pago->pagable, 'pago', 'Abono de '.Formato::pesos($pago->monto).' anulado. Motivo: '.$d['motivo']);
         }

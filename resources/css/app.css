@@ -154,6 +154,18 @@
 
 .barra-superior { background: color-mix(in srgb, var(--color-crema-50) 74%, transparent); }
 
+/* ---- Menú lateral contraíble (solo escritorio): queda en íconos con su nombre al pasar el mouse ---- */
+@media (min-width: 1024px) {
+    .barra-contraida .barra-lateral { width: 4.75rem; }
+    .barra-contraida .barra-lateral .solo-expandida { display: none; }
+    .barra-contraida .barra-lateral .enlace-menu { justify-content: center; padding-inline: 0; }
+    .barra-contraida .barra-lateral nav { padding-inline: 0.75rem; }
+    .barra-contraida .barra-lateral nav > div + div { border-top: 1px solid rgba(255, 255, 255, 0.07); padding-top: 0.75rem; }
+    .barra-contraida .barra-lateral .boton-contraer svg { transform: rotate(180deg); }
+    .barra-contraida .barra-lateral > div:first-child { justify-content: center; padding-inline: 0; }
+    .barra-contraida .barra-lateral > div:last-child > div { justify-content: center; }
+}
+
 /* ---- TomSelect: desplegables con búsqueda en vidrio ---- */
 /* TomSelect copia las clases del <select> (input, mt-0…) al contenedor: se conserva el margen y se quita la caja */
 .ts-wrapper.input { height: auto; padding: 0; border: 0; background: none; box-shadow: none; }
@@ -190,7 +202,11 @@
 /* ---- Contraseñas: ojo centrado dentro del campo y aviso de Bloq Mayús ---- */
 .campo-clave { position: relative; }
 .campo-clave > input { padding-right: 2.75rem; }
-.clave-ojo { position: absolute; right: 0.6rem; bottom: 0; height: 42px; display: inline-flex; align-items: center; color: #94a3b8; background: none; border: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+/* Ícono y ojo centrados con el campo de 42 px (su margen superior colapsa fuera del contenedor) y del mismo color que el texto de ejemplo */
+.icono-campo { top: 21px; transform: translateY(-50%); color: color-mix(in srgb, var(--color-espresso-600) 60%, transparent); }
+.clave-ojo { position: absolute; right: 0.5rem; top: 21px; transform: translateY(-50%); display: inline-flex; align-items: center; justify-content: center;
+    width: 2rem; height: 2rem; border-radius: 0.5rem; color: color-mix(in srgb, var(--color-espresso-600) 60%, transparent); background: none; border: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.clave-ojo:hover { color: var(--color-espresso-600); }
 .clave-mayus { margin-top: 0.35rem; display: flex; align-items: center; gap: 0.35rem; font-size: 0.75rem; font-weight: 700; color: #b45309; user-select: none; }
 .clave-mayus[hidden] { display: none; }
 .dark .clave-mayus { color: #fbbf24; }

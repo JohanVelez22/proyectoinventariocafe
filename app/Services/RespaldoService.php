@@ -150,6 +150,7 @@ class RespaldoService
 
             $destino = DB::connection()->getConfig('database');
             DB::disconnect();
+            File::delete([$destino.'-wal', $destino.'-shm']); // restos del modo WAL de la base anterior
             File::copy($base, $destino);
             DB::reconnect();
             DB::select('SELECT COUNT(*) FROM productos'); // verifica que la base restaurada abre bien

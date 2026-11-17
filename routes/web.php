@@ -2,7 +2,9 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BusquedaController;
+use App\Http\Controllers\CajaController;
 use App\Http\Controllers\ClienteController;
+use App\Http\Controllers\CompraController;
 use App\Http\Controllers\ConfiguracionController;
 use App\Http\Controllers\ConsultaController;
 use App\Http\Controllers\DashboardController;
@@ -72,6 +74,16 @@ Route::middleware(['auth', 'rol:vendedor'])->group(function () {
     Route::post('ventas/{venta}/anular', [VentaController::class, 'anular'])->name('ventas.anular');
     Route::get('ventas/{venta}/imprimir', [VentaController::class, 'imprimir'])->name('ventas.imprimir');
     Route::get('ventas/{venta}/pdf', [ExportacionController::class, 'venta'])->name('ventas.pdf');
+
+    // Caja: ingresos, egresos y cierre diario
+    Route::get('caja', [CajaController::class, 'index'])->name('caja.index');
+    Route::post('caja', [CajaController::class, 'store'])->name('caja.store');
+    Route::get('caja/cierre', [CajaController::class, 'cierre'])->name('caja.cierre');
+    Route::post('caja/cierre', [CajaController::class, 'cerrar'])->name('caja.cerrar');
+    Route::get('caja/cierres', [CajaController::class, 'cierres'])->name('caja.cierres');
+    Route::post('caja/{movimiento}/anular', [CajaController::class, 'anular'])->name('caja.anular');
+    Route::post('caja/conceptos', [CajaController::class, 'conceptos'])->name('caja.conceptos');
+    Route::post('caja/cierres/{cierre}/reabrir', [CajaController::class, 'reabrir'])->name('caja.reabrir');
 });
 
 Route::middleware(['auth', 'rol:admin'])->group(function () {
@@ -84,6 +96,13 @@ Route::middleware(['auth', 'rol:admin'])->group(function () {
     Route::resource('proveedores', ProveedorController::class)->parameters(['proveedores' => 'proveedor'])->except(['show', 'destroy']);
     Route::resource('tecnicos', TecnicoController::class)->except(['show', 'destroy']);
     Route::resource('servicios', ServicioController::class)->except(['show', 'destroy']);
+
+    Route::resource('compras', CompraController::class)->except(['destroy']);
+    Route::post('compras/{compra}/items', [CompraController::class, 'agregarItem'])->name('compras.items.store');
+    Route::delete('compras/{compra}/items/{item}', [CompraController::class, 'quitarItem'])->name('compras.items.destroy');
+    Route::post('compras/{compra}/recibir', [CompraController::class, 'recibir'])->name('compras.recibir');
+    Route::post('compras/{compra}/pagar', [CompraController::class, 'pagar'])->name('compras.pagar');
+    Route::post('compras/{compra}/anular', [CompraController::class, 'anular'])->name('compras.anular');
 
     Route::resource('importaciones', ImportacionController::class)->parameters(['importaciones' => 'importacion'])->except(['destroy']);
     Route::post('importaciones/{importacion}/items', [ImportacionController::class, 'agregarItem'])->name('importaciones.items.store');
@@ -100,6 +119,8 @@ Route::middleware(['auth', 'rol:admin'])->group(function () {
     Route::get('respaldos/{nombre}', [RespaldoController::class, 'descargar'])->name('respaldos.descargar');
     Route::delete('respaldos/{nombre}', [RespaldoController::class, 'eliminar'])->name('respaldos.eliminar');
     Route::get('reportes', [ReporteController::class, 'index'])->name('reportes');
+    Route::get('reportes/diario', [ReporteController::class, 'diario'])->name('reportes.diario');
+    Route::get('reportes/operaciones', [ReporteController::class, 'operaciones'])->name('reportes.operaciones');
     Route::get('sistema', [SistemaController::class, 'index'])->name('sistema');
     Route::post('sistema/buscar', [SistemaController::class, 'buscar'])->name('sistema.buscar');
     Route::post('sistema/actualizar', [SistemaController::class, 'actualizar'])->name('sistema.actualizar');

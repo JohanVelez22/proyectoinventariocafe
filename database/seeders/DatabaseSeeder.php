@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\Categoria;
 use App\Models\Cliente;
+use App\Models\ConceptoCaja;
 use App\Models\Configuracion;
 use App\Models\Importacion;
 use App\Models\ListaPrecio;
@@ -31,6 +32,20 @@ class DatabaseSeeder extends Seeder
             ListaPrecio::updateOrCreate(['codigo' => $codigo], [
                 'nombre' => $nombre, 'ajuste_pct' => $ajuste, 'margen_minimo_pct' => $margen, 'orden' => $orden,
             ]);
+        }
+
+        // Conceptos de caja: los del sistema (ventas, taller, compras) y los de uso diario
+        foreach (array_keys(ConceptoCaja::SISTEMA) as $clave) {
+            ConceptoCaja::porClave($clave);
+        }
+        foreach ([
+            ['Otro ingreso', 'ingreso', false], ['Aporte de socios', 'ingreso', false], ['Préstamo recibido', 'ingreso', false],
+            ['Arriendo', 'egreso', true], ['Servicios públicos', 'egreso', true], ['Nómina y honorarios', 'egreso', true],
+            ['Transporte y envíos', 'egreso', true], ['Impuestos y trámites', 'egreso', true], ['Papelería y aseo', 'egreso', true],
+            ['Mantenimiento del local', 'egreso', true], ['Publicidad', 'egreso', true], ['Otros gastos', 'egreso', true],
+            ['Pago de importación', 'egreso', false], ['Retiro de socios', 'egreso', false],
+        ] as [$nombre, $tipo, $gasto]) {
+            ConceptoCaja::firstOrCreate(['nombre' => $nombre, 'tipo' => $tipo], ['es_gasto' => $gasto]);
         }
 
         // Usuario administrador inicial. Cambie la contraseña al primer ingreso (Usuarios → Editar).

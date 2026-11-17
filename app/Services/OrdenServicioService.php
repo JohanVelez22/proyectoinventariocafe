@@ -78,7 +78,9 @@ class OrdenServicioService
                 $this->recalcular($orden);
                 $abonado = (float) $orden->pagos()->where('anulado', false)->sum('monto');
                 if ($abonado > 0) {
-                    $orden->pagos()->update(['anulado' => true]);
+                    foreach ($orden->pagos()->where('anulado', false)->get() as $pago) {
+                        app(CajaService::class)->anularPago($pago, "Cancelación {$orden->numero}");
+                    }
                     $this->evento($orden, 'pago', 'Abonos anulados por cancelación: devolver '.Formato::pesos($abonado).' al cliente.');
                 }
             }
@@ -188,10 +190,15 @@ class OrdenServicioService
         if ($monto <= 0 || $monto > $orden->saldo + 0.01) {
             throw ValidationException::withMessages(['monto' => 'El abono debe ser mayor a 0 y no superar el saldo ('.Formato::pesos($orden->saldo).').']);
         }
-        $pago = $orden->pagos()->create([
-            'fecha' => now()->toDateString(), 'monto' => $monto, 'metodo' => $metodo,
-            'referencia' => $referencia, 'user_id' => auth()->id(),
-        ]);
+        $pago = DB::transaction(function () use ($orden, $monto, $metodo, $referencia) {
+            $pago = $orden->pagos()->create([
+                'fecha' => now()->toDateString(), 'monto' => $monto, 'metodo' => $metodo,
+                'referencia' => $referencia, 'user_id' => auth()->id(),
+            ]);
+            app(CajaService::class)->ingresoPorPago($pago);
+
+            return $pago;
+        });
         $this->evento($orden, 'pago', 'Abono de '.Formato::pesos($monto).' ('.(Pago::METODOS[$metodo] ?? $metodo).').');
 
         return $pago;

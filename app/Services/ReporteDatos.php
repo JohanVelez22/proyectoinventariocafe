@@ -6,7 +6,9 @@ use App\Models\Cliente;
 use App\Models\Importacion;
 use App\Models\ListaPrecio;
 use App\Models\Maquina;
+use App\Models\MovimientoCaja;
 use App\Models\OrdenServicio;
+use App\Models\Pago;
 use App\Models\Producto;
 use App\Models\Proveedor;
 use App\Models\Venta;
@@ -20,7 +22,7 @@ use Illuminate\Http\Request;
  */
 class ReporteDatos
 {
-    public const CONJUNTOS = ['inventario', 'ventas', 'ordenes', 'clientes', 'proveedores', 'maquinas', 'kardex', 'importacion'];
+    public const CONJUNTOS = ['inventario', 'ventas', 'ordenes', 'clientes', 'proveedores', 'maquinas', 'kardex', 'importacion', 'caja', 'diario', 'acumulado', 'operaciones'];
 
     public function __construct(private PrecioService $precios, private CosteoImportacion $costeo) {}
 
@@ -167,6 +169,83 @@ class ReporteDatos
                     $c['precio_calculado'], $it->precio_sugerido, $it->precio_maximo, $c['total_venta']];
             })->all(),
             'resumen' => ['Unidades' => (int) round($t['unidades']), 'Costo puesto' => (float) $t['costo'], 'Venta proyectada' => (float) $t['venta'], 'Utilidad' => (float) $t['utilidad']]];
+    }
+
+    private function caja(Request $r): array
+    {
+        abort_unless($r->user()->tieneRol('vendedor'), 403);
+        $desde = $r->input('desde', now()->toDateString());
+        $hasta = $r->input('hasta', now()->toDateString() >= $desde ? now()->toDateString() : $desde);
+        $movs = MovimientoCaja::with('concepto')->whereDate('fecha', '>=', $desde)->whereDate('fecha', '<=', $hasta)
+            ->when($r->tipo, fn ($q, $t) => $q->where('tipo', $t))->orderBy('fecha')->orderBy('id')->get();
+        $vig = $movs->where('anulado', false);
+
+        return ['titulo' => 'Libro de caja', 'subtitulo' => $this->periodo($r) ?? 'Periodo: '.date('d/m/Y', strtotime($desde)), 'horizontal' => true,
+            'columnas' => [['Fecha', 'texto'], ['Tipo', 'texto'], ['Concepto', 'texto'], ['Detalle', 'texto'], ['Tercero', 'texto'], ['Método', 'texto'], ['Estado', 'texto'], ['Ingreso', 'pesos'], ['Egreso', 'pesos']],
+            'filas' => $movs->map(fn ($m) => [$m->fecha->format('d/m/Y'), ucfirst($m->tipo), $m->concepto->nombre, $m->descripcion, $m->tercero,
+                Pago::METODOS[$m->metodo] ?? $m->metodo, $m->anulado ? 'Anulado' : 'Vigente',
+                $m->tipo === 'ingreso' ? $m->monto : null, $m->tipo === 'egreso' ? $m->monto : null])->all(),
+            'resumen' => ['Ingresos' => (float) $vig->where('tipo', 'ingreso')->sum('monto'), 'Egresos' => (float) $vig->where('tipo', 'egreso')->sum('monto'),
+                'Neto' => (float) ($vig->where('tipo', 'ingreso')->sum('monto') - $vig->where('tipo', 'egreso')->sum('monto'))]];
+    }
+
+    private function diario(Request $r): array
+    {
+        abort_unless($r->user()->rol === 'admin', 403);
+        $d = app(ReporteFinancieroService::class)->diario($r->input('fecha', now()->toDateString()));
+        $res = $d['resumen'];
+
+        return ['titulo' => 'Reporte diario', 'subtitulo' => 'Día '.date('d/m/Y', strtotime($d['fecha'])).($d['cierre'] && ! $d['cierre']->abierto ? ' · caja cerrada' : ' · caja sin cerrar'),
+            'horizontal' => true,
+            'columnas' => [['Hora', 'texto'], ['Tipo', 'texto'], ['Concepto', 'texto'], ['Detalle', 'texto'], ['Método', 'texto'], ['Estado', 'texto'], ['Ingreso', 'pesos'], ['Egreso', 'pesos']],
+            'filas' => $d['movimientos']->map(fn ($m) => [$m->created_at->format('H:i'), ucfirst($m->tipo), $m->concepto->nombre, $m->descripcion,
+                Pago::METODOS[$m->metodo] ?? $m->metodo, $m->anulado ? 'Anulado' : 'Vigente',
+                $m->tipo === 'ingreso' ? $m->monto : null, $m->tipo === 'egreso' ? $m->monto : null])->all(),
+            'resumen' => ['Ingresos' => (float) $res['ingresos'], 'Egresos' => (float) $res['egresos'], 'Neto' => (float) $res['neto'], 'Efectivo esperado' => (float) $res['efectivo_esperado']]];
+    }
+
+    private function acumulado(Request $r): array
+    {
+        abort_unless($r->user()->rol === 'admin', 403);
+        $desde = $r->input('desde', now()->startOfMonth()->toDateString());
+        $hasta = $r->input('hasta', now()->toDateString());
+        $a = app(ReporteFinancieroService::class)->acumulado($desde, $hasta, $r->input('agrupar') === 'mes' ? 'mes' : 'dia');
+        $filas = [
+            ['Ventas de mostrador', $a['ventas']['n'], $a['ventas']['total']],
+            ['Costo de lo vendido (mostrador)', null, -$a['ventas']['costo']],
+            ['Taller: mano de obra', $a['taller']['n'], $a['taller']['mano_obra']],
+            ['Taller: repuestos instalados', null, $a['taller']['repuestos']],
+            ['Taller: descuentos', null, -$a['taller']['descuentos']],
+            ['Costo de repuestos del taller', null, -$a['taller']['costo_repuestos']],
+            ['= UTILIDAD BRUTA', null, $a['utilidad_bruta']],
+        ];
+        foreach ($a['caja']['egresos_concepto'] as $c) {
+            if ($c['gasto']) {
+                $filas[] = ['Gasto: '.$c['concepto'], $c['n'], -$c['total']];
+            }
+        }
+        $filas[] = ['= RESULTADO OPERATIVO', null, $a['resultado']];
+        $filas[] = ['Caja: total ingresos', null, $a['caja']['ingresos']];
+        $filas[] = ['Caja: total egresos', null, -$a['caja']['egresos']];
+        $filas[] = ['Compras recibidas en el periodo', null, $a['compras']];
+        $filas[] = ['Cartera por cobrar (hoy)', null, $a['cartera']];
+        $filas[] = ['Cuentas por pagar (hoy)', null, $a['por_pagar']];
+
+        return ['titulo' => 'Reporte acumulado', 'subtitulo' => 'Del '.date('d/m/Y', strtotime($desde)).' al '.date('d/m/Y', strtotime($hasta)),
+            'columnas' => [['Concepto', 'texto'], ['Cantidad', 'numero'], ['Valor', 'pesos']], 'filas' => $filas];
+    }
+
+    private function operaciones(Request $r): array
+    {
+        abort_unless($r->user()->rol === 'admin', 403);
+        $tipo = array_key_exists($r->tipo, ReporteFinancieroService::OPERACIONES) ? $r->tipo : 'ventas';
+        $desde = $r->input('desde', now()->startOfMonth()->toDateString());
+        $hasta = $r->input('hasta', now()->toDateString());
+        $o = app(ReporteFinancieroService::class)->operaciones($tipo, $desde, $hasta);
+
+        return ['titulo' => ReporteFinancieroService::OPERACIONES[$tipo], 'subtitulo' => 'Del '.date('d/m/Y', strtotime($desde)).' al '.date('d/m/Y', strtotime($hasta)),
+            'horizontal' => true, 'columnas' => $o['columnas'], 'filas' => $o['filas'],
+            'resumen' => ['Registros' => count($o['filas']), 'Total vigente' => (float) $o['total']]];
     }
 
     private function periodo(Request $r): ?string

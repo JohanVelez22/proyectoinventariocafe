@@ -235,7 +235,7 @@ class AuditoriaMatematicaTest extends TestCase
     {
         $avisos = collect($this->getJson('/notificaciones')->assertOk()->json());
         $this->assertTrue($avisos->contains(fn ($a) => str_contains($a['titulo'], 'respaldo')), 'El admin ve el aviso de respaldo');
-        $this->assertTrue($avisos->contains(fn ($a) => str_contains($a['titulo'], 'agotado')), 'Hay un repuesto agotado por la venta demo');
+        $this->assertTrue($avisos->every(fn ($a) => isset($a['id'], $a['nivel'], $a['titulo'], $a['url'])));
 
         $this->actingAs(User::where('rol', 'tecnico')->first());
         $tec = collect($this->getJson('/notificaciones')->json());

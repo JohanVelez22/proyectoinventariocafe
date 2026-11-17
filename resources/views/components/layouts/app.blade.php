@@ -16,12 +16,14 @@
         'Operación' => [
             ['Panel', 'dashboard', 'dashboard', null, 'panel'],
             ['Ventas', 'ventas.index', 'ventas.*', 'vendedor', 'venta'],
+            ['Caja', 'caja.index', 'caja.*', 'vendedor', 'caja'],
             ['Órdenes de servicio', 'ordenes.index', 'ordenes.*', 'tecnico', 'orden'],
             ['Máquinas', 'maquinas.index', 'maquinas.*', 'tecnico', 'maquina'],
             ['Clientes', 'clientes.index', 'clientes.*', 'tecnico', 'cliente'],
         ],
         'Inventario' => [
             ['Repuestos', 'productos.index', 'productos.*', null, 'inventario'],
+            ['Compras', 'compras.index', 'compras.*', 'admin', 'compra'],
             ['Importaciones', 'importaciones.index', 'importaciones.*', 'admin', 'importacion'],
             ['Proveedores', 'proveedores.index', 'proveedores.*', 'admin', 'proveedor'],
         ],
@@ -39,27 +41,32 @@
 
 <div class="flex min-h-screen">
     {{-- Barra lateral --}}
-    <aside class="no-print fixed inset-y-0 left-0 z-40 flex w-64 -translate-x-full flex-col bg-barra/95 text-[#eadfce] backdrop-blur-xl transition-transform duration-200 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0"
+    <aside class="barra-lateral no-print fixed inset-y-0 left-0 z-40 flex w-64 -translate-x-full flex-col bg-barra/95 text-[#eadfce] backdrop-blur-xl transition-[transform,width] duration-200 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0"
            :class="menu && 'translate-x-0'">
         <div class="flex h-16 shrink-0 items-center gap-3 border-b border-white/10 px-5">
             <span class="grid size-9 place-items-center rounded-xl bg-[#a85d22] text-white shadow-lg shadow-black/30">
                 <svg viewBox="0 0 32 32" class="size-6" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 12h17v7a7 7 0 0 1-7 7h-3a7 7 0 0 1-7-7v-7Z"/><path d="M23 14h2a3 3 0 0 1 0 6h-2"/><path d="M11 4c-1 2 1 3 0 5M16 4c-1 2 1 3 0 5"/></svg>
             </span>
-            <div class="leading-tight">
+            <div class="solo-expandida leading-tight">
                 <p class="font-semibold text-white">Ricambio Caffè</p>
                 <p class="text-[11px] text-[#dccbb2]/70">Inventario · Ventas · Taller</p>
             </div>
         </div>
+        {{-- Contraer / expandir el menú (escritorio) --}}
+        <button type="button" class="boton-contraer absolute top-[1.15rem] -right-3 z-10 hidden size-6 place-items-center rounded-full border border-white/15 bg-[#2a1d15] text-[#eadfce] shadow-md hover:bg-[#a85d22] lg:grid"
+                @click="$store.barra.alternar()" :title="$store.barra.contraida ? 'Expandir menú' : 'Contraer menú'" aria-label="Contraer o expandir el menú">
+            <x-icono n="contraer" class="size-3.5 transition-transform" />
+        </button>
         <nav class="flex-1 space-y-5 overflow-y-auto px-3 py-4 text-sm">
             @foreach ($nav as $grupo => $items)
                 @php $visibles = array_filter($items, fn ($i) => ! $i[3] || $u->tieneRol($i[3])); @endphp
                 @if ($visibles)
                     <div>
-                        <p class="mb-1.5 px-3 text-[10px] font-semibold tracking-[0.14em] text-[#dccbb2]/45 uppercase">{{ $grupo }}</p>
+                        <p class="solo-expandida mb-1.5 px-3 text-[10px] font-semibold tracking-[0.14em] text-[#dccbb2]/45 uppercase">{{ $grupo }}</p>
                         @foreach ($visibles as [$texto, $ruta, $patron, $rol, $icono])
-                            <a href="{{ route($ruta) }}"
-                               class="flex h-10 items-center gap-3 rounded-xl px-3 transition {{ request()->routeIs($patron) ? 'bg-[#a85d22] font-semibold text-white shadow-md shadow-black/25' : 'text-[#eadfce]/80 hover:bg-white/[0.06] hover:text-white' }}">
-                                <x-icono :n="$icono" class="size-[18px]" /> {{ $texto }}
+                            <a href="{{ route($ruta) }}" title="{{ $texto }}"
+                               class="enlace-menu flex h-10 items-center gap-3 rounded-xl px-3 transition {{ request()->routeIs($patron) ? 'bg-[#a85d22] font-semibold text-white shadow-md shadow-black/25' : 'text-[#eadfce]/80 hover:bg-white/[0.06] hover:text-white' }}">
+                                <x-icono :n="$icono" class="size-[18px]" /> <span class="solo-expandida truncate">{{ $texto }}</span>
                             </a>
                         @endforeach
                     </div>
@@ -69,11 +76,11 @@
         <div class="shrink-0 border-t border-white/10 p-3">
             <div class="flex items-center gap-3 rounded-xl px-2 py-2">
                 <span class="grid size-9 shrink-0 place-items-center rounded-full bg-white/10 text-sm font-semibold text-white">{{ mb_strtoupper(mb_substr($u->name, 0, 1)) }}</span>
-                <div class="min-w-0 flex-1 leading-tight">
+                <div class="solo-expandida min-w-0 flex-1 leading-tight">
                     <p class="truncate text-sm font-medium text-white">{{ $u->name }}</p>
                     <p class="text-[11px] text-[#dccbb2]/60">{{ \App\Models\User::ROLES[$u->rol] ?? $u->rol }}</p>
                 </div>
-                <form method="POST" action="{{ route('logout') }}">@csrf
+                <form method="POST" action="{{ route('logout') }}" class="solo-expandida">@csrf
                     <button class="inline-flex size-8 items-center justify-center rounded-lg text-[#eadfce]/70 hover:bg-white/10 hover:text-white" title="Cerrar sesión" aria-label="Cerrar sesión"><x-icono n="salir" class="size-[18px]" /></button>
                 </form>
             </div>
