@@ -41,8 +41,8 @@
 
 <div class="flex min-h-screen">
     {{-- Barra lateral --}}
-    <aside class="barra-lateral no-print fixed inset-y-0 left-0 z-40 flex w-64 -translate-x-full flex-col bg-barra/95 text-[#eadfce] backdrop-blur-xl transition-[transform,width] duration-200 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0"
-           :class="menu && 'translate-x-0'">
+    <aside class="barra-lateral no-print fixed inset-y-0 left-0 z-[60] flex w-64 -translate-x-full flex-col bg-barra/95 text-[#eadfce] backdrop-blur-xl transition-[transform,width] duration-200 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0"
+           :class="menu && 'translate-x-0 abierta'">
         <div class="flex h-16 shrink-0 items-center gap-3 border-b border-white/10 px-5">
             <span class="grid size-9 place-items-center rounded-xl bg-[#a85d22] text-white shadow-lg shadow-black/30">
                 <svg viewBox="0 0 32 32" class="size-6" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 12h17v7a7 7 0 0 1-7 7h-3a7 7 0 0 1-7-7v-7Z"/><path d="M23 14h2a3 3 0 0 1 0 6h-2"/><path d="M11 4c-1 2 1 3 0 5M16 4c-1 2 1 3 0 5"/></svg>
@@ -86,22 +86,22 @@
             </div>
         </div>
     </aside>
-    <div class="fixed inset-0 z-30 bg-black/40 backdrop-blur-sm lg:hidden" x-show="menu" x-cloak x-transition.opacity @click="menu=false"></div>
+    <div class="fixed inset-0 z-[55] bg-black/40 backdrop-blur-sm lg:hidden" x-show="menu" x-cloak x-transition.opacity @click="menu=false"></div>
 
     <div class="flex min-w-0 flex-1 flex-col">
-        <header class="barra-superior no-print sticky top-0 z-20 grid min-h-16 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 border-b border-crema-200/70 px-4 py-3 backdrop-blur-xl md:grid-cols-[minmax(0,1fr)_minmax(0,32rem)_minmax(0,1fr)] md:py-0 lg:px-8">
+        <header class="barra-superior no-print sticky top-0 z-20 grid min-h-16 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 border-b border-crema-200/70 px-4 py-3 backdrop-blur-xl lg:grid-cols-[minmax(0,1fr)_minmax(0,32rem)_minmax(0,1fr)] lg:py-0 lg:px-8">
             <div class="flex min-w-0 items-center gap-3">
                 <button class="btn-light btn-sm w-8 shrink-0 px-0 lg:hidden" @click="menu=true" aria-label="Abrir menú"><x-icono n="menu" class="size-4" /></button>
                 <h1 class="min-w-0 truncate text-lg font-semibold text-espresso-950">{{ $titulo ?? '' }}</h1>
             </div>
 
             {{-- Buscador global, centrado --}}
-            <div class="relative order-last col-span-2 w-full md:order-none md:col-span-1" x-data="buscadorGlobal" @click.outside="abierto=false">
+            <div class="relative order-last col-span-2 w-full lg:order-none lg:col-span-1" x-data="buscadorGlobal" @click.outside="abierto=false">
                 <x-icono n="buscar" class="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-espresso-600" />
                 <input x-ref="buscador" x-model="q" @input.debounce.250ms="buscar()" @focus="q.length > 1 && (abierto = true)"
                        @keydown.down.prevent="mover(1)" @keydown.up.prevent="mover(-1)" @keydown.enter.prevent="ir()" @keydown.escape="abierto=false; $el.blur()"
                        class="input mt-0 h-10 pr-16 pl-10" placeholder="{{ $u->rol === 'admin' ? 'Buscar repuesto, cliente, orden, usuario…' : 'Buscar repuesto, cliente, orden, serie…' }}" autocomplete="off" aria-label="Buscador global">
-                <kbd class="pointer-events-none absolute top-1/2 right-3 hidden -translate-y-1/2 rounded-md border border-crema-300 px-1.5 text-[10px] font-semibold text-espresso-600 md:block">Ctrl K</kbd>
+                <kbd class="pointer-events-none absolute top-1/2 right-3 hidden -translate-y-1/2 rounded-md border border-crema-300 px-1.5 text-[10px] font-semibold text-espresso-600 lg:block">Ctrl K</kbd>
                 <div x-show="abierto" x-cloak x-transition.opacity.duration.150ms class="menu-flotante top-12 right-0 left-0 max-h-[70vh] overflow-y-auto p-2">
                     <template x-for="g in grupos" :key="g.grupo">
                         <div class="mb-1">

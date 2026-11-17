@@ -46,7 +46,7 @@
                 <div class="min-w-0">
                     <p class="kpi-l mb-2 flex items-center justify-between gap-1 truncate">{{ \App\Models\Foto::ETAPAS[$etapa] }} <span class="font-normal normal-case">{{ $grupo->count() }}</span></p>
                     @if ($grupo->isEmpty())
-                        <div class="grid aspect-square place-items-center rounded-xl border border-dashed lg:aspect-[2/1] border-crema-300 text-xs text-espresso-600">Sin fotos</div>
+                        <div class="grid aspect-[4/3] place-items-center rounded-xl border border-dashed lg:aspect-[2/1] border-crema-300 text-xs text-espresso-600">Sin fotos</div>
                     @else
                         <div class="grid grid-cols-1 gap-2 lg:grid-cols-2">
                             @foreach ($grupo as $f)

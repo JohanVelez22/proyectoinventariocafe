@@ -5,18 +5,18 @@
                 <h2 class="card-t">Copias guardadas</h2>
                 <form method="POST" action="{{ route('respaldos.crear') }}">@csrf<button class="btn-primary btn-sm"><x-icono n="respaldo" class="size-4" /> Crear respaldo ahora</button></form>
             </div>
+            <div class="overflow-x-auto">
             <table class="tabla">
-                <thead><tr><th>Archivo</th><th>Fecha</th><th>Contenido</th><th class="num">Tamaño</th><th class="num">Acciones</th></tr></thead>
+                <thead><tr><th>Respaldo</th><th>Contenido</th><th class="num">Tamaño</th><th class="num">Acciones</th></tr></thead>
                 <tbody>
                 @forelse ($respaldos as $r)
                     <tr>
-                        <td class="font-mono text-xs">{{ $r['nombre'] }}</td>
-                        <td class="whitespace-nowrap">{{ date('d/m/Y H:i', $r['fecha']) }}</td>
+                        <td class="whitespace-nowrap"><p class="font-medium">{{ date('d/m/Y H:i', $r['fecha']) }}</p><p class="max-w-56 truncate font-mono text-[11px] text-espresso-600" title="{{ $r['nombre'] }}">{{ $r['nombre'] }}</p></td>
                         <td class="text-xs">@if (str_ends_with($r['nombre'], '.zip'))Base de datos + {{ \App\Support\Formato::cuenta((int) $r['fotos'], 'foto', 'fotos') }}@else Solo base de datos @endif</td>
                         <td class="num">{{ number_format($r['tamano'] / 1048576, 2, ',', '.') }} MB</td>
                         <td class="num">
                             <div class="inline-flex gap-1.5">
-                                <a href="{{ route('respaldos.descargar', $r['nombre']) }}" class="btn-light btn-sm"><x-icono n="descargar" class="size-4" /> Descargar</a>
+                                <a href="{{ route('respaldos.descargar', $r['nombre']) }}" class="btn-light btn-sm" title="Descargar"><x-icono n="descargar" class="size-4" /><span class="hidden xl:inline">Descargar</span></a>
                                 @if ($r['restaurable'])
                                     <form method="POST" action="{{ route('respaldos.restaurar') }}" data-confirmar="Toda la información actual se reemplazará por la de este respaldo. Antes se guarda una copia del estado actual." data-titulo="¿Restaurar este respaldo?" data-peligro>
                                         @csrf<input type="hidden" name="nombre" value="{{ $r['nombre'] }}"><button class="btn-light btn-sm">Restaurar</button>
@@ -29,10 +29,11 @@
                         </td>
                     </tr>
                 @empty
-                    <tr><td colspan="5" class="py-8 text-center text-espresso-600">Aún no hay respaldos.</td></tr>
+                    <tr><td colspan="4" class="py-8 text-center text-espresso-600">Aún no hay respaldos.</td></tr>
                 @endforelse
                 </tbody>
             </table>
+            </div>
         </section>
 
         <div class="space-y-6">

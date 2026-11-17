@@ -100,7 +100,7 @@
 }
 
 @layer components {
-    .card-h { @apply flex min-h-[52px] items-center justify-between gap-3 border-b border-crema-200 px-5 py-2.5; }
+    .card-h { @apply flex min-h-[52px] flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-crema-200 px-5 py-2.5; }
     .card-t { @apply text-[13px] font-semibold tracking-wide text-espresso-800 uppercase; }
 
     .input {
@@ -133,10 +133,9 @@
     .badge { @apply inline-flex h-6 items-center rounded-full px-2.5 text-xs font-semibold whitespace-nowrap; }
     .link { @apply font-medium text-cobre-700 hover:underline; }
     .kpi { @apply card relative flex flex-col justify-between overflow-hidden p-5; min-height: 116px; }
-    /* Acento de color en degradado según lo que mide la tarjeta */
+    /* Acento de color: solo un degradado suave en la esquina, sin franjas */
     .kpi[data-tono]::before { content: ''; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
         background: radial-gradient(120% 90% at 100% 0%, var(--tono) 0%, transparent 62%); opacity: 0.16; }
-    .kpi[data-tono]::after { content: ''; position: absolute; left: 1.25rem; right: 1.25rem; top: 0; height: 2px; border-radius: 0 0 2px 2px; background: linear-gradient(90deg, var(--tono), transparent); opacity: 0.7; }
     .kpi[data-tono='cobre'] { --tono: #c0712f; }
     .kpi[data-tono='verde'] { --tono: #2f9e6e; }
     .kpi[data-tono='azul'] { --tono: #2b86a8; }
@@ -164,6 +163,22 @@
     .barra-contraida .barra-lateral .boton-contraer svg { transform: rotate(180deg); }
     .barra-contraida .barra-lateral > div:first-child { justify-content: center; padding-inline: 0; }
     .barra-contraida .barra-lateral > div:last-child > div { justify-content: center; }
+}
+
+/* ---- Tablet (768–1023 px): menú como riel de íconos siempre visible; el botón ☰ lo despliega completo ---- */
+@media (min-width: 768px) and (max-width: 1023.98px) {
+    .barra-lateral { position: sticky; top: 0; height: 100vh; --tw-translate-x: 0px; width: 4.75rem; }
+    .barra-lateral .solo-expandida { display: none; }
+    .barra-lateral .enlace-menu { justify-content: center; padding-inline: 0; }
+    .barra-lateral nav { padding-inline: 0.75rem; }
+    .barra-lateral nav > div + div { border-top: 1px solid rgba(255, 255, 255, 0.07); padding-top: 0.75rem; }
+    .barra-lateral > div:first-child { justify-content: center; padding-inline: 0; }
+    .barra-lateral > div:last-child > div { justify-content: center; }
+    .barra-lateral.abierta { position: fixed; width: 16rem; }
+    .barra-lateral.abierta .solo-expandida { display: revert; }
+    .barra-lateral.abierta .enlace-menu { justify-content: flex-start; padding-inline: 0.75rem; }
+    .barra-lateral.abierta > div:first-child { justify-content: flex-start; padding-inline: 1.25rem; }
+    .barra-lateral.abierta nav > div + div { border-top: 0; }
 }
 
 /* ---- TomSelect: desplegables con búsqueda en vidrio ---- */
@@ -199,12 +214,18 @@
 .ts-dropdown-content { max-height: 280px; }
 .ts-dropdown .highlight { background: rgba(192, 113, 47, 0.22); border-radius: 3px; }
 
+/* ---- Fondo del login (sigue el tema claro u oscuro) ---- */
+.fondo-login { background: radial-gradient(900px 520px at 12% 8%, rgba(192, 113, 47, 0.18), transparent 60%),
+    radial-gradient(760px 520px at 92% 92%, rgba(168, 93, 34, 0.12), transparent 60%), linear-gradient(180deg, #fbf8f4, #f2e9dd); }
+.dark .fondo-login { background: radial-gradient(900px 520px at 12% 8%, rgba(192, 113, 47, 0.26), transparent 60%),
+    radial-gradient(760px 520px at 92% 92%, rgba(115, 81, 61, 0.3), transparent 60%), #17120f; }
+
 /* ---- Contraseñas: ojo centrado dentro del campo y aviso de Bloq Mayús ---- */
-.campo-clave { position: relative; }
-.campo-clave > input { padding-right: 2.75rem; }
-/* Ícono y ojo centrados con el campo de 42 px (su margen superior colapsa fuera del contenedor) y del mismo color que el texto de ejemplo */
-.icono-campo { top: 21px; transform: translateY(-50%); color: color-mix(in srgb, var(--color-espresso-600) 60%, transparent); }
-.clave-ojo { position: absolute; right: 0.5rem; top: 21px; transform: translateY(-50%); display: inline-flex; align-items: center; justify-content: center;
+.campo-clave { position: relative; margin-top: 0.375rem; }
+.campo-clave > input { margin-top: 0; padding-right: 2.75rem; }
+/* Ojo centrado al 50 % del campo (el margen está en el contenedor, no en el campo) y del mismo color que el texto de ejemplo */
+.icono-campo { top: 50%; transform: translateY(-50%); color: color-mix(in srgb, var(--color-espresso-600) 60%, transparent); }
+.clave-ojo { position: absolute; right: 0.5rem; top: 50%; transform: translateY(-50%); display: inline-flex; align-items: center; justify-content: center;
     width: 2rem; height: 2rem; border-radius: 0.5rem; color: color-mix(in srgb, var(--color-espresso-600) 60%, transparent); background: none; border: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .clave-ojo:hover { color: var(--color-espresso-600); }
 .clave-mayus { margin-top: 0.35rem; display: flex; align-items: center; gap: 0.35rem; font-size: 0.75rem; font-weight: 700; color: #b45309; user-select: none; }
