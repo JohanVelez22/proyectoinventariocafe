@@ -36,6 +36,9 @@
     --vidrio: rgba(255, 255, 255, 0.62);
     --vidrio-fuerte: rgba(255, 255, 255, 0.86);
     --flotante: rgba(255, 253, 250, 0.97);
+    /* Capas: fondo → tarjeta (degradado) → campo */
+    --tarjeta: linear-gradient(145deg, rgba(255, 255, 255, 0.82) 0%, rgba(253, 248, 241, 0.66) 55%, rgba(248, 239, 228, 0.6) 100%);
+    --campo: rgba(255, 255, 255, 0.9);
     --vidrio-borde: rgba(220, 203, 178, 0.75);
     --vidrio-brillo: inset 0 1px 0 0 rgba(255, 255, 255, 0.95);
     --sombra: 0 12px 32px -10px rgba(42, 27, 19, 0.14), 0 2px 8px rgba(42, 27, 19, 0.05);
@@ -64,6 +67,8 @@
     --vidrio: rgba(34, 28, 23, 0.74);
     --vidrio-fuerte: rgba(39, 32, 26, 0.94);
     --flotante: rgba(36, 29, 24, 0.985);
+    --tarjeta: linear-gradient(145deg, rgba(46, 37, 30, 0.86) 0%, rgba(36, 29, 23, 0.8) 55%, rgba(29, 23, 18, 0.78) 100%);
+    --campo: rgba(24, 19, 15, 0.72);
     --vidrio-borde: rgba(255, 236, 214, 0.07);
     --vidrio-brillo: inset 0 1px 0 0 rgba(255, 236, 214, 0.04);
     --sombra: 0 16px 36px -14px rgba(0, 0, 0, 0.55), 0 2px 6px rgba(0, 0, 0, 0.25);
@@ -82,7 +87,7 @@
 }
 
 @utility card {
-    background: var(--vidrio);
+    background: var(--tarjeta);
     border: 1px solid var(--vidrio-borde);
     border-radius: 1.125rem;
     box-shadow: var(--sombra), var(--vidrio-brillo);
@@ -100,13 +105,13 @@
 
     .input {
         @apply mt-1.5 block h-[42px] w-full rounded-xl border border-crema-300 px-3.5 text-sm text-espresso-900 placeholder:text-espresso-600/60 focus:border-cobre-500 focus:ring-4 focus:ring-cobre-500/15 focus:outline-none disabled:opacity-60;
-        background: var(--vidrio-fuerte);
+        background: var(--campo);
         box-shadow: var(--vidrio-brillo);
     }
     textarea.input { @apply h-auto py-2.5; }
     .input-sm {
         @apply h-8 rounded-lg border border-crema-300 px-2 text-sm text-espresso-900 focus:border-cobre-500 focus:ring-2 focus:ring-cobre-500/20 focus:outline-none;
-        background: var(--vidrio-fuerte);
+        background: var(--campo);
     }
     input[type='checkbox'] { @apply size-4 rounded border-crema-300 accent-cobre-600; }
 
@@ -127,7 +132,17 @@
 
     .badge { @apply inline-flex h-6 items-center rounded-full px-2.5 text-xs font-semibold whitespace-nowrap; }
     .link { @apply font-medium text-cobre-700 hover:underline; }
-    .kpi { @apply card flex flex-col justify-between p-5; min-height: 116px; }
+    .kpi { @apply card relative flex flex-col justify-between overflow-hidden p-5; min-height: 116px; }
+    /* Acento de color en degradado según lo que mide la tarjeta */
+    .kpi[data-tono]::before { content: ''; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+        background: radial-gradient(120% 90% at 100% 0%, var(--tono) 0%, transparent 62%); opacity: 0.16; }
+    .kpi[data-tono]::after { content: ''; position: absolute; left: 1.25rem; right: 1.25rem; top: 0; height: 2px; border-radius: 0 0 2px 2px; background: linear-gradient(90deg, var(--tono), transparent); opacity: 0.7; }
+    .kpi[data-tono='cobre'] { --tono: #c0712f; }
+    .kpi[data-tono='verde'] { --tono: #2f9e6e; }
+    .kpi[data-tono='azul'] { --tono: #2b86a8; }
+    .kpi[data-tono='rojo'] { --tono: #d0503f; }
+    .kpi[data-tono='violeta'] { --tono: #7c63c4; }
+    .kpi > * { position: relative; }
     .kpi-l { @apply text-[11px] font-semibold tracking-wider text-espresso-600 uppercase; }
     .kpi-v { @apply mt-1.5 truncate text-2xl leading-tight font-semibold tabular-nums whitespace-nowrap text-espresso-950; }
     .kpi-s { @apply mt-1 text-xs text-espresso-600; }
@@ -137,13 +152,15 @@
     .menu-item { @apply flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-espresso-800 hover:bg-cobre-500/10 hover:text-cobre-700; }
 }
 
+.barra-superior { background: color-mix(in srgb, var(--color-crema-50) 74%, transparent); }
+
 /* ---- TomSelect: desplegables con búsqueda en vidrio ---- */
 /* TomSelect copia las clases del <select> (input, mt-0…) al contenedor: se conserva el margen y se quita la caja */
 .ts-wrapper.input { height: auto; padding: 0; border: 0; background: none; box-shadow: none; }
 .ts-wrapper.input:focus-within { box-shadow: none; }
 .ts-wrapper.single .ts-control, .ts-wrapper .ts-control {
     min-height: 42px; border-radius: 0.75rem; border: 1px solid var(--color-crema-300);
-    background: var(--vidrio-fuerte) !important; box-shadow: var(--vidrio-brillo);
+    background: var(--campo) !important; box-shadow: var(--vidrio-brillo);
     padding: 0 2.25rem 0 0.875rem; display: flex; align-items: center; font-size: 0.875rem; color: var(--color-espresso-900);
 }
 .ts-wrapper.focus .ts-control { border-color: var(--color-cobre-500); box-shadow: 0 0 0 4px rgba(192, 113, 47, 0.15); }
@@ -206,6 +223,10 @@ input.flatpickr-input[readonly] { cursor: pointer; }
 .dark [class*='border-emerald-2'], .dark [class*='border-red-2'] { border-color: rgba(255, 236, 214, 0.09) !important; }
 .dark .bg-emerald-600 { background-color: #4f8f6c !important; }
 .dark .btn-dark { background: #352b23; color: var(--color-espresso-950); }
+.dark .kpi[data-tono]::before { opacity: 0.12; }
+.dark .tabla thead th { background: rgba(255, 236, 214, 0.035); }
+.dark .tabla tbody td { border-color: rgba(255, 236, 214, 0.05); }
+.dark .card-h { border-color: rgba(255, 236, 214, 0.07); }
 .dark .btn-dark:hover { background: #40342a; }
 .dark .btn-primary { box-shadow: none; }
 .dark img { filter: brightness(0.92); }

@@ -47,9 +47,9 @@
                                     <p class="text-xs text-red-700" x-show="Number(l.cantidad) > Number(l.stock)">Stock disponible: <span x-text="l.stock"></span></p>
                                     <input type="hidden" :name="`items[${i}][producto_id]`" :value="l.producto_id"></td>
                                 <td class="num"><input type="number" step="1" min="1" :name="`items[${i}][cantidad]`" x-model="l.cantidad" class="input-sm w-20 text-right"></td>
-                                <td class="num"><input type="number" step="100" min="0" :name="`items[${i}][precio_unitario]`" x-model="l.precio_unitario" class="input-sm w-28 text-right">
-                                    <p class="text-xs text-amber-700" x-show="Number(l.precio_unitario) !== Number(l.precio_lista)">Lista: <span x-text="pesos(l.precio_lista)"></span></p></td>
-                                <td class="num font-semibold" x-text="pesos(l.cantidad * l.precio_unitario)"></td>
+                                <td class="num"><input data-pesos type="text" inputmode="decimal" :name="`items[${i}][precio_unitario]`" x-model="l.precio_unitario" class="input-sm w-28 text-right">
+                                    <p class="text-xs text-amber-700" x-show="numPesos(l.precio_unitario) !== numPesos(l.precio_lista)">Lista: <span x-text="pesos(l.precio_lista)"></span></p></td>
+                                <td class="num font-semibold" x-text="pesos(l.cantidad * numPesos(l.precio_unitario))"></td>
                                 <td><button type="button" @click="quitar(i)" class="btn-icon" aria-label="Quitar"><x-icono n="x" class="size-4" /></button></td>
                             </tr>
                         </template>
@@ -63,7 +63,7 @@
         <aside class="card h-fit space-y-4 p-5 lg:sticky lg:top-20">
             <h2 class="card-t">Resumen</h2>
             <div class="flex justify-between text-sm"><span>Subtotal</span><span class="tabular-nums" x-text="pesos(subtotal)"></span></div>
-            <div class="flex items-center justify-between gap-3 text-sm"><label for="descuento">Descuento</label><input id="descuento" name="descuento" type="number" min="0" step="100" x-model="descuento" class="input-sm w-32 text-right"></div>
+            <div class="flex items-center justify-between gap-3 text-sm"><label for="descuento">Descuento</label><input data-pesos type="text" inputmode="decimal" id="descuento" name="descuento" x-model="descuento" class="input-sm w-32 text-right"></div>
             <div class="flex justify-between border-t border-crema-200 pt-3 text-xl font-semibold"><span>Total</span><span class="tabular-nums" x-text="pesos(total)"></span></div>
             @if (auth()->user()->rol === 'admin')
                 <p class="text-xs text-espresso-600">Margen bruto: <span x-text="margen.toFixed(1) + ' %'"></span> (costo <span x-text="pesos(costo)"></span>)</p>
@@ -71,11 +71,11 @@
             <div class="border-t border-crema-200 pt-3">
                 <label>Pago recibido</label>
                 <div class="mt-1 flex gap-2">
-                    <input name="pago_monto" type="number" min="0" step="100" x-model="pagoMonto" class="input mt-0" placeholder="0">
-                    <button type="button" class="btn-light btn-sm" @click="pagoMonto = total">Todo</button>
+                    <input data-pesos type="text" inputmode="decimal" name="pago_monto" x-model="pagoMonto" class="input mt-0" placeholder="0">
+                    <button type="button" class="btn-light btn-sm" @click="pagoMonto = miles(total)">Todo</button>
                 </div>
                 <select name="pago_metodo" class="input">@foreach (\App\Models\Pago::METODOS as $k => $v)<option value="{{ $k }}">{{ $v }}</option>@endforeach</select>
-                <p class="mt-1 text-xs text-espresso-600" x-show="pagoMonto && Number(pagoMonto) < total">Quedará saldo de <span x-text="pesos(total - pagoMonto)"></span> (crédito).</p>
+                <p class="mt-1 text-xs text-espresso-600" x-show="pagoMonto && numPesos(pagoMonto) < total">Quedará saldo de <span x-text="pesos(total - numPesos(pagoMonto))"></span> (crédito).</p>
             </div>
             <div><label>Notas</label><textarea name="notas" rows="2" class="input"></textarea></div>
             <button class="btn-primary w-full" :disabled="!lineas.length || !clienteId">Registrar venta</button>

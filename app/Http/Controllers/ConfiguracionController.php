@@ -33,6 +33,7 @@ class ConfiguracionController extends Controller
             'factor_gastos_alto' => 'required|numeric|min:1|max:10',
             'redondeo' => 'required|integer|in:1,10,50,100,500,1000',
             'garantia_dias' => 'required|integer|min:0|max:365',
+            'formato_impresion' => 'required|in:estandar,pos',
         ]);
         $datos['iva_como_costo'] = $request->boolean('iva_como_costo') ? '1' : '0';
         Configuracion::guardar($datos);

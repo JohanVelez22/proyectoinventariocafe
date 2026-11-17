@@ -19,7 +19,7 @@
                 <div><label>Stock mínimo</label><input name="stock_minimo" type="number" step="0.01" min="0" value="{{ old('stock_minimo', $producto->stock_minimo) }}" class="input" required></div>
                 @if ($nuevo)
                     <div><label>Stock inicial</label><input name="stock_inicial" type="number" step="0.01" min="0" value="{{ old('stock_inicial', 0) }}" class="input"></div>
-                    <div><label>Costo unitario inicial (COP)</label><input name="costo_inicial" type="number" step="1" min="0" value="{{ old('costo_inicial', 0) }}" class="input"></div>
+                    <div><label>Costo unitario inicial (COP)</label><input data-pesos type="text" inputmode="decimal" name="costo_inicial" value="{{ old('costo_inicial', 0) }}" class="input"></div>
                 @endif
             </div>
             <div class="mt-4 flex gap-6">
@@ -32,11 +32,11 @@
             <h2 class="card-t">Precios</h2>
             <p class="mb-4 mt-1 text-sm text-espresso-600">El precio público lo calcula cada importación (costo × ganancia × otros gastos). Las demás listas se derivan de él; escriba un valor solo si quiere fijar un precio manual para esa lista.</p>
             <div class="grid gap-4 sm:grid-cols-3">
-                <div><label>Precio público</label><input name="precio_publico" type="number" step="1" min="0" value="{{ old('precio_publico', $producto->precio_publico) }}" class="input"></div>
-                <div><label>Posible venta</label><input name="precio_sugerido" type="number" step="1" min="0" value="{{ old('precio_sugerido', $producto->precio_sugerido) }}" class="input"></div>
-                <div><label>Precio máximo</label><input name="precio_maximo" type="number" step="1" min="0" value="{{ old('precio_maximo', $producto->precio_maximo) }}" class="input"></div>
+                <div><label>Precio público</label><input data-pesos type="text" inputmode="decimal" name="precio_publico" value="{{ old('precio_publico', $producto->precio_publico) }}" class="input"></div>
+                <div><label>Posible venta</label><input data-pesos type="text" inputmode="decimal" name="precio_sugerido" value="{{ old('precio_sugerido', $producto->precio_sugerido) }}" class="input"></div>
+                <div><label>Precio máximo</label><input data-pesos type="text" inputmode="decimal" name="precio_maximo" value="{{ old('precio_maximo', $producto->precio_maximo) }}" class="input"></div>
                 @foreach ($listas as $l)
-                    <div><label>Manual · {{ $l->nombre }}</label><input name="precios[{{ $l->id }}]" type="number" step="1" min="0" value="{{ old('precios.'.$l->id, $producto->precios?->firstWhere('lista_precio_id', $l->id)?->precio) }}" class="input" placeholder="Automático"></div>
+                    <div><label>Manual · {{ $l->nombre }}</label><input data-pesos type="text" inputmode="decimal" name="precios[{{ $l->id }}]" type="number" step="1" min="0" value="{{ old('precios.'.$l->id, $producto->precios?->firstWhere('lista_precio_id', $l->id)?->precio) }}" class="input" placeholder="Automático"></div>
                 @endforeach
             </div>
         </section>

@@ -3,17 +3,29 @@
 namespace App\Http\Controllers;
 
 use App\Models\Cliente;
+use App\Models\Importacion;
 use App\Models\ListaPrecio;
 use App\Models\Maquina;
 use App\Models\OrdenServicio;
 use App\Models\Producto;
+use App\Models\Proveedor;
+use App\Models\Servicio;
+use App\Models\Tecnico;
+use App\Models\User;
 use App\Models\Venta;
+use App\Services\NotificacionService;
 use App\Services\PrecioService;
 use App\Support\Formato;
 use Illuminate\Http\Request;
 
 class BusquedaController extends Controller
 {
+    /** Avisos de la campana (JSON), calculados según el rol del usuario. */
+    public function notificaciones(Request $request, NotificacionService $notificaciones)
+    {
+        return $notificaciones->para($request->user());
+    }
+
     /** Buscador global de la barra superior: repuestos, clientes, máquinas, órdenes y ventas. */
     public function global(Request $request)
     {
@@ -40,6 +52,20 @@ class BusquedaController extends Controller
         if ($u->tieneRol('vendedor')) {
             $grupos['Ventas'] = Venta::with('cliente')->where('numero', 'like', $like)->latest('id')->limit(5)->get()
                 ->map(fn ($v) => ['titulo' => $v->numero, 'detalle' => $v->cliente->nombre, 'extra' => Formato::pesos($v->total), 'url' => route('ventas.show', $v)]);
+        }
+
+        // Solo el administrador ve usuarios, técnicos, proveedores, importaciones y tarifas
+        if ($u->rol === 'admin') {
+            $grupos['Usuarios'] = User::where(fn ($q) => $q->where('name', 'like', $like)->orWhere('email', 'like', $like))->limit(5)->get()
+                ->map(fn ($x) => ['titulo' => $x->name, 'detalle' => $x->email, 'extra' => User::ROLES[$x->rol] ?? $x->rol, 'url' => route('usuarios.edit', $x)]);
+            $grupos['Técnicos'] = Tecnico::where(fn ($q) => $q->where('nombre', 'like', $like)->orWhere('documento', 'like', $like)->orWhere('telefono', 'like', $like))->limit(5)->get()
+                ->map(fn ($x) => ['titulo' => $x->nombre, 'detalle' => $x->especialidad ?? $x->telefono, 'extra' => $x->activo ? 'Activo' : 'Inactivo', 'url' => route('tecnicos.edit', $x)]);
+            $grupos['Proveedores'] = Proveedor::where(fn ($q) => $q->where('nombre', 'like', $like)->orWhere('documento', 'like', $like)->orWhere('email', 'like', $like))->limit(5)->get()
+                ->map(fn ($x) => ['titulo' => $x->nombre, 'detalle' => trim($x->pais.' · '.$x->email, ' ·'), 'extra' => $x->moneda, 'url' => route('proveedores.edit', $x)]);
+            $grupos['Importaciones'] = Importacion::with('proveedor')->where(fn ($q) => $q->where('numero', 'like', $like)->orWhere('factura_proveedor', 'like', $like))->latest('id')->limit(5)->get()
+                ->map(fn ($x) => ['titulo' => $x->numero.' · factura '.$x->factura_proveedor, 'detalle' => $x->proveedor->nombre, 'extra' => ucfirst($x->estado), 'url' => route('importaciones.show', $x)]);
+            $grupos['Tarifas de servicio'] = Servicio::where('nombre', 'like', $like)->limit(5)->get()
+                ->map(fn ($x) => ['titulo' => $x->nombre, 'detalle' => 'Mano de obra', 'extra' => Formato::pesos($x->tarifa), 'url' => route('servicios.edit', $x)]);
         }
 
         return collect($grupos)->filter(fn ($items) => $items->isNotEmpty())

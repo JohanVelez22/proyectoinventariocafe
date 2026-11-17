@@ -10,6 +10,50 @@ window.Chart = Chart;
 const pesos = new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 });
 window.pesos = (v) => pesos.format(Number(v) || 0);
 
+/* ─── Campos de dinero con punto de mil ─────────────────────────────────────
+   <input data-pesos> muestra 1.234.567,5 mientras se escribe; al enviar se convierte a 1234567.5.
+   numPesos('1.234,5') → 1234.5 · miles(1234.5) → '1.234,5' */
+window.numPesos = (v) => {
+    if (typeof v === 'number') return v;
+    const n = Number(String(v ?? '').trim().replace(/\./g, '').replace(',', '.'));
+    return Number.isFinite(n) ? n : 0;
+};
+window.miles = (v) => {
+    if (v === '' || v === null || v === undefined) return '';
+    const n = typeof v === 'number' ? v : window.numPesos(v);
+    return n.toLocaleString('es-CO', { maximumFractionDigits: 2 });
+};
+function formatearEscrito(el) {
+    const antes = el.value;
+    const cursor = el.selectionStart ?? antes.length;
+    const digitosAntes = antes.slice(0, cursor).replace(/[^\d,]/g, '').length;
+    let limpio = antes.replace(/[^\d,]/g, '');
+    const partes = limpio.split(',');
+    let entero = partes[0].replace(/^0+(?=\d)/, '');
+    entero = entero.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    const nuevo = partes.length > 1 ? `${entero},${partes.slice(1).join('').slice(0, 2)}` : entero;
+    el.value = nuevo;
+    // Mantener el cursor en el mismo dígito
+    let pos = 0, contados = 0;
+    while (pos < nuevo.length && contados < digitosAntes) { if (/[\d,]/.test(nuevo[pos])) contados++; pos++; }
+    try { el.setSelectionRange(pos, pos); } catch (e) { /* algunos navegadores no lo permiten */ }
+}
+function iniciarPesos(raiz = document) {
+    raiz.querySelectorAll('input[data-pesos]:not([data-pesos-listo])').forEach((el) => {
+        el.dataset.pesosListo = '1';
+        el.type = 'text';
+        el.inputMode = 'decimal';
+        el.autocomplete = 'off';
+        el.classList.add('tabular-nums');
+        // El valor que llega del servidor viene con punto decimal (3800.00): se muestra como 3.800
+        if (el.value !== '' && /^-?\d+(\.\d+)?$/.test(el.value)) el.value = window.miles(Number(el.value));
+    });
+}
+document.addEventListener('input', (e) => { if (e.target.matches?.('input[data-pesos]')) formatearEscrito(e.target); });
+function normalizarPesos(form) {
+    form.querySelectorAll('input[data-pesos]').forEach((el) => { if (el.value !== '') el.value = String(window.numPesos(el.value)); });
+}
+
 /* ─── Desplegables con búsqueda (TomSelect) ─────────────────────────────────
    Todo <select class="input"> se convierte, salvo los marcados con data-nativo.
    Si Alpine cambia el valor del select (x-model), se refleja en el control. */
@@ -118,6 +162,7 @@ document.addEventListener('submit', (e) => {
         Alpine.store('confirmar').pedir(f);
         return;
     }
+    if (!e.defaultPrevented) normalizarPesos(f);
     // Evita doble envío: desactiva el botón y muestra "Guardando…"
     if (!e.defaultPrevented && f.method?.toLowerCase() === 'post') {
         f.querySelectorAll('button:not([type="button"])').forEach((b) => { b.disabled = true; b.classList.add('opacity-70'); });
@@ -164,6 +209,31 @@ Alpine.data('buscadorGlobal', () => ({
     posicion(item) { return this.planos.indexOf(item); },
 }));
 
+/* ─── Notificaciones (campana) ─────────────────────────────────────────────
+   Los avisos se calculan en el servidor; lo leído se recuerda en este navegador. */
+Alpine.data('notificaciones', () => ({
+    lista: [], abierto: false, leidas: [],
+    init() {
+        try { this.leidas = JSON.parse(localStorage.getItem('avisos-leidos') || '[]'); } catch (e) { this.leidas = []; }
+        this.cargar();
+        setInterval(() => this.cargar(), 60000);
+    },
+    async cargar() {
+        try {
+            const r = await fetch('/notificaciones', { headers: { Accept: 'application/json' } });
+            if (r.ok) this.lista = await r.json();
+        } catch (e) { /* sin conexión: se reintenta en el próximo ciclo */ }
+    },
+    get sinLeer() { return this.lista.filter((n) => !this.leidas.includes(n.id)).length; },
+    guardar() {
+        // Solo se conservan las huellas de avisos vigentes
+        this.leidas = this.leidas.filter((id) => this.lista.some((n) => n.id === id));
+        try { localStorage.setItem('avisos-leidos', JSON.stringify(this.leidas)); } catch (e) { /* almacenamiento bloqueado */ }
+    },
+    marcar(id) { if (!this.leidas.includes(id)) { this.leidas.push(id); this.guardar(); } },
+    marcarTodas() { this.leidas = this.lista.map((n) => n.id); this.guardar(); },
+}));
+
 /* ─── Punto de venta ───────────────────────────────────────────────────── */
 Alpine.data('venta', (config) => ({
     clienteId: config.clienteId || '',
@@ -194,7 +264,7 @@ Alpine.data('venta', (config) => ({
     agregar(p) {
         const ya = this.lineas.find((l) => l.producto_id === p.id);
         if (ya) { ya.cantidad++; } else {
-            this.lineas.push({ producto_id: p.id, codigo: p.codigo, descripcion: p.descripcion, stock: p.stock, cantidad: 1, precio_unitario: p.precio, precio_lista: p.precio, costo: p.costo });
+            this.lineas.push({ producto_id: p.id, codigo: p.codigo, descripcion: p.descripcion, stock: p.stock, cantidad: 1, precio_unitario: window.miles(p.precio), precio_lista: p.precio, costo: p.costo });
         }
         this.q = ''; this.resultados = []; this.abierto = false;
         this.$nextTick(() => this.$refs.buscar?.focus());
@@ -207,16 +277,17 @@ Alpine.data('venta', (config) => ({
         const precios = await r.json();
         this.lineas.forEach((l) => {
             const p = precios.find((x) => x.id === l.producto_id);
-            if (p) { l.precio_unitario = p.precio; l.precio_lista = p.precio; }
+            if (p) { l.precio_unitario = window.miles(p.precio); l.precio_lista = p.precio; }
         });
     },
-    get subtotal() { return this.lineas.reduce((s, l) => s + (Number(l.cantidad) || 0) * (Number(l.precio_unitario) || 0), 0); },
-    get total() { return Math.max(0, this.subtotal - (Number(this.descuento) || 0)); },
+    get subtotal() { return this.lineas.reduce((s, l) => s + (Number(l.cantidad) || 0) * window.numPesos(l.precio_unitario), 0); },
+    get total() { return Math.max(0, this.subtotal - window.numPesos(this.descuento)); },
     get costo() { return this.lineas.reduce((s, l) => s + (Number(l.cantidad) || 0) * (Number(l.costo) || 0), 0); },
     get margen() { return this.total > 0 ? ((this.total - this.costo) / this.total) * 100 : 0; },
 }));
 
 document.addEventListener('DOMContentLoaded', () => {
+    iniciarPesos();
     iniciarSelects();
     iniciarFechas();
     iniciarContrasenas();

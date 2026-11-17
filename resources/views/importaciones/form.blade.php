@@ -23,7 +23,7 @@
             <p class="mb-4 mt-1 text-sm text-espresso-600">Equivalen a las columnas fijas del Excel (3800, ×1,1, ×1,19, envío). Al cambiarlos, todo el costeo se recalcula.</p>
             <div class="grid gap-4 sm:grid-cols-4">
                 <div><label>Moneda</label><select name="moneda" class="input">@foreach (['EUR', 'USD', 'COP'] as $m)<option @selected(old('moneda', $importacion->moneda) === $m)>{{ $m }}</option>@endforeach</select></div>
-                <div><label>TRM (pesos por 1 unidad) *</label><input type="number" step="0.01" min="1" name="trm" value="{{ old('trm', $importacion->trm) }}" class="input" required></div>
+                <div><label>TRM (pesos por 1 unidad) *</label><input data-pesos type="text" inputmode="decimal" name="trm" value="{{ old('trm', $importacion->trm) }}" class="input" required></div>
                 <div><label>Arancel %</label><input type="number" step="0.01" min="0" name="arancel_pct" value="{{ old('arancel_pct', $importacion->arancel_pct) }}" class="input" required></div>
                 <div><label>IVA importación %</label><input type="number" step="0.01" min="0" name="iva_pct" value="{{ old('iva_pct', $importacion->iva_pct) }}" class="input" required></div>
                 <div class="sm:col-span-2"><label>Cómo se reparte el envío</label>
@@ -32,8 +32,8 @@
                     </select></div>
                 <div x-show="metodo === 'prorrateo_peso' || metodo === 'prorrateo_valor'"><label>Flete de la factura ({{ $importacion->moneda ?? 'moneda' }})</label><input type="number" step="0.01" min="0" name="flete_moneda" value="{{ old('flete_moneda', $importacion->flete_moneda) }}" class="input"></div>
                 <div x-show="metodo === 'tarifa_gramo'" x-cloak><label>Tarifa COP por gramo</label><input type="number" step="0.01" min="0" name="tarifa_gramo" value="{{ old('tarifa_gramo', $importacion->tarifa_gramo ?? 59) }}" class="input"></div>
-                <div x-show="metodo === 'fijo_linea'" x-cloak><label>Envío fijo por línea (COP)</label><input type="number" step="1" min="0" name="fijo_linea_cop" value="{{ old('fijo_linea_cop', $importacion->fijo_linea_cop ?? 59000) }}" class="input"></div>
-                <div><label>Otros costos nacionalización (COP)</label><input type="number" step="1" min="0" name="otros_costos_cop" value="{{ old('otros_costos_cop', $importacion->otros_costos_cop) }}" class="input"><p class="mt-1 text-xs text-espresso-600">Agencia, bodegaje… se reparten por valor.</p></div>
+                <div x-show="metodo === 'fijo_linea'" x-cloak><label>Envío fijo por línea (COP)</label><input data-pesos type="text" inputmode="decimal" name="fijo_linea_cop" value="{{ old('fijo_linea_cop', $importacion->fijo_linea_cop ?? 59000) }}" class="input"></div>
+                <div><label>Otros costos nacionalización (COP)</label><input data-pesos type="text" inputmode="decimal" name="otros_costos_cop" value="{{ old('otros_costos_cop', $importacion->otros_costos_cop) }}" class="input"><p class="mt-1 text-xs text-espresso-600">Agencia, bodegaje… se reparten por valor.</p></div>
             </div>
             <div class="mt-4 flex flex-wrap gap-6">
                 <label class="flex items-center gap-2 font-normal"><input type="hidden" name="iva_como_costo" value="0"><input type="checkbox" name="iva_como_costo" value="1" @checked(old('iva_como_costo', $importacion->iva_como_costo))> Sumar el IVA de importación al costo (como el Excel)</label>

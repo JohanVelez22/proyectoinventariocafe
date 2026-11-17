@@ -7,12 +7,12 @@
     </div>
 
     <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div class="kpi"><p class="kpi-l">Stock</p><p class="kpi-v {{ $producto->stock_bajo ? 'text-red-700' : '' }}">{{ F::num($producto->stock, 2) }} <span class="text-sm font-normal text-espresso-600">{{ $producto->unidad }}</span></p><p class="text-xs text-espresso-600">Mínimo {{ F::num($producto->stock_minimo, 2) }} · {{ $producto->ubicacion ? 'Ubicación '.$producto->ubicacion : 'Sin ubicación' }}</p></div>
+        <div data-tono="azul" class="kpi"><p class="kpi-l">Stock</p><p class="kpi-v {{ $producto->stock_bajo ? 'text-red-700' : '' }}">{{ F::num($producto->stock, 2) }} <span class="text-sm font-normal text-espresso-600">{{ $producto->unidad }}</span></p><p class="text-xs text-espresso-600">Mínimo {{ F::num($producto->stock_minimo, 2) }} · {{ $producto->ubicacion ? 'Ubicación '.$producto->ubicacion : 'Sin ubicación' }}</p></div>
         @if ($admin)
-            <div class="kpi"><p class="kpi-l">Costo promedio</p><p class="kpi-v">{{ F::pesos($producto->costo_promedio) }}</p><p class="text-xs text-espresso-600">Último costo puesto {{ F::pesos($producto->ultimo_costo) }}</p></div>
+            <div data-tono="violeta" class="kpi"><p class="kpi-l">Costo promedio</p><p class="kpi-v">{{ F::pesos($producto->costo_promedio) }}</p><p class="text-xs text-espresso-600">Último costo puesto {{ F::pesos($producto->ultimo_costo) }}</p></div>
         @endif
-        <div class="kpi"><p class="kpi-l">Precio público</p><p class="kpi-v">{{ F::pesos($producto->precio_publico) }}</p><p class="text-xs text-espresso-600">Posible venta {{ $producto->precio_sugerido ? F::pesos($producto->precio_sugerido) : '—' }} · Máx. {{ $producto->precio_maximo ? F::pesos($producto->precio_maximo) : '—' }}</p></div>
-        <div class="kpi"><p class="kpi-l">Datos</p><p class="mt-1 text-sm">{{ $producto->categoria?->nombre }}</p><p class="text-xs text-espresso-600">{{ $producto->proveedor?->nombre }} · {{ $producto->origen }} · HS {{ $producto->hs_code ?? '—' }}{{ $producto->peso_g ? ' · '.$producto->peso_g.' g' : '' }}</p></div>
+        <div data-tono="cobre" class="kpi"><p class="kpi-l">Precio público</p><p class="kpi-v">{{ F::pesos($producto->precio_publico) }}</p><p class="text-xs text-espresso-600">Posible venta {{ $producto->precio_sugerido ? F::pesos($producto->precio_sugerido) : '—' }} · Máx. {{ $producto->precio_maximo ? F::pesos($producto->precio_maximo) : '—' }}</p></div>
+        <div data-tono="verde" class="kpi"><p class="kpi-l">Datos</p><p class="mt-1 text-sm">{{ $producto->categoria?->nombre }}</p><p class="text-xs text-espresso-600">{{ $producto->proveedor?->nombre }} · {{ $producto->origen }} · HS {{ $producto->hs_code ?? '—' }}{{ $producto->peso_g ? ' · '.$producto->peso_g.' g' : '' }}</p></div>
     </div>
 
     <div class="mt-6 grid gap-6 lg:grid-cols-3">

@@ -13,8 +13,8 @@
 
             <h2 class="card-t pt-2">Costeo de importaciones (valores por defecto)</h2>
             <div class="grid gap-4 sm:grid-cols-4">
-                <div><label>TRM EUR</label><input type="number" step="0.01" name="trm_eur" value="{{ $config['trm_eur'] }}" class="input" required></div>
-                <div><label>TRM USD</label><input type="number" step="0.01" name="trm_usd" value="{{ $config['trm_usd'] }}" class="input" required></div>
+                <div><label>TRM EUR</label><input data-pesos type="text" inputmode="decimal" name="trm_eur" value="{{ $config['trm_eur'] }}" class="input" required></div>
+                <div><label>TRM USD</label><input data-pesos type="text" inputmode="decimal" name="trm_usd" value="{{ $config['trm_usd'] }}" class="input" required></div>
                 <div><label>Arancel %</label><input type="number" step="0.01" name="arancel_pct" value="{{ $config['arancel_pct'] }}" class="input" required></div>
                 <div><label>IVA %</label><input type="number" step="0.01" name="iva_pct" value="{{ $config['iva_pct'] }}" class="input" required></div>
             </div>
@@ -26,11 +26,14 @@
                 <div><label>Factor otros gastos</label><input type="number" step="0.01" name="factor_gastos" value="{{ $config['factor_gastos'] }}" class="input" required></div>
                 <div><label>Redondear precios a</label><select name="redondeo" class="input">@foreach ([1, 10, 50, 100, 500, 1000] as $r)<option value="{{ $r }}" @selected($config['redondeo'] == $r)>{{ F::pesos($r) }}</option>@endforeach</select></div>
                 <p class="kpi-l pt-1 sm:col-span-3">Piezas de costo alto (molinos, motores)</p>
-                <div><label>Costo alto desde (COP)</label><input type="number" step="1000" name="umbral_costo_alto" value="{{ $config['umbral_costo_alto'] }}" class="input" required></div>
+                <div><label>Costo alto desde (COP)</label><input data-pesos type="text" inputmode="decimal" name="umbral_costo_alto" value="{{ $config['umbral_costo_alto'] }}" class="input" required></div>
                 <div><label>Factor ganancia alto</label><input type="number" step="0.01" name="factor_ganancia_alto" value="{{ $config['factor_ganancia_alto'] }}" class="input" required></div>
                 <div><label>Factor gastos alto</label><input type="number" step="0.01" name="factor_gastos_alto" value="{{ $config['factor_gastos_alto'] }}" class="input" required></div>
-                <p class="kpi-l pt-1 sm:col-span-3">Taller</p>
+                <p class="kpi-l pt-1 sm:col-span-3">Taller e impresión</p>
                 <div><label>Garantía taller (días)</label><input type="number" name="garantia_dias" value="{{ $config['garantia_dias'] }}" class="input" required></div>
+                <div><label>Impresión predeterminada</label><select name="formato_impresion" class="input">
+                    <option value="estandar" @selected($config['formato_impresion'] !== 'pos')>Estándar (carta)</option>
+                    <option value="pos" @selected($config['formato_impresion'] === 'pos')>Tirilla POS 80 mm</option></select></div>
             </div>
             <button class="btn-primary">Guardar configuración</button>
         </form>

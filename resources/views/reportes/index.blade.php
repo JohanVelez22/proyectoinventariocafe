@@ -7,10 +7,10 @@
     </form>
 
     <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div class="kpi"><p class="kpi-l">Ventas mostrador</p><p class="kpi-v">{{ F::pesos($resumen['ventas']) }}</p><p class="text-xs text-espresso-600">{{ $resumen['n'] }} ventas</p></div>
-        <div class="kpi"><p class="kpi-l">Utilidad bruta ventas</p><p class="kpi-v">{{ F::pesos($resumen['ventas'] - $resumen['costo']) }}</p><p class="text-xs text-espresso-600">{{ $resumen['ventas'] > 0 ? F::num(($resumen['ventas'] - $resumen['costo']) / $resumen['ventas'] * 100, 1) : 0 }} % sobre venta</p></div>
-        <div class="kpi"><p class="kpi-l">Taller entregado</p><p class="kpi-v">{{ F::pesos($taller->total) }}</p><p class="text-xs text-espresso-600">{{ $taller->n }} órdenes · M.O. {{ F::pesos($taller->mo) }}</p></div>
-        <div class="kpi"><p class="kpi-l">Utilidad repuestos taller</p><p class="kpi-v">{{ F::pesos($taller->rep - $taller->costo) }}</p><p class="text-xs text-espresso-600">Repuestos {{ F::pesos($taller->rep) }}</p></div>
+        <div data-tono="cobre" class="kpi"><p class="kpi-l">Ventas mostrador</p><p class="kpi-v">{{ F::pesos($resumen['ventas']) }}</p><p class="text-xs text-espresso-600">{{ $resumen['n'] }} ventas</p></div>
+        <div data-tono="verde" class="kpi"><p class="kpi-l">Utilidad bruta ventas</p><p class="kpi-v">{{ F::pesos($resumen['ventas'] - $resumen['costo']) }}</p><p class="text-xs text-espresso-600">{{ $resumen['ventas'] > 0 ? F::num(($resumen['ventas'] - $resumen['costo']) / $resumen['ventas'] * 100, 1) : 0 }} % sobre venta</p></div>
+        <div data-tono="azul" class="kpi"><p class="kpi-l">Taller entregado</p><p class="kpi-v">{{ F::pesos($taller->total) }}</p><p class="text-xs text-espresso-600">{{ $taller->n }} órdenes · M.O. {{ F::pesos($taller->mo) }}</p></div>
+        <div data-tono="verde" class="kpi"><p class="kpi-l">Utilidad repuestos taller</p><p class="kpi-v">{{ F::pesos($taller->rep - $taller->costo) }}</p><p class="text-xs text-espresso-600">Repuestos {{ F::pesos($taller->rep) }}</p></div>
     </div>
 
     <div class="mt-6 grid gap-6 lg:grid-cols-2">

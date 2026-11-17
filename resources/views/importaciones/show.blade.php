@@ -17,13 +17,13 @@
 
     {{-- Resumen de la cadena de costo --}}
     <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6">
-        <div class="kpi"><p class="kpi-l">Mercancía</p><p class="kpi-v text-xl">{{ F::moneda($t['valor_moneda'], $imp->moneda) }}</p><p class="text-xs text-espresso-600">× TRM {{ F::num($imp->trm, 2) }} = {{ F::pesos($t['valor_cop']) }}</p></div>
-        <div class="kpi"><p class="kpi-l">Arancel {{ F::num($imp->arancel_pct, 2) }} %</p><p class="kpi-v text-xl">{{ F::pesos($t['arancel']) }}</p></div>
-        <div class="kpi"><p class="kpi-l">IVA {{ F::num($imp->iva_pct, 2) }} %</p><p class="kpi-v text-xl">{{ F::pesos($t['iva']) }}</p><p class="text-xs text-espresso-600">{{ $imp->iva_como_costo ? 'sumado al costo' : 'descontable (no suma)' }}</p></div>
-        <div class="kpi"><p class="kpi-l">Envío + otros</p><p class="kpi-v text-xl">{{ F::pesos($t['flete'] + $t['otros']) }}</p>
+        <div data-tono="azul" class="kpi"><p class="kpi-l">Mercancía</p><p class="kpi-v text-xl">{{ F::moneda($t['valor_moneda'], $imp->moneda) }}</p><p class="text-xs text-espresso-600">× TRM {{ F::num($imp->trm, 2) }} = {{ F::pesos($t['valor_cop']) }}</p></div>
+        <div data-tono="violeta" class="kpi"><p class="kpi-l">Arancel {{ F::num($imp->arancel_pct, 2) }} %</p><p class="kpi-v text-xl">{{ F::pesos($t['arancel']) }}</p></div>
+        <div data-tono="violeta" class="kpi"><p class="kpi-l">IVA {{ F::num($imp->iva_pct, 2) }} %</p><p class="kpi-v text-xl">{{ F::pesos($t['iva']) }}</p><p class="text-xs text-espresso-600">{{ $imp->iva_como_costo ? 'sumado al costo' : 'descontable (no suma)' }}</p></div>
+        <div data-tono="azul" class="kpi"><p class="kpi-l">Envío + otros</p><p class="kpi-v text-xl">{{ F::pesos($t['flete'] + $t['otros']) }}</p>
             <p class="text-xs text-espresso-600">@if ($t['tarifa_gramo_efectiva']) = {{ F::num($t['tarifa_gramo_efectiva'], 1) }} COP/g @elseif ($imp->peso_neto_kg && $t['flete_factura_cop']) ≈ {{ F::num($t['flete_factura_cop'] / ($imp->peso_neto_kg * 1000), 1) }} COP/g (por peso neto) @endif</p></div>
-        <div class="kpi border-cobre-500"><p class="kpi-l">Costo puesto</p><p class="kpi-v text-xl">{{ F::pesos($t['costo']) }}</p><p class="text-xs text-espresso-600">{{ F::num($t['unidades'], 2) }} unidades</p></div>
-        <div class="kpi"><p class="kpi-l">Venta proyectada</p><p class="kpi-v text-xl">{{ F::pesos($t['venta']) }}</p><p class="text-xs text-emerald-700">+{{ F::pesos($t['utilidad']) }} ({{ $t['costo'] > 0 ? F::num($t['utilidad'] / $t['costo'] * 100, 1) : 0 }} %)</p></div>
+        <div data-tono="cobre" class="kpi"><p class="kpi-l">Costo puesto</p><p class="kpi-v text-xl">{{ F::pesos($t['costo']) }}</p><p class="text-xs text-espresso-600">{{ F::num($t['unidades'], 2) }} unidades</p></div>
+        <div data-tono="verde" class="kpi"><p class="kpi-l">Venta proyectada</p><p class="kpi-v text-xl">{{ F::pesos($t['venta']) }}</p><p class="text-xs text-emerald-700">+{{ F::pesos($t['utilidad']) }} ({{ $t['costo'] > 0 ? F::num($t['utilidad'] / $t['costo'] * 100, 1) : 0 }} %)</p></div>
     </div>
     @php
         $bajoCosto = $imp->items->filter(fn ($it) => ($it->precio_sugerido && $it->precio_sugerido < $calc['lineas'][$it->id]['costo_unitario'])
@@ -96,8 +96,8 @@
                         <td class="num">@if ($edit)<input name="{{ $n }}[factor_ganancia]" value="{{ $it->factor_ganancia ? $it->factor_ganancia + 0 : '' }}" placeholder="{{ $c['factor_ganancia'] }}" class="input-sm w-14 text-right">@else{{ $c['factor_ganancia'] }}@endif</td>
                         <td class="num">@if ($edit)<input name="{{ $n }}[factor_gastos]" value="{{ $it->factor_gastos ? $it->factor_gastos + 0 : '' }}" placeholder="{{ $c['factor_gastos'] }}" class="input-sm w-14 text-right">@else{{ $c['factor_gastos'] }}@endif</td>
                         <td class="num bg-crema-100 font-semibold">{{ F::num($c['precio_calculado']) }}</td>
-                        <td class="num {{ $it->precio_sugerido && $it->precio_sugerido < $c['costo_unitario'] ? 'bg-red-500/10 text-red-700 font-semibold' : '' }}" title="{{ $it->precio_sugerido && $it->precio_sugerido < $c['costo_unitario'] ? 'Por debajo del costo: venta a pérdida' : '' }}">@if ($edit)<input name="{{ $n }}[precio_sugerido]" value="{{ $it->precio_sugerido ? $it->precio_sugerido + 0 : '' }}" class="input-sm w-24 text-right">@else{{ $it->precio_sugerido ? F::num($it->precio_sugerido) : '—' }}@endif</td>
-                        <td class="num {{ $it->precio_maximo && $it->precio_maximo < $c['costo_unitario'] ? 'bg-red-500/10 text-red-700 font-semibold' : '' }}">@if ($edit)<input name="{{ $n }}[precio_maximo]" value="{{ $it->precio_maximo ? $it->precio_maximo + 0 : '' }}" class="input-sm w-24 text-right">@else{{ $it->precio_maximo ? F::num($it->precio_maximo) : '—' }}@endif</td>
+                        <td class="num {{ $it->precio_sugerido && $it->precio_sugerido < $c['costo_unitario'] ? 'bg-red-500/10 text-red-700 font-semibold' : '' }}" title="{{ $it->precio_sugerido && $it->precio_sugerido < $c['costo_unitario'] ? 'Por debajo del costo: venta a pérdida' : '' }}">@if ($edit)<input data-pesos type="text" inputmode="decimal" name="{{ $n }}[precio_sugerido]" value="{{ $it->precio_sugerido ? $it->precio_sugerido + 0 : '' }}" class="input-sm w-24 text-right">@else{{ $it->precio_sugerido ? F::num($it->precio_sugerido) : '—' }}@endif</td>
+                        <td class="num {{ $it->precio_maximo && $it->precio_maximo < $c['costo_unitario'] ? 'bg-red-500/10 text-red-700 font-semibold' : '' }}">@if ($edit)<input data-pesos type="text" inputmode="decimal" name="{{ $n }}[precio_maximo]" value="{{ $it->precio_maximo ? $it->precio_maximo + 0 : '' }}" class="input-sm w-24 text-right">@else{{ $it->precio_maximo ? F::num($it->precio_maximo) : '—' }}@endif</td>
                         <td class="num">{{ F::num($c['total_venta']) }}</td>
                         @if ($edit)<td><button form="del-{{ $it->id }}" class="btn-icon" title="Quitar línea" aria-label="Quitar línea"><x-icono n="x" class="size-4" /></button></td>@endif
                     </tr>

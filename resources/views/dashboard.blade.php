@@ -1,10 +1,10 @@
 @php use App\Support\Formato as F; @endphp
 <x-layouts.app titulo="Panel">
     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div class="kpi"><p class="kpi-l">Ventas del mes</p><p class="kpi-v">{{ F::pesos($kpi['ventas_mes']) }}</p><p class="kpi-s">Utilidad bruta {{ F::pesos($kpi['utilidad_mes']) }}</p></div>
-        <div class="kpi"><p class="kpi-l">Taller entregado (mes)</p><p class="kpi-v">{{ F::pesos($kpi['taller_mes']) }}</p><p class="kpi-s">{{ $kpi['ordenes_abiertas'] }} órdenes abiertas</p></div>
-        <div class="kpi"><p class="kpi-l">Valor del inventario</p><p class="kpi-v">{{ F::pesos($kpi['valor_inventario']) }}</p><p class="kpi-s">{{ $kpi['referencias'] }} referencias al costo</p></div>
-        <a href="{{ route('productos.index', ['estado' => 'bajo']) }}" class="kpi transition hover:border-cobre-500/60">
+        <div data-tono="cobre" class="kpi"><p class="kpi-l">Ventas del mes</p><p class="kpi-v">{{ F::pesos($kpi['ventas_mes']) }}</p><p class="kpi-s">Utilidad bruta {{ F::pesos($kpi['utilidad_mes']) }}</p></div>
+        <div data-tono="azul" class="kpi"><p class="kpi-l">Taller entregado (mes)</p><p class="kpi-v">{{ F::pesos($kpi['taller_mes']) }}</p><p class="kpi-s">{{ $kpi['ordenes_abiertas'] }} órdenes abiertas</p></div>
+        <div data-tono="violeta" class="kpi"><p class="kpi-l">Valor del inventario</p><p class="kpi-v">{{ F::pesos($kpi['valor_inventario']) }}</p><p class="kpi-s">{{ $kpi['referencias'] }} referencias al costo</p></div>
+        <a href="{{ route('productos.index', ['estado' => 'bajo']) }}" data-tono="rojo" class="kpi transition hover:border-cobre-500/60">
             <p class="kpi-l">Stock bajo</p>
             <p class="kpi-v {{ $kpi['stock_bajo'] > 0 ? 'text-red-700' : '' }}">{{ $kpi['stock_bajo'] }}</p>
             <p class="kpi-s">referencias en o bajo el mínimo</p>

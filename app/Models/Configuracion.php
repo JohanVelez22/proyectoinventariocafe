@@ -28,6 +28,7 @@ class Configuracion extends Model
         'factor_gastos_alto' => '1.1',
         'redondeo' => '100',
         'garantia_dias' => '30',
+        'formato_impresion' => 'estandar', // estandar | pos
     ];
 
     public static function valor(string $clave, mixed $porDefecto = null): mixed

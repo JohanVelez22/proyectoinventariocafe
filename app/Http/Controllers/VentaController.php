@@ -85,8 +85,10 @@ class VentaController extends Controller
         return back()->with('ok', 'Venta anulada; el stock volvió al inventario.');
     }
 
-    public function imprimir(Venta $venta)
+    public function imprimir(Request $request, Venta $venta)
     {
-        return view('ventas.imprimir', ['venta' => $venta->load('cliente', 'items.producto', 'pagos')]);
+        $vista = $this->formatoPos($request) ? 'ventas.imprimir-pos' : 'ventas.imprimir';
+
+        return view($vista, ['venta' => $venta->load('cliente', 'items.producto', 'pagos')]);
     }
 }

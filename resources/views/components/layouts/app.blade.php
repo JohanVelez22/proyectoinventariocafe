@@ -82,17 +82,19 @@
     <div class="fixed inset-0 z-30 bg-black/40 backdrop-blur-sm lg:hidden" x-show="menu" x-cloak x-transition.opacity @click="menu=false"></div>
 
     <div class="flex min-w-0 flex-1 flex-col">
-        <header class="no-print sticky top-0 z-20 flex min-h-16 flex-wrap items-center gap-x-3 gap-y-2 border-b border-crema-200/70 px-4 py-3 backdrop-blur-xl md:flex-nowrap md:py-0 lg:px-8" style="background: color-mix(in srgb, var(--color-crema-50) 72%, transparent)">
-            <button class="btn-light btn-sm w-8 px-0 lg:hidden" @click="menu=true" aria-label="Abrir menú"><x-icono n="menu" class="size-4" /></button>
-            <h1 class="min-w-0 truncate text-lg font-semibold text-espresso-950">{{ $titulo ?? '' }}</h1>
+        <header class="barra-superior no-print sticky top-0 z-20 grid min-h-16 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 border-b border-crema-200/70 px-4 py-3 backdrop-blur-xl md:grid-cols-[minmax(0,1fr)_minmax(0,32rem)_minmax(0,1fr)] md:py-0 lg:px-8">
+            <div class="flex min-w-0 items-center gap-3">
+                <button class="btn-light btn-sm w-8 shrink-0 px-0 lg:hidden" @click="menu=true" aria-label="Abrir menú"><x-icono n="menu" class="size-4" /></button>
+                <h1 class="min-w-0 truncate text-lg font-semibold text-espresso-950">{{ $titulo ?? '' }}</h1>
+            </div>
 
-            {{-- Buscador global --}}
-            <div class="relative order-last w-full md:order-none md:ml-auto md:max-w-md" x-data="buscadorGlobal" @click.outside="abierto=false">
+            {{-- Buscador global, centrado --}}
+            <div class="relative order-last col-span-2 w-full md:order-none md:col-span-1" x-data="buscadorGlobal" @click.outside="abierto=false">
                 <x-icono n="buscar" class="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-espresso-600" />
                 <input x-ref="buscador" x-model="q" @input.debounce.250ms="buscar()" @focus="q.length > 1 && (abierto = true)"
                        @keydown.down.prevent="mover(1)" @keydown.up.prevent="mover(-1)" @keydown.enter.prevent="ir()" @keydown.escape="abierto=false; $el.blur()"
-                       class="input mt-0 h-10 pr-16 pl-10" placeholder="Buscar repuesto, cliente, orden, serie…" autocomplete="off" aria-label="Buscador global">
-                <kbd class="pointer-events-none absolute hidden md:block top-1/2 right-3 -translate-y-1/2 rounded-md border border-crema-300 px-1.5 text-[10px] font-semibold text-espresso-600">Ctrl K</kbd>
+                       class="input mt-0 h-10 pr-16 pl-10" placeholder="{{ $u->rol === 'admin' ? 'Buscar repuesto, cliente, orden, usuario…' : 'Buscar repuesto, cliente, orden, serie…' }}" autocomplete="off" aria-label="Buscador global">
+                <kbd class="pointer-events-none absolute top-1/2 right-3 hidden -translate-y-1/2 rounded-md border border-crema-300 px-1.5 text-[10px] font-semibold text-espresso-600 md:block">Ctrl K</kbd>
                 <div x-show="abierto" x-cloak x-transition.opacity.duration.150ms class="menu-flotante top-12 right-0 left-0 max-h-[70vh] overflow-y-auto p-2">
                     <template x-for="g in grupos" :key="g.grupo">
                         <div class="mb-1">
@@ -109,15 +111,42 @@
                 </div>
             </div>
 
-            <div class="ml-auto flex items-center gap-2 md:ml-0">
+            <div class="flex items-center justify-end gap-2">
+                {{-- Notificaciones --}}
+                <div class="relative" x-data="notificaciones" @click.outside="abierto=false" @keydown.escape="abierto=false">
+                    <button type="button" class="btn-light btn-sm relative w-8 px-0" @click="abierto=!abierto" :aria-expanded="abierto" aria-label="Notificaciones">
+                        <x-icono n="campana" class="size-4" />
+                        <span x-show="sinLeer" x-cloak class="absolute -top-1.5 -right-1.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-red-600 px-1 text-[10px] font-bold text-white ring-2 ring-crema-50" x-text="sinLeer > 9 ? '9+' : sinLeer"></span>
+                    </button>
+                    <div x-show="abierto" x-cloak x-transition.opacity.duration.150ms class="menu-flotante top-10 right-0 w-[min(22rem,calc(100vw-2rem))] p-0">
+                        <div class="flex items-center justify-between border-b border-crema-200 px-4 py-3">
+                            <p class="text-sm font-semibold text-espresso-950">Notificaciones</p>
+                            <button type="button" class="text-xs font-medium text-cobre-700 hover:underline" x-show="sinLeer" @click="marcarTodas()">Marcar todo como leído</button>
+                        </div>
+                        <div class="max-h-[60vh] overflow-y-auto p-1.5">
+                            <template x-for="n in lista" :key="n.id">
+                                <a :href="n.url" @click="marcar(n.id)" class="flex gap-3 rounded-xl px-3 py-2.5 hover:bg-cobre-500/10" :class="!leidas.includes(n.id) && 'bg-cobre-500/[0.06]'">
+                                    <span class="mt-1.5 size-2 shrink-0 rounded-full" :class="{ 'bg-red-500': n.nivel === 'alerta', 'bg-amber-500': n.nivel === 'aviso', 'bg-sky-500': n.nivel === 'info' }"></span>
+                                    <span class="min-w-0 flex-1">
+                                        <span class="block text-sm text-espresso-950" :class="!leidas.includes(n.id) && 'font-semibold'" x-text="n.titulo"></span>
+                                        <span class="block text-xs text-espresso-600" x-text="n.detalle"></span>
+                                    </span>
+                                </a>
+                            </template>
+                            <div x-show="!lista.length" class="flex flex-col items-center gap-2 px-4 py-8 text-center text-sm text-espresso-600">
+                                <x-icono n="campana" class="size-7 opacity-40" /> Todo al día. No hay avisos pendientes.
+                            </div>
+                        </div>
+                    </div>
+                </div>
                 <button type="button" class="btn-light btn-sm w-8 px-0" @click="$store.tema.alternar()" :title="$store.tema.oscuro ? 'Modo claro' : 'Modo oscuro'" aria-label="Cambiar tema">
                     <span x-show="!$store.tema.oscuro"><x-icono n="luna" class="size-4" /></span>
                     <span x-show="$store.tema.oscuro" x-cloak><x-icono n="sol" class="size-4" /></span>
                 </button>
                 @if ($u->tieneRol('vendedor'))
-                    <a href="{{ route('ventas.create') }}" class="btn-primary btn-sm hidden sm:inline-flex"><x-icono n="mas" class="size-4" /> Venta</a>
+                    <a href="{{ route('ventas.create') }}" class="btn-primary btn-sm hidden xl:inline-flex"><x-icono n="mas" class="size-4" /> Venta</a>
                 @endif
-                <a href="{{ route('ordenes.create') }}" class="btn-dark btn-sm hidden sm:inline-flex"><x-icono n="mas" class="size-4" /> Orden</a>
+                <a href="{{ route('ordenes.create') }}" class="btn-dark btn-sm hidden xl:inline-flex"><x-icono n="mas" class="size-4" /> Orden</a>
             </div>
         </header>
 

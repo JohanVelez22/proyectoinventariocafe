@@ -34,6 +34,7 @@ Route::middleware(['auth', 'rol:vendedor,tecnico'])->group(function () {
     Route::get('/', DashboardController::class)->name('dashboard');
     Route::get('/buscar/productos', [BusquedaController::class, 'productos'])->name('buscar.productos');
     Route::get('/buscar', [BusquedaController::class, 'global'])->name('buscar.global');
+    Route::get('/notificaciones', [BusquedaController::class, 'notificaciones'])->name('notificaciones');
 
     // Fotos (productos, máquinas y órdenes)
     Route::post('fotos/{tipo}/{id}', [FotoController::class, 'store'])->whereIn('tipo', ['producto', 'maquina', 'orden'])->whereNumber('id')->name('fotos.store');

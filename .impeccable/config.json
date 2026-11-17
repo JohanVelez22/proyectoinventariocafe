@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "gray-on-color",
+        "value": "*",
+        "files": [
+          "resources/css/app.css"
+        ],
+        "createdAt": "2026-11-17T05:16:19.210Z",
+        "reason": "Claude triage: L204 sets dark-mode text for the neutral 'Recibida' badge, whose background is a 13% tint of that same gray over the dark surface, not a saturated color; checked visually in the dark theme"
+      }
+    ]
+  }
+}

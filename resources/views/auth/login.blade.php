@@ -19,8 +19,12 @@
         <form method="POST" action="{{ url('/login') }}" class="card space-y-4 p-6 ring-1 ring-white/10">
             @csrf
             @error('email')<p class="rounded-xl bg-red-500/10 px-3 py-2 text-sm text-red-700">{{ $message }}</p>@enderror
-            <div><label for="email" class="flex items-center gap-1.5"><span aria-hidden="true">📧</span> Correo</label><input id="email" name="email" type="email" value="{{ old('email') }}" class="input" required autofocus autocomplete="username"></div>
-            <div><label for="password" class="flex items-center gap-1.5"><span aria-hidden="true">🔑</span> Contraseña</label><input id="password" name="password" type="password" class="input" required autocomplete="current-password" placeholder="••••••••"></div>
+            <div><label for="email">Correo</label>
+                <div class="relative"><x-icono n="correo" class="pointer-events-none absolute top-[18px] left-3.5 size-[18px] text-espresso-600" />
+                <input id="email" name="email" type="email" value="{{ old('email') }}" class="input pl-11" required autofocus autocomplete="username" placeholder="usuario@empresa.com"></div></div>
+            <div><label for="password">Contraseña</label>
+                <div class="relative"><x-icono n="usuario" class="pointer-events-none absolute top-[18px] left-3.5 z-10 size-[18px] text-espresso-600" />
+                <input id="password" name="password" type="password" class="input pl-11" required autocomplete="current-password" placeholder="••••••••"></div></div>
             <label class="flex items-center gap-2 font-normal"><input type="checkbox" name="recordar"> Recordarme</label>
             <button class="btn-primary w-full">Ingresar</button>
         </form>

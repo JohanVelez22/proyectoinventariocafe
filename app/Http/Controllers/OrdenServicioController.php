@@ -176,8 +176,8 @@ class OrdenServicioController extends Controller
         return back()->with('ok', 'Abono registrado.');
     }
 
-    public function imprimir(OrdenServicio $orden)
+    public function imprimir(Request $request, OrdenServicio $orden)
     {
-        return view('ordenes.imprimir', ['orden' => $orden->load('cliente', 'maquina', 'tecnico', 'trabajos', 'repuestos', 'pagos')]);
+        return view($this->formatoPos($request) ? 'ordenes.imprimir-pos' : 'ordenes.imprimir', ['orden' => $orden->load('cliente', 'maquina', 'tecnico', 'trabajos', 'repuestos', 'pagos')]);
     }
 }

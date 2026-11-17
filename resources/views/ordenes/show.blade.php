@@ -8,7 +8,7 @@
         @if ($orden->ordenOriginal)<a href="{{ route('ordenes.show', $orden->ordenOriginal) }}" class="badge bg-violet-100 text-violet-800">Reingreso en garantía de {{ $orden->ordenOriginal->numero }}</a>@endif
         <span class="text-sm text-espresso-600">Código de consulta: <b class="font-mono tracking-wider">{{ $orden->codigo_consulta }}</b></span>
         <div class="ml-auto flex gap-2">
-            <a href="{{ route('ordenes.imprimir', $orden) }}" target="_blank" class="btn-light btn-sm"><x-icono n="imprimir" class="size-4" /> Imprimir</a>
+            <x-imprimir :url="route('ordenes.imprimir', $orden)" />
             <a href="{{ route('ordenes.pdf', $orden) }}" class="btn-light btn-sm"><x-icono n="pdf" class="size-4" /> PDF</a>
             <a href="{{ route('ordenes.edit', $orden) }}" class="btn-light btn-sm"><x-icono n="editar" class="size-4" /> Editar</a>
         </div>
@@ -59,10 +59,10 @@
                     <form method="POST" action="{{ route('ordenes.trabajos.store', $orden) }}" x-data="{ tarifas: @js($servicios->pluck('tarifa', 'id')), sid: '', valor: '' }"
                           class="grid gap-2 border-t border-crema-200 p-4 sm:grid-cols-[1fr_1fr_5rem_8rem_auto] sm:items-end">
                         @csrf
-                        <div><label class="text-xs">Servicio del catálogo</label><select name="servicio_id" x-model="sid" @change="valor = tarifas[sid] ?? ''" class="input"><option value="">Otro (escribir)</option>@foreach ($servicios as $s)<option value="{{ $s->id }}">{{ $s->nombre }} · {{ F::pesos($s->tarifa) }}</option>@endforeach</select></div>
+                        <div><label class="text-xs">Servicio del catálogo</label><select name="servicio_id" x-model="sid" @change="valor = tarifas[sid] != null ? miles(tarifas[sid]) : ''" class="input"><option value="">Otro (escribir)</option>@foreach ($servicios as $s)<option value="{{ $s->id }}">{{ $s->nombre }} · {{ F::pesos($s->tarifa) }}</option>@endforeach</select></div>
                         <div><label class="text-xs">Descripción</label><input name="descripcion" class="input" :placeholder="sid ? 'Igual al servicio' : 'Ej. Cambio de manguera'"></div>
                         <div><label class="text-xs">Cant./h</label><input name="cantidad" type="number" step="0.5" min="0.5" value="1" class="input"></div>
-                        <div><label class="text-xs">Valor unit.</label><input name="valor_unitario" type="number" step="100" min="0" x-model="valor" class="input"></div>
+                        <div><label class="text-xs">Valor unit.</label><input data-pesos type="text" inputmode="decimal" name="valor_unitario" x-model="valor" class="input"></div>
                         <input type="hidden" name="tecnico_id" value="{{ $orden->tecnico_id }}">
                         <button class="btn-dark">Agregar</button>
                     </form>
@@ -93,7 +93,7 @@
                             <div><label class="text-xs">Buscar repuesto (precio según {{ $orden->listaPrecio->nombre }})</label>
                                 <input x-model="q" @input.debounce.250ms="sel=null; buscar()" class="input" placeholder="Código o descripción" autocomplete="off"></div>
                             <div><label class="text-xs">Cant.</label><input name="cantidad" type="number" step="1" min="1" value="1" class="input"></div>
-                            <div><label class="text-xs">Precio unit.</label><input name="precio_unitario" type="number" step="100" min="0" :value="sel?.precio" class="input" placeholder="Lista"></div>
+                            <div><label class="text-xs">Precio unit.</label><input data-pesos type="text" inputmode="decimal" name="precio_unitario" :value="sel ? miles(sel.precio) : ''" class="input" placeholder="Lista"></div>
                             <button class="btn-dark" :disabled="!sel">Agregar</button>
                         </div>
                         <ul x-show="abierto && res.length" x-cloak class="absolute inset-x-4 z-20 mt-1 max-h-72 overflow-auto rounded-lg border border-crema-300 bg-white shadow-lg">
@@ -179,7 +179,7 @@
                 @if ($orden->saldo > 0)
                     <form method="POST" action="{{ route('ordenes.pagos.store', $orden) }}" class="grid grid-cols-2 gap-2 border-t border-crema-200 p-4">
                         @csrf
-                        <input name="monto" type="number" min="1" step="100" value="{{ $orden->saldo }}" class="input mt-0" required>
+                        <input data-pesos type="text" inputmode="decimal" name="monto" value="{{ $orden->saldo }}" class="input mt-0" required>
                         <select name="metodo" class="input mt-0">@foreach (\App\Models\Pago::METODOS as $k => $v)<option value="{{ $k }}">{{ $v }}</option>@endforeach</select>
                         <input name="referencia" class="input col-span-2 mt-0" placeholder="Referencia (opcional)">
                         <button class="btn-dark col-span-2">Registrar abono</button>

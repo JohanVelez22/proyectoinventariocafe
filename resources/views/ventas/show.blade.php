@@ -3,7 +3,7 @@
     <div class="mb-4 flex flex-wrap items-center gap-2">
         <a href="{{ route('ventas.index') }}" class="link text-sm">← Ventas</a>
         <x-estado :estado="$venta->estado" />
-        <div class="ml-auto flex gap-2"><a href="{{ route('ventas.imprimir', $venta) }}" target="_blank" class="btn-light btn-sm"><x-icono n="imprimir" class="size-4" /> Imprimir</a>
+        <div class="ml-auto flex gap-2"><x-imprimir :url="route('ventas.imprimir', $venta)" />
             <a href="{{ route('ventas.pdf', $venta) }}" class="btn-light btn-sm"><x-icono n="pdf" class="size-4" /> PDF</a></div>
     </div>
     <div class="grid gap-6 lg:grid-cols-3">
@@ -50,7 +50,7 @@
                 @if ($venta->saldo > 0)
                     <form method="POST" action="{{ route('ventas.pagos.store', $venta) }}" class="grid grid-cols-2 gap-2 border-t border-crema-200 p-5">
                         @csrf
-                        <input name="monto" type="number" min="1" step="100" value="{{ $venta->saldo }}" class="input mt-0" required>
+                        <input data-pesos type="text" inputmode="decimal" name="monto" value="{{ $venta->saldo }}" class="input mt-0" required>
                         <select name="metodo" class="input mt-0">@foreach (\App\Models\Pago::METODOS as $k => $v)<option value="{{ $k }}">{{ $v }}</option>@endforeach</select>
                         <button class="btn-primary col-span-2">Registrar pago</button>
                     </form>

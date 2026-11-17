@@ -13,7 +13,7 @@
         <div><label>Trabajo realizado</label><textarea name="trabajo_realizado" rows="3" class="input">{{ old('trabajo_realizado', $orden->trabajo_realizado) }}</textarea></div>
         <div><label>Recomendaciones al cliente</label><textarea name="recomendaciones" rows="2" class="input" placeholder="Usar agua filtrada, descalcificar cada 6 meses…">{{ old('recomendaciones', $orden->recomendaciones) }}</textarea></div>
         <div class="grid gap-4 sm:grid-cols-4">
-            <div><label>Descuento (COP)</label><input type="number" min="0" step="100" name="descuento" value="{{ old('descuento', $orden->descuento + 0) }}" class="input"></div>
+            <div><label>Descuento (COP)</label><input data-pesos type="text" inputmode="decimal" name="descuento" value="{{ old('descuento', $orden->descuento + 0) }}" class="input"></div>
             <div><label>Días de garantía</label><input type="number" min="0" max="365" name="garantia_dias" value="{{ old('garantia_dias', $orden->garantia_dias) }}" class="input"></div>
         </div>
         <div class="flex gap-2"><button class="btn-primary">Guardar</button><a href="{{ route('ordenes.show', $orden) }}" class="btn-light">Cancelar</a></div>

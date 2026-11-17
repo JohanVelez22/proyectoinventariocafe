@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Cliente;
+use App\Models\Configuracion;
 use App\Models\Foto;
 use App\Models\Importacion;
 use App\Models\ListaPrecio;
@@ -216,6 +217,42 @@ class AuditoriaMatematicaTest extends TestCase
         $tec = User::where('rol', 'tecnico')->first();
         $this->actingAs($tec);
         $this->post('/fotos/producto/'.Producto::first()->id, ['fotos' => [UploadedFile::fake()->image('x.jpg')]])->assertForbidden();
+    }
+
+    public function test_buscador_global_respeta_el_rol(): void
+    {
+        $admin = $this->getJson('/buscar?q=admin')->assertOk()->json();
+        $this->assertContains('Usuarios', array_column($admin, 'grupo'));
+
+        $this->actingAs(User::where('rol', 'tecnico')->first());
+        $tec = $this->getJson('/buscar?q=a')->json();
+        foreach (['Usuarios', 'Técnicos', 'Proveedores', 'Importaciones', 'Ventas', 'Tarifas de servicio'] as $prohibido) {
+            $this->assertNotContains($prohibido, array_column($tec, 'grupo'), "El técnico no debe ver $prohibido");
+        }
+    }
+
+    public function test_notificaciones_segun_rol(): void
+    {
+        $avisos = collect($this->getJson('/notificaciones')->assertOk()->json());
+        $this->assertTrue($avisos->contains(fn ($a) => str_contains($a['titulo'], 'respaldo')), 'El admin ve el aviso de respaldo');
+        $this->assertTrue($avisos->contains(fn ($a) => str_contains($a['titulo'], 'agotado')), 'Hay un repuesto agotado por la venta demo');
+
+        $this->actingAs(User::where('rol', 'tecnico')->first());
+        $tec = collect($this->getJson('/notificaciones')->json());
+        $this->assertFalse($tec->contains(fn ($a) => str_contains($a['titulo'], 'respaldo') || str_contains($a['titulo'], 'Cartera') || str_contains($a['titulo'], 'agotado')));
+    }
+
+    public function test_impresion_estandar_y_pos(): void
+    {
+        $venta = Venta::first();
+        $orden = OrdenServicio::first();
+        $this->get("/ventas/{$venta->id}/imprimir?formato=pos")->assertOk()->assertSee('80mm', false)->assertSee($venta->numero);
+        $this->get("/ventas/{$venta->id}/imprimir?formato=estandar")->assertOk()->assertDontSee('80mm', false);
+        $this->get("/ordenes/{$orden->id}/imprimir?formato=pos")->assertOk()->assertSee($orden->codigo_consulta);
+
+        // El formato predeterminado se toma de Configuración
+        Configuracion::guardar(['formato_impresion' => 'pos']);
+        $this->get("/ventas/{$venta->id}/imprimir")->assertSee('80mm', false);
     }
 
     public function test_pantalla_de_sistema_muestra_la_version(): void
