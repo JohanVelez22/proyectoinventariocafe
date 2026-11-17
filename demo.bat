@@ -1,7 +1,7 @@
 @echo off
 REM ============================================================================
 REM  Ricambio Caffe - DEMO publica para que los interesados la prueben.
-REM  * Usa su propia base de datos (database\demo.sqlite): no toca los datos reales.
+REM  * Usa su propia base de datos (ricambio_demo en MySQL, ver .env.demo): no toca los datos reales.
 REM  * Abre un tunel de Cloudflare: en la ventana "Tunel" aparece el enlace
 REM    https://....trycloudflare.com para compartir. Cambia cada vez que se inicia.
 REM  * Los datos de prueba se reinician cada noche a las 3:00 a. m.
@@ -17,10 +17,8 @@ if not exist ".env.demo" (
     copy /y ".env.demo.example" ".env.demo" >nul
     "%PHP%" artisan key:generate --env=demo --force
 )
-if not exist "database\demo.sqlite" set REINICIAR=1
-if /i "%1"=="reiniciar" set REINICIAR=1
-if defined REINICIAR "%PHP%" artisan ricambio:reiniciar-demo --env=demo
 "%PHP%" artisan migrate --env=demo --force
+if /i "%1"=="reiniciar" ("%PHP%" artisan ricambio:reiniciar-demo --env=demo) else ("%PHP%" artisan ricambio:reiniciar-demo --env=demo --si-vacia)
 
 where cloudflared >nul 2>nul
 if errorlevel 1 (

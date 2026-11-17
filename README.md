@@ -50,7 +50,7 @@ Ver **[docs/GUIA_PRUEBAS.md](docs/GUIA_PRUEBAS.md)**: instalación con `instalar
 
 Doble clic en **`demo.bat`**. Abre tres ventanas: el servidor (puerto 8020), las tareas programadas y el **túnel de Cloudflare**, donde aparece el enlace `https://….trycloudflare.com` para enviar a los interesados (requiere `cloudflared`: `winget install Cloudflare.cloudflared`; no necesita cuenta).
 
-- Usa **su propia base** (`database/demo.sqlite`) y carpetas (`storage/app/demo`): nunca toca los datos reales.
+- Usa **su propia base** (`ricambio_demo` en MySQL) y carpetas (`storage/app/demo`): nunca toca los datos reales.
 - El login muestra botones con las cuentas de prueba (Administrador, Vendedor, Técnico).
 - Bloqueado en la demo: actualizar desde GitHub, restaurar o borrar respaldos y cambiar correo, contraseña, rol o estado de las cuentas de prueba. Todo lo demás se puede probar, incluidas las fotos (repuestos, máquinas, órdenes, técnicos y la foto de perfil). Sin `APP_DEBUG`.
 - La demo usa su propia cookie de sesión, así que se puede tener abierta junto al sistema real en el mismo navegador.
@@ -83,7 +83,7 @@ Quedan subidos todos los commits. El `.env`, las bases `.sqlite`, los respaldos 
 
 ## Instalación local
 
-Requisitos: **PHP 8.4.1 o superior** (con `pdo_sqlite`, `gd`, `zip`, `mbstring`; el de ServBay sirve: `C:\ServBay\packages\php\8.4\php.exe`), Composer y Node 20 o superior.
+Requisitos: **PHP 8.4.1 o superior** (con `pdo_mysql`, `gd`, `zip`, `mbstring`; el de ServBay sirve: `C:\ServBay\packages\php\8.4\php.exe`), **MySQL 8** (el de ServBay sirve), Composer y Node 20 o superior.
 
 ```bash
 composer install
@@ -121,7 +121,21 @@ php artisan db:seed --class=DemoSeeder
 
 Usuario inicial: `admin@ricambio.test` con la contraseña definida en `database/seeders/DatabaseSeeder.php`. **Cámbiela al primer ingreso** (Usuarios → Editar).
 
-Para usar MySQL en producción, cambie `DB_CONNECTION=mysql` y los datos de conexión en `.env`.
+### Base de datos: MySQL
+
+El sistema usa **MySQL** (bases `ricambio_caffe` y `ricambio_demo`, usuario `ricambio`). Los datos de conexión van en `.env` y `.env.demo` (no se suben a GitHub).
+
+- **Crear el usuario** (una vez, en ServBay → MySQL o en la consola de MySQL como root):
+  ```sql
+  CREATE USER 'ricambio'@'localhost' IDENTIFIED BY 'una-clave-segura';
+  GRANT ALL PRIVILEGES ON ricambio_caffe.* TO 'ricambio'@'localhost';
+  GRANT ALL PRIVILEGES ON ricambio_demo.* TO 'ricambio'@'localhost';
+  ```
+  `php artisan migrate` crea las bases si no existen.
+- **Pasar datos de SQLite (o de cualquier respaldo) a MySQL:** `php artisan migrate --force` y luego `php artisan ricambio:restaurar database/database.sqlite`. Compara bien: conserva los id, los saldos y el kardex. Antes guarda un respaldo de lo que haya en MySQL.
+- **Respaldos con MySQL:** el .zip trae `database.json` (todas las tablas) y las fotos; se restaura desde *Respaldos* igual que antes. Los respaldos viejos de SQLite también se pueden restaurar en MySQL.
+- **Volver a SQLite:** `DB_CONNECTION=sqlite` en `.env` (sin las demás líneas `DB_`), `php artisan migrate` y restaurar un respaldo.
+- **Pruebas contra MySQL:** `vendor/bin/phpunit -c phpunit.mysql.xml` (usa la base `ricambio_test`; ajuste puerto y usuario en ese archivo).
 
 ## Pruebas
 

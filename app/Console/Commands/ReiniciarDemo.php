@@ -4,12 +4,13 @@ namespace App\Console\Commands;
 
 use Database\Seeders\DemoSeeder;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 
 /** Deja la demo como nueva: base de datos de prueba y fotos de prueba. Solo funciona con RICAMBIO_DEMO=true. */
 class ReiniciarDemo extends Command
 {
-    protected $signature = 'ricambio:reiniciar-demo';
+    protected $signature = 'ricambio:reiniciar-demo {--si-vacia : Solo si la demo todavía no tiene datos (primer arranque)}';
 
     protected $description = 'Reinicia la base de datos de la demo (solo en modo demostración)';
 
@@ -21,9 +22,24 @@ class ReiniciarDemo extends Command
             return self::FAILURE;
         }
 
-        $db = config('database.connections.sqlite.database');
-        if (! file_exists($db)) {
-            touch($db);
+        if ($this->option('si-vacia')) {
+            try {
+                if (DB::table('users')->exists()) {
+                    $this->line('La demo ya tiene datos.');
+
+                    return self::SUCCESS;
+                }
+            } catch (\Throwable) {
+                // Sin tablas todavía: se crea desde cero
+            }
+        }
+
+        // Con SQLite el archivo debe existir antes de migrar; con MySQL la base ya está creada
+        if (config('database.default') === 'sqlite') {
+            $db = config('database.connections.sqlite.database');
+            if (! file_exists($db)) {
+                touch($db);
+            }
         }
 
         $this->call('migrate:fresh', ['--force' => true]);

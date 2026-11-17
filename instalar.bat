@@ -13,7 +13,8 @@ echo [2/6] Archivo de configuracion...
 if not exist .env copy .env.example .env >nul
 "%PHP%" artisan key:generate --force || goto error
 echo [3/6] Base de datos...
-if not exist database\database.sqlite type nul > database\database.sqlite
+REM Con SQLite se crea el archivo; con MySQL "migrate" crea la base si no existe (revise DB_ en .env)
+findstr /b /c:"DB_CONNECTION=sqlite" .env >nul && if not exist database\database.sqlite type nul > database\database.sqlite
 "%PHP%" artisan migrate --seed --force || goto error
 set /p DEMO=Cargar datos de demostracion (s/n)?
 if /i "%DEMO%"=="s" "%PHP%" artisan db:seed --class=DemoSeeder --force

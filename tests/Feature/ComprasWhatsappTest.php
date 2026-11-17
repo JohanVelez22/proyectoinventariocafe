@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Categoria;
 use App\Models\Cliente;
 use App\Models\Compra;
+use App\Models\ListaPrecio;
 use App\Models\Producto;
 use App\Models\Proveedor;
 use App\Models\User;
@@ -79,7 +80,7 @@ class ComprasWhatsappTest extends TestCase
         $this->assertNull(Telefono::whatsapp('+57 601 000 0000'));
         $this->assertNull(Telefono::whatsapp(''));
 
-        $cliente = Cliente::create(['tipo' => 'cliente', 'nombre' => 'Café Central', 'telefono' => '310 444 5566', 'lista_precio_id' => 1]);
+        $cliente = Cliente::create(['tipo' => 'cliente', 'nombre' => 'Café Central', 'telefono' => '310 444 5566', 'lista_precio_id' => ListaPrecio::value('id')]);
         $this->actingAs($this->admin)->get(route('clientes.show', $cliente))->assertOk()->assertSee('https://wa.me/573104445566?text=', false);
         $this->actingAs($this->admin)->get(route('compras.show', $this->compra))->assertOk()->assertSee('wa.me/573152223344', false);
         $this->get(route('consulta'))->assertOk()->assertSee('wa.me/573218555580', false);

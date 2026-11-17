@@ -47,19 +47,17 @@
                     <li>• Antes de restaurar, el sistema guarda una copia del estado actual.</li>
                 </ul>
             </section>
-            @if ($sqlite)
                 <form method="POST" action="{{ route('respaldos.restaurar') }}" enctype="multipart/form-data" class="card space-y-3 p-5"
                       data-confirmar="Toda la información actual se reemplazará por la del archivo. Antes se guarda una copia del estado actual." data-titulo="¿Restaurar desde archivo?" data-peligro>
                     @csrf
                     <h2 class="card-t">Restaurar desde un archivo</h2>
                     <label class="flex min-h-[42px] cursor-pointer items-center gap-3 rounded-xl border border-dashed border-crema-300 px-4 py-2 text-sm font-normal hover:border-cobre-500/60" x-data="{ nombre: '' }">
                         <x-icono n="respaldo" class="size-5 shrink-0 text-cobre-600" />
-                        <span class="min-w-0 truncate" x-text="nombre || 'Elegir respaldo (.zip o .sqlite)'"></span>
-                        <input type="file" name="archivo" accept=".zip,.sqlite" required class="sr-only" @change="nombre = $event.target.files[0]?.name || ''">
+                        <span class="min-w-0 truncate" x-text="nombre || 'Elegir respaldo (.zip, .sqlite o .json)'"></span>
+                        <input type="file" name="archivo" accept=".zip,.sqlite,.json" required class="sr-only" @change="nombre = $event.target.files[0]?.name || ''">
                     </label>
                     <button class="btn-danger w-full">Restaurar</button>
                 </form>
-            @endif
         </div>
     </div>
 </x-layouts.app>

@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Services\RespaldoService;
 use App\Support\Auditoria;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use RuntimeException;
 
 class RespaldoController extends Controller
@@ -16,7 +15,6 @@ class RespaldoController extends Controller
     {
         return view('respaldos.index', [
             'respaldos' => $this->respaldos->listar(),
-            'sqlite' => DB::connection()->getDriverName() === 'sqlite',
             'maximo' => RespaldoService::CONSERVAR,
         ]);
     }
@@ -54,7 +52,7 @@ class RespaldoController extends Controller
         return back()->with('ok', 'Respaldo eliminado.');
     }
 
-    /** Restaura desde un respaldo guardado o desde un archivo .sqlite subido. */
+    /** Restaura desde un respaldo guardado o desde un archivo subido (.zip, .sqlite o .json), con el motor que use el sistema. */
     public function restaurar(Request $request)
     {
         $request->validate(['nombre' => 'nullable|string', 'archivo' => 'nullable|file|max:204800']);

@@ -71,6 +71,6 @@ Además, a cualquier producto se le puede fijar un precio manual por lista. Todo
 ## 6. Decisiones técnicas
 
 - Laravel 13 + Blade + Tailwind 4 + Alpine.js, igual que el proyecto de mantenimiento, para que el equipo trabaje con el mismo stack.
-- SQLite en desarrollo (cero instalación); MySQL en producción solo cambiando `.env`.
+- MySQL 8 (ServBay) como base principal; SQLite sigue funcionando cambiando `.env`. Los respaldos funcionan con los dos y pasan datos de uno a otro.
 - Dinero en pesos enteros (COP no usa centavos en la práctica); precios en moneda extranjera con 4 decimales, como la factura.
 - Nada se borra si tiene historia: ventas y órdenes se **anulan**; productos y terceros se **desactivan**.
