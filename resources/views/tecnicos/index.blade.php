@@ -6,7 +6,7 @@
             <tbody>
             @forelse ($tecnicos as $t)
                 <tr class="{{ $t->activo ? '' : 'opacity-50' }}">
-                    <td><a href="{{ route('tecnicos.edit', $t) }}" class="link">{{ $t->nombre }}</a></td><td>{{ $t->especialidad }}</td><td>{{ $t->telefono }}</td>
+                    <td><span class="flex items-center gap-2.5"><x-avatar :foto="$t->avatar" :nombre="$t->nombre" tam="size-9" class="text-sm" /><a href="{{ route('tecnicos.edit', $t) }}" class="link">{{ $t->nombre }}</a></span></td><td>{{ $t->especialidad }}</td><td>{{ $t->telefono }}</td>
                     <td class="text-xs">{{ $t->user?->email ?? '—' }}</td><td class="num">{{ $t->comision_pct + 0 }} %</td>
                     <td class="num"><a href="{{ route('ordenes.index', ['tecnico' => $t->id]) }}" class="link">{{ $t->abiertas_count }}</a></td>
                 </tr>

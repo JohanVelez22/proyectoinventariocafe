@@ -75,7 +75,7 @@
         </nav>
         <div class="shrink-0 border-t border-white/10 p-3">
             <div class="flex items-center gap-3 rounded-xl px-2 py-2">
-                <span class="grid size-9 shrink-0 place-items-center rounded-full bg-white/10 text-sm font-semibold text-white">{{ mb_strtoupper(mb_substr($u->name, 0, 1)) }}</span>
+                <x-avatar :foto="$u->foto_perfil" :nombre="$u->name" tam="size-9" oscuro class="text-sm" />
                 <div class="solo-expandida min-w-0 flex-1 leading-tight">
                     <p class="truncate text-sm font-medium text-white">{{ $u->name }}</p>
                     <p class="text-[11px] text-[#dccbb2]/60">{{ \App\Models\User::ROLES[$u->rol] ?? $u->rol }}</p>

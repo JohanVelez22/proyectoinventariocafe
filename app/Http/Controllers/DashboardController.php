@@ -27,7 +27,7 @@ class DashboardController extends Controller
                 'stock_bajo' => Producto::stockBajo()->count(),
             ],
             'porEstado' => OrdenServicio::abiertas()->selectRaw('estado, COUNT(*) n')->groupBy('estado')->pluck('n', 'estado'),
-            'ordenes' => OrdenServicio::abiertas()->with('cliente', 'maquina', 'tecnico')
+            'ordenes' => OrdenServicio::abiertas()->with('cliente', 'maquina', 'tecnico.fotos', 'tecnico.user.fotos')
                 ->orderByRaw("CASE prioridad WHEN 'alta' THEN 0 WHEN 'normal' THEN 1 ELSE 2 END")->orderBy('fecha_ingreso')->limit(8)->get(),
             'stockBajo' => Producto::stockBajo()->orderBy('stock')->limit(8)->get(),
             'preventivos' => Maquina::with('cliente')->whereNotNull('proximo_mantenimiento')

@@ -10,7 +10,7 @@ class TecnicoController extends Controller
 {
     public function index()
     {
-        $tecnicos = Tecnico::with('user')->withCount(['ordenes as abiertas_count' => fn ($q) => $q->abiertas()])
+        $tecnicos = Tecnico::with(['fotos', 'user.fotos'])->withCount(['ordenes as abiertas_count' => fn ($q) => $q->abiertas()])
             ->orderByDesc('activo')->orderBy('nombre')->get();
 
         return view('tecnicos.index', compact('tecnicos'));
@@ -23,7 +23,8 @@ class TecnicoController extends Controller
 
     public function store(Request $request)
     {
-        Tecnico::create($this->validar($request));
+        $tecnico = Tecnico::create($this->validar($request));
+        $tecnico->cambiarFotoPerfil($request->file('foto'));
 
         return redirect()->route('tecnicos.index')->with('ok', 'Técnico creado.');
     }
@@ -36,6 +37,7 @@ class TecnicoController extends Controller
     public function update(Request $request, Tecnico $tecnico)
     {
         $tecnico->update($this->validar($request));
+        $tecnico->cambiarFotoPerfil($request->file('foto'), $request->boolean('quitar_foto'));
 
         return redirect()->route('tecnicos.index')->with('ok', 'Técnico actualizado.');
     }
@@ -47,6 +49,9 @@ class TecnicoController extends Controller
 
     private function validar(Request $request): array
     {
+        $request->validate(['foto' => 'nullable|file|mimes:jpg,jpeg,png,webp|max:15360'],
+            ['foto.mimes' => 'La foto debe ser JPG, PNG o WebP.', 'foto.max' => 'La foto puede pesar máximo 15 MB.']);
+
         return $request->validate([
             'nombre' => 'required|string|max:120',
             'documento' => 'nullable|string|max:30',

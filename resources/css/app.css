@@ -201,6 +201,19 @@
 .lista-busqueda .valores { text-align: right; white-space: nowrap; }
 .lista-busqueda .vacio { padding: 0.5rem 0.75rem; font-size: 0.875rem; color: var(--color-espresso-600); }
 
+/* ---- Fotos de perfil (usuarios y técnicos) ---- */
+.avatar { display: inline-grid; place-items: center; flex-shrink: 0; overflow: hidden; border-radius: 9999px;
+    border: 1px solid var(--vidrio-borde); background: var(--vidrio-fuerte); box-shadow: 0 1px 3px rgba(40, 24, 10, 0.12); }
+button.avatar { cursor: zoom-in; transition: transform 0.15s, box-shadow 0.15s; }
+button.avatar:hover { transform: scale(1.06); box-shadow: 0 4px 12px -4px rgba(40, 24, 10, 0.35); }
+.avatar-inicial { font-weight: 700; color: #fff; border-color: transparent; background: linear-gradient(145deg, #c27a3e, #8f4f1d); }
+.avatar-oscuro { background: rgba(255, 255, 255, 0.1); }
+.campo-foto { display: flex; align-items: center; gap: 1rem; padding: 0.75rem; border-radius: 1rem; border: 1px dashed var(--color-crema-300); background: var(--vidrio); }
+.campo-foto-marco { width: 5.5rem; height: 5.5rem; flex-shrink: 0; overflow: hidden; border-radius: 9999px; border: 1px solid var(--vidrio-borde); background: var(--vidrio-fuerte); box-shadow: 0 2px 8px -2px rgba(40, 24, 10, 0.2); }
+
+/* ---- Contraseñas: solo nuestro ojo (Edge agrega uno propio) ---- */
+input[type='password']::-ms-reveal, input[type='password']::-ms-clear { display: none; }
+
 /* ---- Franja de la versión de demostración ---- */
 .aviso-demo { background: color-mix(in srgb, #2b86a8 12%, transparent); color: #1f6681; border: 1px solid color-mix(in srgb, #2b86a8 30%, transparent); }
 .dark .aviso-demo { color: #8cc7dc; }
@@ -272,6 +285,20 @@
 .clave-mayus { margin-top: 0.35rem; display: flex; align-items: center; gap: 0.35rem; font-size: 0.75rem; font-weight: 700; color: #b45309; user-select: none; }
 .clave-mayus[hidden] { display: none; }
 .dark .clave-mayus { color: #fbbf24; }
+/* Requisitos de contraseña: gris → verde a medida que se cumplen */
+.clave-requisitos { margin-top: 0.5rem; display: grid; gap: 0.3rem; font-size: 0.75rem; font-weight: 500; color: var(--color-espresso-600); }
+.clave-requisitos[hidden], .clave-coincide[hidden] { display: none; }
+.clave-requisitos li { display: flex; align-items: center; gap: 0.45rem; transition: color 0.15s; }
+.clave-requisitos .marca { display: grid; place-items: center; width: 1rem; height: 1rem; border-radius: 9999px; font-size: 9px; font-weight: 800;
+    background: color-mix(in srgb, var(--color-espresso-600) 15%, transparent); transition: background-color 0.15s, color 0.15s; }
+.clave-requisitos li.ok { color: #047857; }
+.clave-requisitos li.ok .marca { background: #059669; color: #fff; }
+.dark .clave-requisitos li.ok { color: #8fc9a8; }
+.dark .clave-requisitos li.ok .marca { background: #4f8f6c; }
+.clave-coincide { margin-top: 0.35rem; font-size: 0.75rem; font-weight: 600; color: #b91c1c; }
+.clave-coincide.ok { color: #047857; }
+.dark .clave-coincide { color: #f2a7a7; }
+.dark .clave-coincide.ok { color: #8fc9a8; }
 
 /* ---- Flatpickr en vidrio ---- */
 .flatpickr-calendar { border-radius: 1rem !important; border: 1px solid var(--vidrio-borde) !important; box-shadow: var(--sombra) !important;

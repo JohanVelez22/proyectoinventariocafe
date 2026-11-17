@@ -36,7 +36,7 @@
         @if ($admin)
             <section class="card lg:col-span-2" x-data="{ tipo: 'ajuste_entrada' }">
                 <div class="card-h"><h2 class="card-t">Ajuste de inventario</h2></div>
-                <form method="POST" action="{{ route('productos.ajuste', $producto) }}" class="grid gap-3 p-5 sm:grid-cols-[auto_8rem_1fr_auto] sm:items-end">
+                <form method="POST" action="{{ route('productos.ajuste', $producto) }}" class="grid gap-3 p-5 sm:grid-cols-2 sm:items-end xl:grid-cols-[11rem_8rem_minmax(0,1fr)_auto]">
                     @csrf
                     <div><label>Tipo</label><select name="tipo" x-model="tipo" class="input"><option value="ajuste_entrada">Entrada (+)</option><option value="ajuste_salida">Salida (−)</option></select></div>
                     <div><label>Cantidad</label><input name="cantidad" type="number" step="0.01" min="0.01" class="input" required></div>

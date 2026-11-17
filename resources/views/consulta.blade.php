@@ -7,7 +7,8 @@
     @include('partials.tema')
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="fondo-login min-h-screen px-4 py-10" x-data>
+<body class="fondo-login min-h-screen px-4 pt-20 pb-10" x-data>
+    <a href="{{ route('login') }}" class="btn-light btn-sm fixed top-4 left-4 gap-1.5 pr-3 pl-2" title="Volver al ingreso"><x-icono n="flecha" class="size-4" /> Ingresar</a>
     @include('partials.boton-tema', ['clase' => 'fixed top-4 right-4'])
     <div class="mx-auto max-w-lg">
         <h1 class="text-center text-2xl font-semibold text-espresso-950">Estado de su máquina</h1>

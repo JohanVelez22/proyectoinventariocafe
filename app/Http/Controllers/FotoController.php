@@ -49,7 +49,7 @@ class FotoController extends Controller
 
     public function destroy(Request $request, Foto $foto)
     {
-        abort_if($foto->fotografiable_type === 'producto' && $request->user()->rol !== 'admin', 403);
+        abort_if(in_array($foto->fotografiable_type, ['producto', 'usuario', 'tecnico'], true) && $request->user()->rol !== 'admin', 403);
         $this->fotos->eliminar($foto);
 
         return back()->with('ok', 'Foto eliminada.');

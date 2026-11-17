@@ -21,7 +21,7 @@ class OrdenServicioController extends Controller
     public function index(Request $request)
     {
         $user = $request->user();
-        $ordenes = OrdenServicio::with('cliente', 'maquina', 'tecnico', 'pagos')
+        $ordenes = OrdenServicio::with('cliente', 'maquina', 'tecnico.fotos', 'tecnico.user.fotos', 'pagos')
             ->when($request->q, fn ($q, $t) => $q->where(fn ($w) => $w->where('numero', 'like', "%$t%")
                 ->orWhereHas('cliente', fn ($c) => $c->where('nombre', 'like', "%$t%"))
                 ->orWhereHas('maquina', fn ($m) => $m->where('serie', 'like', "%$t%")->orWhere('marca', 'like', "%$t%"))))

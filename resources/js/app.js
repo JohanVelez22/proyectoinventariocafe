@@ -169,6 +169,56 @@ function iniciarContrasenas() {
 
         el.form?.addEventListener('submit', () => { el.type = 'password'; b.innerHTML = OJO; });
     });
+    iniciarRequisitosClave();
+}
+
+/* ─── Verificador de requisitos de contraseña (igual a la regla del servidor) ───
+   <input type="password" data-requisitos>  y la confirmación con  data-confirma="id-del-campo" */
+const REQUISITOS_CLAVE = [
+    ['Mínimo 8 caracteres', (v) => v.length >= 8],
+    ['Mayúsculas y minúsculas', (v) => /\p{Ll}/u.test(v) && /\p{Lu}/u.test(v)],
+    ['Al menos un número', (v) => /\d/.test(v)],
+];
+function iniciarRequisitosClave() {
+    document.querySelectorAll('input[data-requisitos]:not([data-requisitos-listo])').forEach((el) => {
+        el.dataset.requisitosListo = '1';
+        const lista = document.createElement('ul');
+        lista.className = 'clave-requisitos';
+        lista.hidden = true;
+        lista.setAttribute('aria-live', 'polite');
+        lista.innerHTML = REQUISITOS_CLAVE.map(([t]) => `<li><span class="marca" aria-hidden="true">✕</span>${t}</li>`).join('');
+        const ancla = el.closest('.campo-clave') || el;
+        (ancla.nextElementSibling?.classList.contains('clave-mayus') ? ancla.nextElementSibling : ancla).after(lista);
+
+        const confirma = document.querySelector(`input[data-confirma="${el.id}"]`);
+        let aviso = null;
+        if (confirma) {
+            aviso = document.createElement('p');
+            aviso.className = 'clave-coincide';
+            aviso.hidden = true;
+            const anclaC = confirma.closest('.campo-clave') || confirma;
+            (anclaC.nextElementSibling?.classList.contains('clave-mayus') ? anclaC.nextElementSibling : anclaC).after(aviso);
+        }
+
+        const revisar = () => {
+            const v = el.value;
+            lista.hidden = v.length === 0;
+            [...lista.children].forEach((li, i) => {
+                const ok = REQUISITOS_CLAVE[i][1](v);
+                li.classList.toggle('ok', ok);
+                li.querySelector('.marca').textContent = ok ? '✓' : '✕';
+            });
+            if (aviso) {
+                const c = confirma.value;
+                aviso.hidden = c.length === 0;
+                const igual = c === v;
+                aviso.classList.toggle('ok', igual);
+                aviso.textContent = igual ? '✓ Las contraseñas coinciden' : '✕ Las contraseñas no coinciden';
+            }
+        };
+        el.addEventListener('input', revisar);
+        confirma?.addEventListener('input', revisar);
+    });
 }
 
 /* ─── Confirmación con modal propio (reemplaza confirm() del navegador) ────
@@ -204,6 +254,13 @@ document.addEventListener('submit', (e) => {
 });
 
 /* ─── Notificaciones tipo toast ─────────────────────────────────────────── */
+/* ─── Visor de una foto a pantalla completa (fotos de perfil de usuarios y técnicos) ─── */
+Alpine.store('visor', {
+    abierto: false, url: '', texto: '',
+    abrir(url, texto = '') { this.url = url; this.texto = texto; this.abierto = true; },
+    cerrar() { this.abierto = false; },
+});
+
 Alpine.store('toasts', {
     lista: [],
     mostrar(texto, tipo = 'ok') {

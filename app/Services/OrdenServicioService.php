@@ -26,7 +26,7 @@ class OrdenServicioService
     public function crear(Maquina $maquina, array $datos): OrdenServicio
     {
         return DB::transaction(function () use ($maquina, $datos) {
-            $cliente = $maquina->cliente;
+            $cliente = $maquina->loadMissing('cliente')->cliente;
             // ¿Reingreso dentro de la garantía de una orden anterior de la misma máquina?
             $enGarantia = OrdenServicio::where('maquina_id', $maquina->id)->where('estado', 'entregada')
                 ->whereDate('garantia_hasta', '>=', now()->toDateString())->latest('id')->first();

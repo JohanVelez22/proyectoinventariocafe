@@ -75,18 +75,19 @@
             </div>
             <div class="overflow-x-auto">
                 <table class="tabla">
-                    <thead><tr><th>Orden</th><th>Cliente / máquina</th><th>Técnico</th><th>Estado</th><th class="num">Ingreso</th></tr></thead>
+                    <thead><tr><th>Orden</th><th>Cliente / máquina</th><th>Técnico</th><th>Prioridad</th><th>Estado</th><th class="num">Ingreso</th></tr></thead>
                     <tbody>
                     @forelse ($ordenes as $o)
                         <tr>
-                            <td><a class="link" href="{{ route('ordenes.show', $o) }}">{{ $o->numero }}</a>@if ($o->prioridad === 'alta')<span class="badge ml-1 bg-red-100 text-red-700">Alta</span>@endif</td>
+                            <td class="whitespace-nowrap"><a class="link" href="{{ route('ordenes.show', $o) }}">{{ $o->numero }}</a></td>
                             <td><p class="font-medium">{{ $o->cliente->nombre }}</p><p class="text-xs text-espresso-600">{{ $o->maquina->marca }} {{ $o->maquina->modelo }}</p></td>
-                            <td>{{ $o->tecnico?->nombre ?? '—' }}</td>
+                            <td><x-persona :modelo="$o->tecnico" /></td>
+                            <td><x-prioridad :valor="$o->prioridad" /></td>
                             <td><x-estado :estado="$o->estado" /></td>
-                            <td class="num">{{ $o->fecha_ingreso->format('d/m') }}</td>
+                            <td class="num whitespace-nowrap">{{ $o->fecha_ingreso->format('d/m/Y') }}</td>
                         </tr>
                     @empty
-                        <tr><td colspan="5" class="py-6 text-center text-espresso-600">No hay órdenes abiertas.</td></tr>
+                        <tr><td colspan="6" class="py-6 text-center text-espresso-600">No hay órdenes abiertas.</td></tr>
                     @endforelse
                     </tbody>
                 </table>

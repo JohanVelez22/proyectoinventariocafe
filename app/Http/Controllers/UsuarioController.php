@@ -11,7 +11,7 @@ class UsuarioController extends Controller
 {
     public function index()
     {
-        return view('usuarios.index', ['usuarios' => User::orderByDesc('activo')->orderBy('name')->get()]);
+        return view('usuarios.index', ['usuarios' => User::with('fotos')->orderByDesc('activo')->orderBy('name')->get()]);
     }
 
     public function create()
@@ -21,7 +21,8 @@ class UsuarioController extends Controller
 
     public function store(Request $request)
     {
-        User::create($this->validar($request));
+        $usuario = User::create($this->validar($request));
+        $usuario->cambiarFotoPerfil($request->file('foto'));
 
         return redirect()->route('usuarios.index')->with('ok', 'Usuario creado.');
     }
@@ -40,6 +41,7 @@ class UsuarioController extends Controller
             $datos['activo'] = true;
         }
         $usuario->update($datos);
+        $usuario->cambiarFotoPerfil($request->file('foto'), $request->boolean('quitar_foto'));
 
         return redirect()->route('usuarios.index')->with('ok', 'Usuario actualizado.');
     }
@@ -50,8 +52,10 @@ class UsuarioController extends Controller
             'name' => 'required|string|max:120',
             'email' => ['required', 'email', 'max:150', Rule::unique('users')->ignore($usuario)],
             'rol' => ['required', Rule::in(array_keys(User::ROLES))],
-            'password' => [$usuario ? 'nullable' : 'required', 'confirmed', Password::min(8)->letters()->numbers()],
-        ]);
+            'password' => [$usuario ? 'nullable' : 'required', 'confirmed', Password::min(8)->mixedCase()->numbers()],
+            'foto' => 'nullable|file|mimes:jpg,jpeg,png,webp|max:15360',
+        ], ['foto.mimes' => 'La foto debe ser JPG, PNG o WebP.', 'foto.max' => 'La foto puede pesar máximo 15 MB.']);
+        unset($datos['foto']);
         if (empty($datos['password'])) {
             unset($datos['password']);
         }

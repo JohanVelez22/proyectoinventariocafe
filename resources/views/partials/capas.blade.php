@@ -25,3 +25,13 @@
         </div>
     </div>
 </div>
+
+{{-- Visor de foto de perfil (usuarios y técnicos): mismo estilo que el de la galería --}}
+<div x-data x-show="$store.visor.abierto" x-cloak x-transition.opacity class="no-print fixed inset-0 z-[90] flex items-center justify-center bg-black/85 p-4 backdrop-blur-sm"
+     @click.self="$store.visor.cerrar()" @keydown.escape.window="$store.visor.cerrar()">
+    <button type="button" class="absolute top-4 right-4 grid size-10 place-items-center rounded-full bg-white/10 text-white hover:bg-white/20" @click="$store.visor.cerrar()" aria-label="Cerrar"><x-icono n="x" class="size-5" /></button>
+    <figure class="flex max-h-full max-w-3xl flex-col items-center gap-3">
+        <img :src="$store.visor.url" class="max-h-[80vh] rounded-2xl object-contain shadow-2xl" :alt="$store.visor.texto">
+        <figcaption class="text-center text-sm font-medium text-white/85" x-text="$store.visor.texto"></figcaption>
+    </figure>
+</div>

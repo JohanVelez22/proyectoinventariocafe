@@ -1,8 +1,9 @@
 @php $nuevo = ! $tecnico->exists; @endphp
 <x-layouts.app :titulo="$nuevo ? 'Nuevo técnico' : $tecnico->nombre">
-    <form method="POST" action="{{ $nuevo ? route('tecnicos.store') : route('tecnicos.update', $tecnico) }}" class="card space-y-4 p-5">
+    <form method="POST" action="{{ $nuevo ? route('tecnicos.store') : route('tecnicos.update', $tecnico) }}" enctype="multipart/form-data" class="card space-y-4 p-5">
         @csrf @unless ($nuevo) @method('PUT') @endunless
         <div class="grid gap-4 sm:grid-cols-3">
+            <x-campo-foto :foto="$tecnico->exists ? $tecnico->foto_perfil : null" :nombre="$tecnico->nombre" etiqueta="Foto del técnico" />
             <div><label>Nombre *</label><input name="nombre" value="{{ old('nombre', $tecnico->nombre) }}" class="input" required></div>
             <div><label>Documento</label><input name="documento" value="{{ old('documento', $tecnico->documento) }}" class="input"></div>
             <div><label>Teléfono</label><input name="telefono" value="{{ old('telefono', $tecnico->telefono) }}" class="input"></div>

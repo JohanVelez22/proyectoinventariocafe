@@ -19,21 +19,22 @@
     </x-encabezado>
     <div class="card overflow-x-auto">
         <table class="tabla">
-            <thead><tr><th>Orden</th><th>Ingreso</th><th>Cliente</th><th>Máquina</th><th>Técnico</th><th>Estado</th><th class="num">Total</th><th class="num">Saldo</th></tr></thead>
+            <thead><tr><th>Orden</th><th>Ingreso</th><th>Cliente</th><th>Máquina</th><th>Técnico</th><th>Prioridad</th><th>Estado</th><th class="num">Total</th><th class="num">Saldo</th></tr></thead>
             <tbody>
             @forelse ($ordenes as $o)
                 <tr>
-                    <td><a href="{{ route('ordenes.show', $o) }}" class="link">{{ $o->numero }}</a>@if ($o->prioridad === 'alta')<span class="badge ml-1 bg-red-100 text-red-700">Alta</span>@endif @if ($o->orden_garantia_de_id)<span class="badge ml-1 bg-violet-100 text-violet-800">Garantía</span>@endif</td>
+                    <td><a href="{{ route('ordenes.show', $o) }}" class="link">{{ $o->numero }}</a>@if ($o->orden_garantia_de_id)<span class="badge ml-1 bg-violet-100 text-violet-800">Garantía</span>@endif</td>
                     <td>{{ $o->fecha_ingreso->format('d/m/Y') }}</td>
                     <td>{{ $o->cliente->nombre }}</td>
                     <td>{{ $o->maquina->marca }} {{ $o->maquina->modelo }}<p class="text-xs text-espresso-600">{{ $o->maquina->serie }}</p></td>
-                    <td>{{ $o->tecnico?->nombre ?? '—' }}</td>
+                    <td><x-persona :modelo="$o->tecnico" /></td>
+                    <td><x-prioridad :valor="$o->prioridad" /></td>
                     <td><x-estado :estado="$o->estado" /></td>
                     <td class="num">{{ F::pesos($o->total) }}</td>
                     <td class="num {{ $o->saldo > 0 ? 'text-red-700' : 'text-espresso-600' }}">{{ F::pesos($o->saldo) }}</td>
                 </tr>
             @empty
-                <tr><td colspan="8" class="py-8 text-center text-espresso-600">No hay órdenes con ese filtro.</td></tr>
+                <tr><td colspan="9" class="py-8 text-center text-espresso-600">No hay órdenes con ese filtro.</td></tr>
             @endforelse
             </tbody>
         </table>

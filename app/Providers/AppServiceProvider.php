@@ -8,6 +8,8 @@ use App\Models\Maquina;
 use App\Models\OrdenServicio;
 use App\Models\Pago;
 use App\Models\Producto;
+use App\Models\Tecnico;
+use App\Models\User;
 use App\Models\Venta;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
@@ -32,6 +34,8 @@ class AppServiceProvider extends ServiceProvider
             'importacion' => Importacion::class,
             'compra' => Compra::class,
             'pago' => Pago::class,
+            'usuario' => User::class,
+            'tecnico' => Tecnico::class,
         ]);
 
         // En desarrollo, las consultas N+1 quedan anotadas en storage/logs (sin romper la pantalla)
