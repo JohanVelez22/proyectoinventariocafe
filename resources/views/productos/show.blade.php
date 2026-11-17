@@ -3,7 +3,7 @@
     <div class="mb-4 flex flex-wrap items-center gap-2">
         <a href="{{ route('productos.index') }}" class="link text-sm">← Inventario</a>
         @if (! $producto->activo)<span class="badge bg-red-100 text-red-700">Inactivo</span>@endif
-        @if ($admin)<div class="ml-auto flex gap-2"><x-historial modulo="producto" :id="$producto->id" /><a href="{{ route('productos.edit', $producto) }}" class="btn-light btn-sm">Editar</a></div>@endif
+        @if ($admin)<div class="ml-auto flex flex-wrap justify-end gap-2"><x-historial modulo="producto" :id="$producto->id" /><a href="{{ route('productos.edit', $producto) }}" class="btn-light btn-sm">Editar</a></div>@endif
     </div>
 
     <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

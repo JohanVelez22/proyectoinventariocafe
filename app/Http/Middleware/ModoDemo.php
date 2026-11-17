@@ -8,7 +8,8 @@ use Illuminate\Http\Request;
 
 /**
  * En la demo pública nadie puede tocar el servidor ni dejar a los demás sin acceso:
- * se bloquea actualizar desde GitHub, restaurar o borrar respaldos y modificar las cuentas de prueba.
+ * se bloquea actualizar desde GitHub, restaurar o borrar respaldos y cambiar el acceso de las cuentas de prueba
+ * (correo, contraseña, rol, activa). Fotos y nombres sí se pueden cambiar.
  */
 class ModoDemo
 {
@@ -25,8 +26,14 @@ class ModoDemo
 
         if ($ruta === 'usuarios.update') {
             $usuario = $request->route('usuario');
-            $email = $usuario instanceof User ? $usuario->email : User::find($usuario)?->email;
-            $bloqueada = in_array($email, array_column(config('ricambio.demo_cuentas'), 1), true);
+            $usuario = $usuario instanceof User ? $usuario : User::find($usuario);
+            // En las cuentas de prueba se puede cambiar el nombre y la foto (para probar todo),
+            // pero no lo que deja a los demás sin acceso: correo, contraseña, rol o desactivarla.
+            $bloqueada = $usuario && in_array($usuario->email, array_column(config('ricambio.demo_cuentas'), 1), true) && (
+                $request->input('email') !== $usuario->email
+                || filled($request->input('password'))
+                || $request->input('rol') !== $usuario->rol
+                || ! $request->boolean('activo', true));
         }
 
         if ($bloqueada) {

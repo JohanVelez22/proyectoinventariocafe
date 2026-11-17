@@ -6,7 +6,10 @@ class Formato
 {
     public static function pesos(?float $v): string
     {
-        return '$ '.number_format((float) $v, 0, ',', '.');
+        // "-$ 5.000" (no "$ -5.000"); un valor que redondea a cero nunca lleva signo
+        $redondo = round((float) $v);
+
+        return ($redondo < 0 ? '-' : '').'$ '.number_format(abs($redondo), 0, ',', '.');
     }
 
     public static function num(?float $v, int $dec = 0): string

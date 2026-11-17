@@ -52,7 +52,8 @@ Doble clic en **`demo.bat`**. Abre tres ventanas: el servidor (puerto 8020), las
 
 - Usa **su propia base** (`database/demo.sqlite`) y carpetas (`storage/app/demo`): nunca toca los datos reales.
 - El login muestra botones con las cuentas de prueba (Administrador, Vendedor, Técnico).
-- Bloqueado en la demo: actualizar desde GitHub, restaurar o borrar respaldos y modificar las cuentas de prueba. Sin `APP_DEBUG`.
+- Bloqueado en la demo: actualizar desde GitHub, restaurar o borrar respaldos y cambiar correo, contraseña, rol o estado de las cuentas de prueba. Todo lo demás se puede probar, incluidas las fotos (repuestos, máquinas, órdenes, técnicos y la foto de perfil). Sin `APP_DEBUG`.
+- La demo usa su propia cookie de sesión, así que se puede tener abierta junto al sistema real en el mismo navegador.
 - Los datos se reinician solos a las 3:00 a. m.; a mano: `demo.bat reiniciar`.
 - El enlace cambia cada vez que se inicia el túnel y solo funciona mientras este equipo esté encendido con `demo.bat` abierto. Para un enlace fijo se necesita una cuenta de Cloudflare con dominio propio (túnel con nombre) o un hosting.
 

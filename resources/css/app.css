@@ -87,6 +87,7 @@
 }
 
 @utility card {
+    min-width: 0; /* dentro de un grid, la tarjeta no crece con su tabla: la tabla hace scroll dentro */
     background: var(--tarjeta);
     border: 1px solid var(--vidrio-borde);
     border-radius: 1.125rem;

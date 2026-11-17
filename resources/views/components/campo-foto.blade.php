@@ -35,7 +35,7 @@
                     <button type="button" x-show="quitar" x-cloak class="btn-light btn-sm" @click="quitar = false"><x-icono n="actualizar" class="size-4" /> Deshacer</button>
                 @endif
             </div>
-            <p class="truncate text-xs text-espresso-600">
+            <p class="text-xs break-words text-pretty text-espresso-600">
                 <span x-show="vista" x-cloak>Nueva imagen lista para guardar: <b x-text="archivo"></b></span>
                 <span x-show="quitar && !vista" x-cloak class="font-semibold text-red-700">La foto actual se quitará al guardar.</span>
                 <span x-show="!vista && !quitar">JPG, PNG o WebP · máx. 15 MB. Se ajusta y comprime sola.{{ $foto ? ' Déjelo así para conservar la actual.' : '' }}</span>

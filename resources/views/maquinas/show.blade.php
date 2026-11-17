@@ -2,7 +2,7 @@
 <x-layouts.app :titulo="$maquina->marca.' '.$maquina->modelo">
     <div class="mb-4 flex flex-wrap items-center gap-2">
         <a href="{{ route('maquinas.index') }}" class="link text-sm">← Máquinas</a>
-        <div class="ml-auto flex gap-2">
+        <div class="ml-auto flex flex-wrap justify-end gap-2">
             <a href="{{ route('maquinas.edit', $maquina) }}" class="btn-light btn-sm">Editar</a>
             <a href="{{ route('ordenes.create', ['maquina_id' => $maquina->id]) }}" class="btn-primary btn-sm">Recibir en taller</a>
         </div>

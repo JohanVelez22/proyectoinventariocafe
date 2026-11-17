@@ -4,7 +4,7 @@
         <a href="{{ route('clientes.index') }}" class="link text-sm">← Clientes</a>
         <span class="badge bg-crema-200 text-espresso-700">{{ $cliente->tipo_nombre }}</span>
         <span class="badge bg-sky-100 text-sky-800">{{ $cliente->listaPrecio->nombre }}</span>
-        <div class="ml-auto flex gap-2">
+        <div class="ml-auto flex flex-wrap justify-end gap-2">
             <x-historial modulo="cliente" :id="$cliente->id" />
             <a href="{{ route('clientes.edit', $cliente) }}" class="btn-light btn-sm">Editar</a>
             <a href="{{ route('maquinas.create', ['cliente_id' => $cliente->id]) }}" class="btn-light btn-sm"><x-icono n="mas" class="size-4" /> Máquina</a>

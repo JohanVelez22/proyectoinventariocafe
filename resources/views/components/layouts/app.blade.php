@@ -75,12 +75,15 @@
             @endforeach
         </nav>
         <div class="shrink-0 border-t border-white/10 p-3">
-            <div class="flex items-center gap-3 rounded-xl px-2 py-2">
-                <x-avatar :foto="$u->foto_perfil" :nombre="$u->name" tam="size-9" oscuro class="text-sm" />
-                <div class="solo-expandida min-w-0 flex-1 leading-tight">
-                    <p class="truncate text-sm font-medium text-white">{{ $u->name }}</p>
-                    <p class="text-[11px] text-[#dccbb2]/60">{{ \App\Models\User::ROLES[$u->rol] ?? $u->rol }}</p>
-                </div>
+            <div class="flex items-center gap-1 rounded-xl">
+                <a href="{{ route('perfil') }}" title="Mi perfil: foto, nombre y contraseña"
+                   class="flex min-w-0 flex-1 items-center gap-3 rounded-xl px-2 py-2 transition {{ request()->routeIs('perfil') ? 'bg-white/10' : 'hover:bg-white/[0.06]' }}">
+                    <x-avatar :foto="$u->foto_perfil" :nombre="$u->name" tam="size-9" oscuro class="text-sm" />
+                    <span class="solo-expandida min-w-0 flex-1 leading-tight">
+                        <span class="block truncate text-sm font-medium text-white">{{ $u->name }}</span>
+                        <span class="block text-[11px] text-[#dccbb2]/60">{{ \App\Models\User::ROLES[$u->rol] ?? $u->rol }} · Mi perfil</span>
+                    </span>
+                </a>
                 <form method="POST" action="{{ route('logout') }}" class="solo-expandida">@csrf
                     <button class="inline-flex size-8 items-center justify-center rounded-lg text-[#eadfce]/70 hover:bg-white/10 hover:text-white" title="Cerrar sesión" aria-label="Cerrar sesión"><x-icono n="salir" class="size-[18px]" /></button>
                 </form>

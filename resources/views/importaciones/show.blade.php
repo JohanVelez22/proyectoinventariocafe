@@ -4,7 +4,7 @@
         <a href="{{ route('importaciones.index') }}" class="link text-sm">← Importaciones</a>
         <x-estado :estado="$imp->estado === 'recibida' ? 'recibida_imp' : $imp->estado" />
         <span class="text-sm text-espresso-600">Factura {{ $imp->factura_proveedor ?: '—' }} · {{ $imp->fecha->format('d/m/Y') }}{{ $imp->recibida_en ? ' · recibida '.$imp->recibida_en->format('d/m/Y H:i') : '' }}</span>
-        <div class="ml-auto flex gap-2">
+        <div class="ml-auto flex flex-wrap justify-end gap-2">
             <x-historial modulo="importacion" :id="$imp->id" />
             <x-exportar conjunto="importacion" :params="['id' => $imp->id]" />
             @if ($edit)

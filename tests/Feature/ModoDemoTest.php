@@ -6,7 +6,9 @@ use App\Models\User;
 use App\Support\Consecutivo;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class ModoDemoTest extends TestCase
@@ -36,6 +38,15 @@ class ModoDemoTest extends TestCase
             ->assertRedirect(route('usuarios.index'))->assertSessionHasErrors('demo');
 
         $this->assertSame('admin@ricambio.test', $admin->fresh()->email);
+
+        // Nombre y foto sí: se puede probar todo sin dejar a los demás sin acceso
+        Storage::fake();
+        $this->actingAs($admin)->put(route('usuarios.update', $admin), ['name' => 'Admin con foto', 'email' => $admin->email, 'rol' => 'admin', 'activo' => '1',
+            'foto' => UploadedFile::fake()->image('yo.jpg', 300, 300)])->assertSessionHasNoErrors();
+        $this->assertSame('Admin con foto', $admin->fresh()->name);
+        $this->assertNotNull($admin->fresh()->foto_perfil);
+        $this->actingAs($admin)->put(route('usuarios.update', $admin), ['name' => 'X', 'email' => $admin->email, 'rol' => 'admin', 'password' => 'Nueva2026x', 'password_confirmation' => 'Nueva2026x'])
+            ->assertSessionHasErrors('demo');
         $this->actingAs($admin)->get(route('dashboard'))->assertOk()->assertSee('Versión de demostración');
     }
 

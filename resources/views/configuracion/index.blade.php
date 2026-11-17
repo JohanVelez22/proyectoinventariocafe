@@ -42,21 +42,28 @@
             @csrf @method('PUT')
             <h2 class="card-t">Listas de precio por tipo de cliente</h2>
             <p class="mt-1 text-sm text-espresso-600">Precio de la lista = precio público × (1 + ajuste). Nunca baja del costo + margen mínimo ni supera el precio máximo del producto.</p>
-            <table class="tabla mt-4">
-                <thead><tr><th>Lista</th><th class="num">Ajuste %</th><th class="num">Margen mín. %</th></tr></thead>
-                <tbody>
-                @foreach ($listas as $l)
-                    <tr>
-                        <td><input name="listas[{{ $l->id }}][nombre]" value="{{ $l->nombre }}" class="input-sm w-full"><p class="mt-1 font-mono text-xs text-espresso-600">{{ $l->codigo }}</p></td>
-                        <td class="num"><input type="number" step="0.5" name="listas[{{ $l->id }}][ajuste_pct]" value="{{ $l->ajuste_pct + 0 }}" class="input-sm w-20 text-right"></td>
-                        <td class="num"><input type="number" step="0.5" min="0" name="listas[{{ $l->id }}][margen_minimo_pct]" value="{{ $l->margen_minimo_pct + 0 }}" class="input-sm w-20 text-right"></td>
-                    </tr>
-                @endforeach
-                </tbody>
-            </table>
             @php $ej = app(\App\Services\PrecioService::class); @endphp
-            <p class="mt-4 text-xs text-espresso-600">Ejemplo con costo $100.000 y público $175.000:
-                @foreach ($listas as $l){{ $l->nombre }} {{ F::pesos($ej->calcular(175000, 100000, $l->ajuste_pct, $l->margen_minimo_pct)) }}{{ $loop->last ? '.' : ' · ' }}@endforeach</p>
+            {{-- Escritorio: una fila por lista (código encima del nombre, valores alineados). Celular: el nombre arriba y los valores debajo en tres columnas. --}}
+            <div class="mt-4 space-y-3">
+                <div class="hidden grid-cols-[minmax(11rem,1fr)_4.5rem_4.5rem_6rem] gap-x-2 sm:grid">
+                    <span class="kpi-l">Lista</span><span class="kpi-l text-right whitespace-nowrap">Ajuste %</span><span class="kpi-l text-right whitespace-nowrap" title="Margen mínimo sobre el costo">Margen %</span><span class="kpi-l text-right">Ejemplo</span>
+                </div>
+                @foreach ($listas as $l)
+                    <div class="grid grid-cols-3 items-end gap-x-2 gap-y-1.5 border-b border-crema-200/60 pb-3 last:border-0 sm:grid-cols-[minmax(11rem,1fr)_4.5rem_4.5rem_6rem] sm:border-0 sm:pb-0">
+                        <label class="col-span-3 block sm:col-span-1">
+                            <span class="mb-1 block font-mono text-[0.7rem] font-semibold tracking-wide text-espresso-600">{{ $l->codigo }}</span>
+                            <input name="listas[{{ $l->id }}][nombre]" value="{{ $l->nombre }}" class="input-sm w-full" aria-label="Nombre de la lista {{ $l->codigo }}">
+                        </label>
+                        <label class="block"><span class="kpi-l mb-1 block sm:hidden">Ajuste %</span>
+                            <input type="number" step="0.5" name="listas[{{ $l->id }}][ajuste_pct]" value="{{ $l->ajuste_pct + 0 }}" class="input-sm w-full text-right" aria-label="Ajuste % de {{ $l->nombre }}"></label>
+                        <label class="block"><span class="kpi-l mb-1 block sm:hidden">Margen %</span>
+                            <input type="number" step="0.5" min="0" name="listas[{{ $l->id }}][margen_minimo_pct]" value="{{ $l->margen_minimo_pct + 0 }}" class="input-sm w-full text-right" aria-label="Margen mínimo % de {{ $l->nombre }}"></label>
+                        <span class="block text-right"><span class="kpi-l mb-1 block sm:hidden">Ejemplo</span>
+                            <span class="block pb-1.5 text-sm font-semibold tabular-nums text-espresso-900">{{ F::pesos($ej->calcular(175000, 100000, $l->ajuste_pct, $l->margen_minimo_pct)) }}</span></span>
+                    </div>
+                @endforeach
+            </div>
+            <p class="mt-3 text-xs text-espresso-600">Margen %: ganancia mínima sobre el costo; el precio de la lista nunca baja de ahí. Ejemplo: repuesto con costo de $100.000 y precio público de $175.000.</p>
             <button class="btn-primary mt-4">Guardar listas</button>
         </form>
     </div>

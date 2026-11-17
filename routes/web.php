@@ -15,6 +15,7 @@ use App\Http\Controllers\ImportacionController;
 use App\Http\Controllers\MaquinaController;
 use App\Http\Controllers\OrdenServicioController;
 use App\Http\Controllers\PagoController;
+use App\Http\Controllers\PerfilController;
 use App\Http\Controllers\ProductoController;
 use App\Http\Controllers\ProveedorController;
 use App\Http\Controllers\ReporteController;
@@ -38,6 +39,8 @@ Route::middleware(['auth', 'rol:vendedor,tecnico'])->group(function () {
     Route::get('/buscar/productos', [BusquedaController::class, 'productos'])->name('buscar.productos');
     Route::get('/buscar', [BusquedaController::class, 'global'])->name('buscar.global');
     Route::get('/notificaciones', [BusquedaController::class, 'notificaciones'])->name('notificaciones');
+    Route::get('/perfil', [PerfilController::class, 'edit'])->name('perfil');
+    Route::put('/perfil', [PerfilController::class, 'update'])->name('perfil.update');
 
     // Fotos (productos, máquinas y órdenes)
     Route::post('fotos/{tipo}/{id}', [FotoController::class, 'store'])->whereIn('tipo', ['producto', 'maquina', 'orden'])->whereNumber('id')->name('fotos.store');
