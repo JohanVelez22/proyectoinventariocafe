@@ -135,7 +135,7 @@
     /* Botones al final de un formulario: a la derecha, la acción principal de última */
     .acciones-form { @apply flex flex-wrap items-center justify-end gap-2; }
     .link { @apply font-medium text-cobre-700 hover:underline; }
-    .kpi { @apply card relative flex flex-col justify-between overflow-hidden p-5; min-height: 116px; }
+    .kpi { @apply card relative flex flex-col justify-between overflow-hidden p-4 sm:p-5; min-height: 104px; }
     /* Acento de color: solo un degradado suave en la esquina, sin franjas */
     .kpi[data-tono]::before { content: ''; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
         background: radial-gradient(120% 90% at 100% 0%, var(--tono) 0%, transparent 62%); opacity: 0.16; }
@@ -146,7 +146,7 @@
     .kpi[data-tono='violeta'] { --tono: #7c63c4; }
     .kpi > * { position: relative; }
     .kpi-l { @apply text-[11px] font-semibold tracking-wider text-espresso-600 uppercase; }
-    .kpi-v { @apply mt-1.5 truncate text-2xl leading-tight font-semibold tabular-nums whitespace-nowrap text-espresso-950; }
+    .kpi-v { @apply mt-1.5 truncate text-xl leading-tight sm:text-2xl font-semibold tabular-nums whitespace-nowrap text-espresso-950; }
     .kpi-s { @apply mt-1 text-xs text-espresso-600; }
     .dato dt { @apply text-[11px] font-semibold tracking-wider text-espresso-600 uppercase; }
     .dato dd { @apply mt-0.5 text-sm text-espresso-900; }

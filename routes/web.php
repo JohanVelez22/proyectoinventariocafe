@@ -3,6 +3,7 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BusquedaController;
 use App\Http\Controllers\CajaController;
+use App\Http\Controllers\CarteraController;
 use App\Http\Controllers\ClienteController;
 use App\Http\Controllers\CompraController;
 use App\Http\Controllers\ConfiguracionController;
@@ -73,6 +74,7 @@ Route::middleware(['auth', 'rol:vendedor,tecnico'])->group(function () {
 });
 
 Route::middleware(['auth', 'rol:vendedor'])->group(function () {
+    Route::get('cartera', [CarteraController::class, 'index'])->name('cartera');
     Route::resource('ventas', VentaController::class)->only(['index', 'create', 'store', 'show']);
     Route::post('ventas/{venta}/pagos', [VentaController::class, 'pago'])->name('ventas.pagos.store');
     Route::post('ventas/{venta}/anular', [VentaController::class, 'anular'])->name('ventas.anular');

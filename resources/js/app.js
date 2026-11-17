@@ -249,6 +249,13 @@ document.addEventListener('submit', (e) => {
     if (!e.defaultPrevented) normalizarPesos(f);
     // Evita doble envío: desactiva el botón y muestra "Guardando…"
     if (!e.defaultPrevented && f.method?.toLowerCase() === 'post') {
+        // Token de envío único: el servidor ignora un segundo envío del mismo formulario (EnvioUnico)
+        if (!f.querySelector('input[name="_idem"]')) {
+            const t = document.createElement('input');
+            t.type = 'hidden'; t.name = '_idem';
+            t.value = crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2);
+            f.appendChild(t);
+        }
         f.querySelectorAll('button:not([type="button"])').forEach((b) => { b.disabled = true; b.classList.add('opacity-70'); });
     }
 });

@@ -1,7 +1,7 @@
 @php use App\Support\Formato as F; $admin = auth()->user()->rol === 'admin'; @endphp
 <x-layouts.app titulo="Caja: ingresos y egresos">
     {{-- Resumen de hoy --}}
-    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <div class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         <div data-tono="verde" class="kpi"><p class="kpi-l">Ingresos de hoy</p><p class="kpi-v">{{ F::pesos($hoy['ingresos']) }}</p><p class="kpi-s">Ventas, abonos y otros ingresos</p></div>
         <div data-tono="rojo" class="kpi"><p class="kpi-l">Egresos de hoy</p><p class="kpi-v">{{ F::pesos($hoy['egresos']) }}</p><p class="kpi-s">Gastos y pagos a proveedores</p></div>
         <div data-tono="cobre" class="kpi"><p class="kpi-l">Efectivo esperado en caja</p><p class="kpi-v">{{ F::pesos($hoy['efectivo_esperado']) }}</p><p class="kpi-s">Base {{ F::pesos($hoy['base_inicial']) }} + efectivo del día</p></div>

@@ -17,6 +17,7 @@
             ['Panel', 'dashboard', 'dashboard', null, 'panel'],
             ['Ventas', 'ventas.index', 'ventas.*', 'vendedor', 'venta'],
             ['Caja', 'caja.index', 'caja.*', 'vendedor', 'caja'],
+            ['Cartera', 'cartera', 'cartera', 'vendedor', 'lista'],
             ['Órdenes de servicio', 'ordenes.index', 'ordenes.*', 'tecnico', 'orden'],
             ['Máquinas', 'maquinas.index', 'maquinas.*', 'tecnico', 'maquina'],
             ['Clientes', 'clientes.index', 'clientes.*', 'tecnico', 'cliente'],
@@ -176,6 +177,7 @@
 </div>
 
 @include('partials.capas')
-<script>window.__avisos = @json(session('ok') ? [[session('ok'), 'ok']] : []);</script>
+@php $avisos = []; if (session('ok')) { $avisos[] = [session('ok'), 'ok']; } if (session('aviso')) { $avisos[] = [session('aviso'), 'aviso']; } @endphp
+<script>window.__avisos = {{ Js::from($avisos) }};</script>
 </body>
 </html>

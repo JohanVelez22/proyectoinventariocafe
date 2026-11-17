@@ -17,7 +17,7 @@
         </div>
     </div>
 
-    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <div class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         <div data-tono="azul" class="kpi"><p class="kpi-l">Subtotal</p><p class="kpi-v">{{ F::pesos($compra->subtotal) }}</p><p class="kpi-s">{{ F::cuenta($compra->items->count(), 'producto', 'productos') }}</p></div>
         <div data-tono="violeta" class="kpi"><p class="kpi-l">IVA {{ F::num($compra->iva_pct) }} %</p><p class="kpi-v">{{ F::pesos($compra->iva) }}</p><p class="kpi-s">{{ \App\Models\Configuracion::valor('iva_como_costo') ? 'Suma al costo' : 'Descontable' }}</p></div>
         <div data-tono="cobre" class="kpi"><p class="kpi-l">Total</p><p class="kpi-v">{{ F::pesos($compra->total) }}</p><p class="kpi-s">Pagado {{ F::pesos($compra->pagado) }}</p></div>

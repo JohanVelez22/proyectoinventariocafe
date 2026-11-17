@@ -1,6 +1,6 @@
 @php use App\Support\Formato as F; @endphp
 <x-layouts.app titulo="Panel">
-    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <div class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         <div data-tono="cobre" class="kpi"><p class="kpi-l">Ventas del mes</p><p class="kpi-v">{{ F::pesos($kpi['ventas_mes']) }}</p><p class="kpi-s">Utilidad bruta {{ F::pesos($kpi['utilidad_mes']) }}</p></div>
         <div data-tono="azul" class="kpi"><p class="kpi-l">Taller entregado (mes)</p><p class="kpi-v">{{ F::pesos($kpi['taller_mes']) }}</p><p class="kpi-s">{{ $kpi['ordenes_abiertas'] }} órdenes abiertas</p></div>
         <div data-tono="violeta" class="kpi"><p class="kpi-l">Valor del inventario</p><p class="kpi-v">{{ F::pesos($kpi['valor_inventario']) }}</p><p class="kpi-s">{{ $kpi['referencias'] }} referencias al costo</p></div>

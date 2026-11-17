@@ -2,8 +2,9 @@
 <div class="no-print pointer-events-none fixed right-4 bottom-4 z-[70] flex w-[calc(100%-2rem)] max-w-sm flex-col gap-2" aria-live="polite">
     <template x-for="t in $store.toasts.lista" :key="t.id">
         <div x-transition.opacity.duration.200ms class="card pointer-events-auto flex items-start gap-3 px-4 py-3 text-sm" style="background: var(--vidrio-fuerte)">
-            <span class="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full text-white" :class="t.tipo === 'ok' ? 'bg-emerald-600' : 'bg-red-600'">
-                <svg class="size-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5L20 7"/></svg>
+            <span class="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full text-white" :class="t.tipo === 'ok' ? 'bg-emerald-600' : (t.tipo === 'aviso' ? 'bg-amber-500' : 'bg-red-600')">
+                <svg x-show="t.tipo === 'ok'" class="size-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5L20 7"/></svg>
+                <svg x-show="t.tipo !== 'ok'" class="size-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 6v7M12 17.5v.5"/></svg>
             </span>
             <p class="flex-1 text-espresso-900" x-text="t.texto"></p>
         </div>

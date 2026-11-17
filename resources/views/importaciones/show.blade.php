@@ -17,7 +17,7 @@
     </div>
 
     {{-- Resumen de la cadena de costo --}}
-    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6">
+    <div class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 2xl:grid-cols-6">
         <div data-tono="azul" class="kpi"><p class="kpi-l">Mercancía</p><p class="kpi-v text-xl">{{ F::moneda($t['valor_moneda'], $imp->moneda) }}</p><p class="text-xs text-espresso-600">× TRM {{ F::num($imp->trm, 2) }} = {{ F::pesos($t['valor_cop']) }}</p></div>
         <div data-tono="violeta" class="kpi"><p class="kpi-l">Arancel {{ F::num($imp->arancel_pct, 2) }} %</p><p class="kpi-v text-xl">{{ F::pesos($t['arancel']) }}</p></div>
         <div data-tono="violeta" class="kpi"><p class="kpi-l">IVA {{ F::num($imp->iva_pct, 2) }} %</p><p class="kpi-v text-xl">{{ F::pesos($t['iva']) }}</p><p class="text-xs text-espresso-600">{{ $imp->iva_como_costo ? 'sumado al costo' : 'descontable (no suma)' }}</p></div>

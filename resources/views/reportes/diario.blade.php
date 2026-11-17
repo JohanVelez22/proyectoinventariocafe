@@ -9,7 +9,7 @@
         <div class="ml-auto"><x-exportar conjunto="diario" :params="['fecha' => $d['fecha']]" /></div>
     </form>
 
-    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <div class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         <div data-tono="verde" class="kpi"><p class="kpi-l">Ingresos</p><p class="kpi-v">{{ F::pesos($r['ingresos']) }}</p><p class="kpi-s">{{ F::cuenta($d['ventas']->where('estado', 'activa')->count(), 'venta', 'ventas') }} · {{ F::cuenta($d['entregadas']->count(), 'entrega', 'entregas') }} del taller</p></div>
         <div data-tono="rojo" class="kpi"><p class="kpi-l">Egresos</p><p class="kpi-v">{{ F::pesos($r['egresos']) }}</p><p class="kpi-s">Gastos y pagos a proveedores</p></div>
         <div data-tono="cobre" class="kpi"><p class="kpi-l">Neto del día</p><p class="kpi-v {{ $r['neto'] < 0 ? 'text-red-700' : '' }}">{{ F::pesos($r['neto']) }}</p><p class="kpi-s">Efectivo esperado {{ F::pesos($r['efectivo_esperado']) }}</p></div>

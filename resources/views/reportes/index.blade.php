@@ -10,7 +10,7 @@
     </form>
 
     {{-- Estado de resultados del periodo --}}
-    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <div class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         <div data-tono="cobre" class="kpi"><p class="kpi-l">Ventas de mostrador</p><p class="kpi-v">{{ F::pesos($a['ventas']['total']) }}</p><p class="kpi-s">{{ F::cuenta($a['ventas']['n'], 'venta', 'ventas') }} · utilidad {{ F::pesos($a['ventas']['utilidad']) }}</p></div>
         <div data-tono="azul" class="kpi"><p class="kpi-l">Taller entregado</p><p class="kpi-v">{{ F::pesos($a['taller']['total']) }}</p><p class="kpi-s">{{ F::cuenta($a['taller']['n'], 'orden', 'órdenes') }} · M.O. {{ F::pesos($a['taller']['mano_obra']) }}</p></div>
         <div data-tono="verde" class="kpi"><p class="kpi-l">Utilidad bruta</p><p class="kpi-v">{{ F::pesos($a['utilidad_bruta']) }}</p><p class="kpi-s">Ventas y taller, menos el costo de lo vendido</p></div>

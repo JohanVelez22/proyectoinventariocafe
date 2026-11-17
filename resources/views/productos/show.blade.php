@@ -6,7 +6,7 @@
         @if ($admin)<div class="ml-auto flex flex-wrap justify-end gap-2"><x-historial modulo="producto" :id="$producto->id" /><a href="{{ route('productos.edit', $producto) }}" class="btn-light btn-sm">Editar</a></div>@endif
     </div>
 
-    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <div class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         <div data-tono="azul" class="kpi"><p class="kpi-l">Stock</p><p class="kpi-v {{ $producto->stock_bajo ? 'text-red-700' : '' }}">{{ F::num($producto->stock, 2) }} <span class="text-sm font-normal text-espresso-600">{{ $producto->unidad }}</span></p><p class="text-xs text-espresso-600">Mínimo {{ F::num($producto->stock_minimo, 2) }} · {{ $producto->ubicacion ? 'Ubicación '.$producto->ubicacion : 'Sin ubicación' }}</p></div>
         @if ($admin)
             <div data-tono="violeta" class="kpi"><p class="kpi-l">Costo promedio</p><p class="kpi-v">{{ F::pesos($producto->costo_promedio) }}</p><p class="text-xs text-espresso-600">Último costo puesto {{ F::pesos($producto->ultimo_costo) }}</p></div>
