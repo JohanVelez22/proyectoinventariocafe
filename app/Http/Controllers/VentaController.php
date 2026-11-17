@@ -87,6 +87,6 @@ class VentaController extends Controller
 
     public function imprimir(Venta $venta)
     {
-        return view('ventas.imprimir', ['venta' => $venta->load('cliente', 'items', 'pagos')]);
+        return view('ventas.imprimir', ['venta' => $venta->load('cliente', 'items.producto', 'pagos')]);
     }
 }

@@ -7,6 +7,7 @@ use App\Http\Controllers\ConfiguracionController;
 use App\Http\Controllers\ConsultaController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ExportacionController;
+use App\Http\Controllers\FotoController;
 use App\Http\Controllers\ImportacionController;
 use App\Http\Controllers\MaquinaController;
 use App\Http\Controllers\OrdenServicioController;
@@ -16,6 +17,7 @@ use App\Http\Controllers\ProveedorController;
 use App\Http\Controllers\ReporteController;
 use App\Http\Controllers\RespaldoController;
 use App\Http\Controllers\ServicioController;
+use App\Http\Controllers\SistemaController;
 use App\Http\Controllers\TecnicoController;
 use App\Http\Controllers\UsuarioController;
 use App\Http\Controllers\VentaController;
@@ -32,6 +34,11 @@ Route::middleware(['auth', 'rol:vendedor,tecnico'])->group(function () {
     Route::get('/', DashboardController::class)->name('dashboard');
     Route::get('/buscar/productos', [BusquedaController::class, 'productos'])->name('buscar.productos');
     Route::get('/buscar', [BusquedaController::class, 'global'])->name('buscar.global');
+
+    // Fotos (productos, máquinas y órdenes)
+    Route::post('fotos/{tipo}/{id}', [FotoController::class, 'store'])->whereIn('tipo', ['producto', 'maquina', 'orden'])->whereNumber('id')->name('fotos.store');
+    Route::get('fotos/{foto}/{tamano?}', [FotoController::class, 'ver'])->whereIn('tamano', ['min'])->name('fotos.ver');
+    Route::delete('fotos/{foto}', [FotoController::class, 'destroy'])->name('fotos.destroy');
 
     // Exportaciones (cada conjunto valida su propio permiso: costos e importaciones solo admin)
     Route::get('exportar/{conjunto}/{formato}', [ExportacionController::class, 'listado'])->name('exportar')
@@ -92,6 +99,10 @@ Route::middleware(['auth', 'rol:admin'])->group(function () {
     Route::get('respaldos/{nombre}', [RespaldoController::class, 'descargar'])->name('respaldos.descargar');
     Route::delete('respaldos/{nombre}', [RespaldoController::class, 'eliminar'])->name('respaldos.eliminar');
     Route::get('reportes', [ReporteController::class, 'index'])->name('reportes');
+    Route::get('sistema', [SistemaController::class, 'index'])->name('sistema');
+    Route::post('sistema/buscar', [SistemaController::class, 'buscar'])->name('sistema.buscar');
+    Route::post('sistema/actualizar', [SistemaController::class, 'actualizar'])->name('sistema.actualizar');
+    Route::get('sistema/registro', [SistemaController::class, 'registro'])->name('sistema.registro');
 
     Route::get('configuracion', [ConfiguracionController::class, 'index'])->name('configuracion');
     Route::put('configuracion', [ConfiguracionController::class, 'guardar'])->name('configuracion.guardar');

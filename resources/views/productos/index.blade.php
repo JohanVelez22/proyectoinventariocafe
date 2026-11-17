@@ -31,7 +31,11 @@
             @forelse ($productos as $p)
                 <tr>
                     <td class="font-mono text-xs whitespace-nowrap"><a href="{{ route('productos.show', $p) }}" class="link">{{ $p->codigo }}</a></td>
-                    <td class="min-w-64"><p class="font-medium">{{ $p->descripcion }}</p><p class="text-xs text-espresso-600">{{ $p->categoria?->nombre }}{{ $p->marca_compatible ? ' · '.$p->marca_compatible : '' }}</p></td>
+                    <td class="min-w-64"><div class="flex items-center gap-3">
+                        @if ($p->foto)<img src="{{ $p->foto->miniatura }}" alt="" loading="lazy" class="size-10 shrink-0 rounded-lg border border-crema-200 object-cover">
+                        @else<span class="grid size-10 shrink-0 place-items-center rounded-lg border border-crema-200 bg-crema-100 text-espresso-600/50"><x-icono n="inventario" class="size-5" /></span>@endif
+                        <div class="min-w-0"><p class="font-medium">{{ $p->descripcion }}</p><p class="text-xs text-espresso-600">{{ $p->categoria?->nombre }}{{ $p->marca_compatible ? ' · '.$p->marca_compatible : '' }}</p></div>
+                    </div></td>
                     <td class="num"><span class="badge {{ $p->stock <= 0 ? 'bg-red-100 text-red-700' : ($p->stock_bajo ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800') }}">{{ F::num($p->stock, 2) }}</span></td>
                     @if ($admin)<td class="num text-espresso-600">{{ F::pesos($p->costo_promedio) }}</td>@endif
                     @foreach ($listas as $l)<td class="num {{ $loop->first ? 'font-semibold' : '' }}">{{ F::pesos($p->precioPara($l)) }}</td>@endforeach

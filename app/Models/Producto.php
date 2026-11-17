@@ -30,6 +30,17 @@ class Producto extends Model
         return $this->belongsTo(Proveedor::class);
     }
 
+    public function fotos()
+    {
+        return $this->morphMany(Foto::class, 'fotografiable')->oldest('id');
+    }
+
+    /** Foto principal (la primera que se subió). */
+    public function foto()
+    {
+        return $this->morphOne(Foto::class, 'fotografiable')->oldestOfMany();
+    }
+
     public function precios()
     {
         return $this->hasMany(ProductoPrecio::class);

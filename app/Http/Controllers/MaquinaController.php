@@ -43,7 +43,7 @@ class MaquinaController extends Controller
     /** Hoja de vida de la máquina: todas las órdenes con su trabajo, repuestos y bitácora. */
     public function show(Maquina $maquina)
     {
-        $maquina->load(['cliente', 'ordenes' => fn ($q) => $q->with('tecnico', 'trabajos', 'repuestos', 'eventos.user')]);
+        $maquina->load(['cliente', 'fotos', 'ordenes' => fn ($q) => $q->with('tecnico', 'trabajos', 'repuestos', 'eventos.user', 'fotos')]);
         $resumen = [
             'ordenes' => $maquina->ordenes->count(),
             'invertido' => $maquina->ordenes->where('estado', 'entregada')->sum('total'),

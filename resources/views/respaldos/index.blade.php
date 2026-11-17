@@ -6,12 +6,13 @@
                 <form method="POST" action="{{ route('respaldos.crear') }}">@csrf<button class="btn-primary btn-sm"><x-icono n="respaldo" class="size-4" /> Crear respaldo ahora</button></form>
             </div>
             <table class="tabla">
-                <thead><tr><th>Archivo</th><th>Fecha</th><th class="num">Tamaño</th><th class="num">Acciones</th></tr></thead>
+                <thead><tr><th>Archivo</th><th>Fecha</th><th>Contenido</th><th class="num">Tamaño</th><th class="num">Acciones</th></tr></thead>
                 <tbody>
                 @forelse ($respaldos as $r)
                     <tr>
                         <td class="font-mono text-xs">{{ $r['nombre'] }}</td>
                         <td class="whitespace-nowrap">{{ date('d/m/Y H:i', $r['fecha']) }}</td>
+                        <td class="text-xs">@if (str_ends_with($r['nombre'], '.zip'))Base de datos + {{ \App\Support\Formato::cuenta((int) $r['fotos'], 'foto', 'fotos') }}@else Solo base de datos @endif</td>
                         <td class="num">{{ number_format($r['tamano'] / 1048576, 2, ',', '.') }} MB</td>
                         <td class="num">
                             <div class="inline-flex gap-1.5">
@@ -28,7 +29,7 @@
                         </td>
                     </tr>
                 @empty
-                    <tr><td colspan="4" class="py-8 text-center text-espresso-600">Aún no hay respaldos.</td></tr>
+                    <tr><td colspan="5" class="py-8 text-center text-espresso-600">Aún no hay respaldos.</td></tr>
                 @endforelse
                 </tbody>
             </table>
@@ -38,6 +39,7 @@
             <section class="card p-5 text-sm">
                 <h2 class="card-t">Cómo funciona</h2>
                 <ul class="mt-3 space-y-2 text-espresso-700">
+                    <li>• Cada respaldo es un <b>.zip con la base de datos y todas las fotos</b>.</li>
                     <li>• Se crea un respaldo automático todos los días a las 11:00 p. m. (requiere la tarea programada del servidor: <span class="font-mono text-xs">php artisan schedule:work</span>).</li>
                     <li>• Se conservan las últimas {{ $maximo }} copias; las más antiguas se borran solas.</li>
                     <li>• Descargue una copia cada semana y guárdela fuera del computador (USB o nube).</li>
@@ -49,7 +51,11 @@
                       data-confirmar="Toda la información actual se reemplazará por la del archivo. Antes se guarda una copia del estado actual." data-titulo="¿Restaurar desde archivo?" data-peligro>
                     @csrf
                     <h2 class="card-t">Restaurar desde un archivo</h2>
-                    <input type="file" name="archivo" accept=".sqlite" required class="block w-full text-sm file:mr-3 file:h-9 file:rounded-lg file:border-0 file:bg-espresso-900 file:px-3 file:text-sm file:font-semibold file:text-crema-50">
+                    <label class="flex min-h-[42px] cursor-pointer items-center gap-3 rounded-xl border border-dashed border-crema-300 px-4 py-2 text-sm font-normal hover:border-cobre-500/60" x-data="{ nombre: '' }">
+                        <x-icono n="respaldo" class="size-5 shrink-0 text-cobre-600" />
+                        <span class="min-w-0 truncate" x-text="nombre || 'Elegir respaldo (.zip o .sqlite)'"></span>
+                        <input type="file" name="archivo" accept=".zip,.sqlite" required class="sr-only" @change="nombre = $event.target.files[0]?.name || ''">
+                    </label>
                     <button class="btn-danger w-full">Restaurar</button>
                 </form>
             @endif

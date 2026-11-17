@@ -25,6 +25,17 @@
         <div class="kpi border-cobre-500"><p class="kpi-l">Costo puesto</p><p class="kpi-v text-xl">{{ F::pesos($t['costo']) }}</p><p class="text-xs text-espresso-600">{{ F::num($t['unidades'], 2) }} unidades</p></div>
         <div class="kpi"><p class="kpi-l">Venta proyectada</p><p class="kpi-v text-xl">{{ F::pesos($t['venta']) }}</p><p class="text-xs text-emerald-700">+{{ F::pesos($t['utilidad']) }} ({{ $t['costo'] > 0 ? F::num($t['utilidad'] / $t['costo'] * 100, 1) : 0 }} %)</p></div>
     </div>
+    @php
+        $bajoCosto = $imp->items->filter(fn ($it) => ($it->precio_sugerido && $it->precio_sugerido < $calc['lineas'][$it->id]['costo_unitario'])
+            || ($it->precio_maximo && $it->precio_maximo < $calc['lineas'][$it->id]['costo_unitario']));
+    @endphp
+    @if ($bajoCosto->isNotEmpty())
+        <div class="mt-4 flex gap-3 rounded-xl border border-red-200 bg-red-50/90 px-4 py-3 text-sm text-red-800">
+            <svg class="mt-0.5 size-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+            <p><b>{{ \App\Support\Formato::cuenta($bajoCosto->count(), 'referencia tiene', 'referencias tienen') }} "posible venta" o "máximo" por debajo del costo puesto</b> (vender a ese precio da pérdida):
+                {{ $bajoCosto->pluck('codigo')->join(', ') }}. Están resaltadas en rojo en la hoja. El sistema nunca vende por debajo del costo + margen mínimo de cada lista.</p>
+        </div>
+    @endif
     @foreach ($t['avisos'] as $a)<p class="mt-3 rounded-lg bg-amber-50 px-4 py-2 text-sm text-amber-800">{{ $a }}</p>@endforeach
 
     @if ($edit)
@@ -85,8 +96,8 @@
                         <td class="num">@if ($edit)<input name="{{ $n }}[factor_ganancia]" value="{{ $it->factor_ganancia ? $it->factor_ganancia + 0 : '' }}" placeholder="{{ $c['factor_ganancia'] }}" class="input-sm w-14 text-right">@else{{ $c['factor_ganancia'] }}@endif</td>
                         <td class="num">@if ($edit)<input name="{{ $n }}[factor_gastos]" value="{{ $it->factor_gastos ? $it->factor_gastos + 0 : '' }}" placeholder="{{ $c['factor_gastos'] }}" class="input-sm w-14 text-right">@else{{ $c['factor_gastos'] }}@endif</td>
                         <td class="num bg-crema-100 font-semibold">{{ F::num($c['precio_calculado']) }}</td>
-                        <td class="num">@if ($edit)<input name="{{ $n }}[precio_sugerido]" value="{{ $it->precio_sugerido ? $it->precio_sugerido + 0 : '' }}" class="input-sm w-24 text-right">@else{{ $it->precio_sugerido ? F::num($it->precio_sugerido) : '—' }}@endif</td>
-                        <td class="num">@if ($edit)<input name="{{ $n }}[precio_maximo]" value="{{ $it->precio_maximo ? $it->precio_maximo + 0 : '' }}" class="input-sm w-24 text-right">@else{{ $it->precio_maximo ? F::num($it->precio_maximo) : '—' }}@endif</td>
+                        <td class="num {{ $it->precio_sugerido && $it->precio_sugerido < $c['costo_unitario'] ? 'bg-red-500/10 text-red-700 font-semibold' : '' }}" title="{{ $it->precio_sugerido && $it->precio_sugerido < $c['costo_unitario'] ? 'Por debajo del costo: venta a pérdida' : '' }}">@if ($edit)<input name="{{ $n }}[precio_sugerido]" value="{{ $it->precio_sugerido ? $it->precio_sugerido + 0 : '' }}" class="input-sm w-24 text-right">@else{{ $it->precio_sugerido ? F::num($it->precio_sugerido) : '—' }}@endif</td>
+                        <td class="num {{ $it->precio_maximo && $it->precio_maximo < $c['costo_unitario'] ? 'bg-red-500/10 text-red-700 font-semibold' : '' }}">@if ($edit)<input name="{{ $n }}[precio_maximo]" value="{{ $it->precio_maximo ? $it->precio_maximo + 0 : '' }}" class="input-sm w-24 text-right">@else{{ $it->precio_maximo ? F::num($it->precio_maximo) : '—' }}@endif</td>
                         <td class="num">{{ F::num($c['total_venta']) }}</td>
                         @if ($edit)<td><button form="del-{{ $it->id }}" class="btn-icon" title="Quitar línea" aria-label="Quitar línea"><x-icono n="x" class="size-4" /></button></td>@endif
                     </tr>

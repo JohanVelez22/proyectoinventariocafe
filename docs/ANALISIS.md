@@ -35,7 +35,16 @@ Verificación: hoja 3, fila 2 (tornillo, 0,36 €, 50 g):
 4. **Los factores de ganancia cambian a mano** (1,4/1,25, 1,4/1,3, 1,2/1,1) sin regla escrita. → Se formaliza como regla: costo puesto ≤ umbral (2.000.000) usa 1,4 × 1,3; por encima usa 1,2 × 1,1. Cada línea puede sobrescribir sus factores.
 5. **Celdas sueltas:** la fila 2 de la hoja 1 tiene el valor `110200` escrito a mano en vez de la fórmula; las filas 6 de la hoja 1 calculan sobre vacíos; `SUM(J2+J3+J4+J5)` deja por fuera filas nuevas. → En el sistema no hay celdas: todo se recalcula desde los datos.
 6. **IVA de importación como costo.** Si la empresa es responsable de IVA, ese IVA es descontable y no debería inflar el costo. → Interruptor en Configuración (por defecto igual al Excel: sí suma al costo).
-7. **No existe un solo precio.** El Excel calcula un precio, pero en la práctica se vende distinto a técnicos, talleres y público. → Listas de precio (sección 4).
+7. **Las hojas 3 y 4 son el costeo de esta misma factura 8724, pero solo cubren 35 de 263 referencias** y tienen precios redondeados a mano (8,685 € → 8,69 €). Además hay **dos errores de digitación con dinero real**:
+
+   | Código | Repuesto | Excel (hoja 3) | Factura 8724 | Efecto |
+   |---|---|---|---|---|
+   | 401390 | Junta OR 2062 | 0,46 € (fila 17) | **0,045 €** | Costeada 10 veces más cara |
+   | 502140 | O-ring Viton resistencia | 0,09 € (fila 28) | **0,90 €** | Costeada 10 veces más barata: su "posible venta" de $3.000 queda **por debajo del costo real** |
+
+   → El sistema usa siempre el precio exacto de la factura, conserva del Excel lo que solo existe allí (peso, factores por línea, posible venta y máximo de esas 35 referencias, `database/data/excel_8724_hojas3y4.json`) y **marca en rojo** cualquier "posible venta" o "máximo" que quede por debajo del costo puesto.
+8. **Tarifa por gramo con pesos incompletos.** Prorratear el flete por peso cuando solo algunas líneas tienen peso haría caer todo el flete en esas piezas. → El sistema solo prorratea por peso si todas las líneas lo tienen; si no, prorratea por valor y lo avisa.
+9. **No existe un solo precio.** El Excel calcula un precio, pero en la práctica se vende distinto a técnicos, talleres y público. → Listas de precio (sección 4).
 
 ## 4. Listas de precio
 

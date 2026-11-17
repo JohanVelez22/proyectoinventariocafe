@@ -65,7 +65,7 @@ class OrdenServicioController extends Controller
 
     public function show(OrdenServicio $orden)
     {
-        $orden->load('cliente', 'maquina', 'tecnico', 'listaPrecio', 'trabajos.tecnico', 'repuestos.producto', 'pagos', 'eventos.user', 'ordenOriginal');
+        $orden->load('cliente', 'maquina', 'tecnico', 'listaPrecio', 'trabajos.tecnico', 'repuestos.producto', 'pagos', 'eventos.user', 'ordenOriginal', 'fotos');
 
         return view('ordenes.show', [
             'orden' => $orden,

@@ -41,21 +41,29 @@ class CosteoImportacion
         // Bases de prorrateo (totales de la factura)
         $valorTotal = 0.0;
         $pesoTotal = 0.0;
+        $sinPeso = 0;
         foreach ($lineas as $l) {
             $valorTotal += (float) $l['cantidad'] * (float) $l['precio_moneda'];
             $pesoTotal += (float) $l['cantidad'] * (float) ($l['peso_g'] ?? 0);
+            if ((float) ($l['peso_g'] ?? 0) <= 0) {
+                $sinPeso++;
+            }
         }
 
         $fleteCop = (float) $p['flete_moneda'] * $trm;
         $otrosCop = (float) $p['otros_costos_cop'];
         $metodo = $p['metodo_flete'];
-        // Sin pesos cargados no se puede prorratear por peso: se usa el valor y se avisa.
+        // El prorrateo por peso solo es justo si TODAS las líneas tienen peso; con pesos incompletos
+        // el flete caería entero sobre las piezas pesadas. En ese caso se prorratea por valor y se avisa.
         $avisos = [];
-        if ($metodo === 'prorrateo_peso' && $pesoTotal <= 0) {
+        if ($metodo === 'prorrateo_peso' && $sinPeso > 0) {
             $metodo = 'prorrateo_valor';
-            $avisos[] = 'No hay pesos registrados: el flete se prorrateó por valor.';
+            $avisos[] = "Hay {$sinPeso} línea(s) sin peso: el flete se prorrateó por valor. Registre el peso de todas para prorratear por peso.";
         }
-        $tarifaGramoEfectiva = $pesoTotal > 0 ? $fleteCop / $pesoTotal : null;
+        if ($metodo === 'tarifa_gramo' && $sinPeso > 0) {
+            $avisos[] = "Hay {$sinPeso} línea(s) sin peso: con tarifa por gramo su envío queda en $0.";
+        }
+        $tarifaGramoEfectiva = $sinPeso === 0 && $pesoTotal > 0 ? $fleteCop / $pesoTotal : null;
 
         $resultado = [];
         $tot = ['valor_moneda' => 0, 'valor_cop' => 0, 'arancel' => 0, 'iva' => 0, 'flete' => 0, 'otros' => 0,

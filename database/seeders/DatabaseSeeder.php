@@ -77,9 +77,13 @@ class DatabaseSeeder extends Seeder
             return;
         }
         $lineas = json_decode(file_get_contents(database_path('data/factura_8724_nuova_ricambi.json')), true);
+        // Hojas 3 y 4 del Excel: costeo manual de 35 referencias de esta misma factura. De allí salen el peso,
+        // los factores por línea, la "posible venta" y el "máximo". El precio en euros SIEMPRE es el de la factura
+        // (el Excel tiene 2 errores de digitación: 401390 y 502140, ver docs/ANALISIS.md).
+        $excel = collect(json_decode(file_get_contents(database_path('data/excel_8724_hojas3y4.json')), true))->keyBy('codigo');
 
         auth()->login($admin);
-        DB::transaction(function () use ($lineas, $proveedor, $admin) {
+        DB::transaction(function () use ($lineas, $excel, $proveedor, $admin) {
             $imp = Importacion::create([
                 'numero' => Consecutivo::siguiente('importacion'),
                 'proveedor_id' => $proveedor->id,
@@ -93,7 +97,7 @@ class DatabaseSeeder extends Seeder
                 'metodo_flete' => 'prorrateo_valor',
                 'flete_moneda' => 1150,
                 'peso_neto_kg' => 79.505,
-                'notas' => 'Factura 8724 Nuova Ricambi — 263 referencias, total documento 5.585,05 EUR (4.435,05 mercancía + 1.150,00 transporte). Pallet, 97 kg brutos. Sin pesos por referencia: flete prorrateado por valor.',
+                'notas' => 'Factura 8724 Nuova Ricambi — 263 referencias, total documento 5.585,05 EUR (4.435,05 mercancía + 1.150,00 transporte). Pallet, 97 kg brutos. Flete prorrateado por valor (solo 35 referencias tienen peso en el Excel). Peso, factores, posible venta y máximo de esas 35 vienen de las hojas 3-4 del Excel.',
                 'user_id' => $admin->id,
             ]);
 
@@ -110,12 +114,18 @@ class DatabaseSeeder extends Seeder
                     // Mínimo inicial: piezas de alta rotación (compradas por 10+) avisan con 3; las demás al agotarse
                     'stock_minimo' => $l['cantidad'] >= 10 ? 3 : 0,
                 ]);
+                $x = $excel->get($l['codigo']);
                 $imp->items()->create([
                     'producto_id' => $producto->id,
                     'codigo' => $l['codigo'],
                     'descripcion' => $l['descripcion'],
                     'cantidad' => $l['cantidad'],
                     'precio_moneda' => $l['precio_eur'],
+                    'peso_g' => $x['peso_g'] ?? null,
+                    'factor_ganancia' => $x['factor_ganancia'] ?? null,
+                    'factor_gastos' => $x['factor_gastos'] ?? null,
+                    'precio_sugerido' => $x['posible_venta'] ?? null,
+                    'precio_maximo' => $x['maximo'] ?? null,
                 ]);
             }
 

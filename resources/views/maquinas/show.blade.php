@@ -31,7 +31,8 @@
         </section>
 
         <section class="space-y-4 lg:col-span-2">
-            <h2 class="card-t">Historial de servicios</h2>
+            <x-galeria :modelo="$maquina" tipo="maquina" titulo="Fotos de la máquina" />
+            <h2 class="card-t pt-2">Historial de servicios</h2>
             @forelse ($maquina->ordenes as $o)
                 <article class="card">
                     <div class="card-h">
@@ -44,6 +45,14 @@
                         @if ($o->trabajo_realizado)<p><span class="kpi-l">Trabajo:</span> {{ $o->trabajo_realizado }}</p>@endif
                         @if ($o->trabajos->isNotEmpty())<p><span class="kpi-l">Mano de obra:</span> {{ $o->trabajos->pluck('descripcion')->join(' · ') }}</p>@endif
                         @if ($o->repuestos->isNotEmpty())<p><span class="kpi-l">Repuestos:</span> {{ $o->repuestos->map(fn ($r) => F::num($r->cantidad, 2).' × '.$r->descripcion)->join(' · ') }}</p>@endif
+                        @if ($o->fotos->isNotEmpty())
+                            <div class="flex flex-wrap gap-2 pt-1">
+                                @foreach ($o->fotos->take(8) as $f)
+                                    <a href="{{ $f->url }}" target="_blank" class="relative block size-14 overflow-hidden rounded-lg border border-crema-200" title="{{ $f->etapa_nombre }}{{ $f->descripcion ? ' · '.$f->descripcion : '' }}">
+                                        <img src="{{ $f->miniatura }}" alt="" loading="lazy" class="size-full object-cover"><span class="absolute inset-x-0 bottom-0 bg-black/55 text-center text-[9px] text-white">{{ $f->etapa_nombre }}</span></a>
+                                @endforeach
+                            </div>
+                        @endif
                         <p class="flex flex-wrap gap-4 text-xs text-espresso-600"><span>Técnico: {{ $o->tecnico?->nombre ?? '—' }}</span><span>Total {{ F::pesos($o->total) }}</span>@if ($o->garantia_hasta)<span>Garantía hasta {{ $o->garantia_hasta->format('d/m/Y') }}</span>@endif</p>
                     </div>
                 </article>

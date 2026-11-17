@@ -109,6 +109,8 @@
                 @endif
             </section>
 
+            <x-galeria :modelo="$orden" tipo="orden" :etapas="true" titulo="Fotos del equipo (antes · durante · después)" />
+
             {{-- Bitácora --}}
             <section class="card">
                 <div class="card-h"><h2 class="card-t">Bitácora: todo lo que se ha hecho</h2></div>
@@ -120,7 +122,7 @@
                 <ol class="divide-y divide-crema-100 text-sm">
                     @foreach ($orden->eventos as $e)
                         <li class="flex gap-3 px-5 py-3">
-                            <span class="mt-0.5 badge h-fit {{ ['estado' => 'bg-sky-100 text-sky-800', 'repuesto' => 'bg-amber-100 text-amber-800', 'trabajo' => 'bg-violet-100 text-violet-800', 'pago' => 'bg-emerald-100 text-emerald-800'][$e->tipo] ?? 'bg-slate-100 text-slate-700' }}">{{ ucfirst($e->tipo) }}</span>
+                            <span class="mt-0.5 badge h-fit w-[4.75rem] shrink-0 justify-center {{ ['estado' => 'bg-sky-100 text-sky-800', 'repuesto' => 'bg-amber-100 text-amber-800', 'trabajo' => 'bg-violet-100 text-violet-800', 'pago' => 'bg-emerald-100 text-emerald-800'][$e->tipo] ?? 'bg-slate-100 text-slate-700' }}">{{ ucfirst($e->tipo) }}</span>
                             <div class="min-w-0 flex-1"><p>{{ $e->detalle }}</p><p class="text-xs text-espresso-600">{{ $e->created_at->format('d/m/Y H:i') }} · {{ $e->user?->name ?? 'Sistema' }}</p></div>
                         </li>
                     @endforeach

@@ -109,6 +109,20 @@ class CosteoImportacionTest extends TestCase
         }
     }
 
+    /** Con pesos incompletos no se prorratea por peso: el flete no puede caer entero sobre unas pocas piezas. */
+    public function test_pesos_incompletos_prorratean_por_valor(): void
+    {
+        $r = (new CosteoImportacion)->calcular(['trm' => 3800, 'metodo_flete' => 'prorrateo_peso', 'flete_moneda' => 100], [
+            ['cantidad' => 1, 'precio_moneda' => 10, 'peso_g' => 500],
+            ['cantidad' => 1, 'precio_moneda' => 30],
+        ]);
+
+        $this->assertEqualsWithDelta(95000, $r['lineas'][0]['flete_unitario'], 0.01); // 25 % del valor
+        $this->assertEqualsWithDelta(285000, $r['lineas'][1]['flete_unitario'], 0.01);
+        $this->assertNull($r['totales']['tarifa_gramo_efectiva']);
+        $this->assertNotEmpty($r['totales']['avisos']);
+    }
+
     public function test_iva_descontable_no_suma_al_costo(): void
     {
         $c = $this->calcular(['iva_como_costo' => false], ['cantidad' => 1, 'precio_moneda' => 1]);

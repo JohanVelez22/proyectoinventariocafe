@@ -59,6 +59,8 @@
         @endif
     </div>
 
+    <x-galeria :modelo="$producto" tipo="producto" :puede-editar="$admin" titulo="Fotos del repuesto" class="mt-6" />
+
     <section class="card mt-6">
         <div class="card-h"><h2 class="card-t">Kardex (movimientos)</h2><x-exportar conjunto="kardex" :params="['producto' => $producto->id]" /></div>
         <div class="overflow-x-auto">

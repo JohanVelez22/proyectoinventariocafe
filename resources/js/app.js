@@ -19,6 +19,7 @@ export function iniciarSelects(raiz = document) {
             create: false,
             allowEmptyOption: true,
             maxOptions: 500,
+            dropdownParent: 'body', // se abre sobre todo el documento: nunca queda debajo de otra tarjeta o tabla
             searchField: ['text'],
             placeholder: sel.dataset.placeholder || 'Buscar…',
             render: { no_results: () => '<div class="no-results">Sin resultados</div>' },
@@ -48,31 +49,47 @@ export function iniciarFechas(raiz = document) {
     });
 }
 
-/* ─── Ojo para ver la contraseña ─────────────────────────────────────────── */
+/* ─── Contraseñas: ojo para mostrar/ocultar y aviso de Bloq Mayús (igual que control-mantenimiento) ─── */
+const OJO = '<svg viewBox="0 0 24 24" fill="currentColor" class="size-5"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>';
+const OJO_TACHADO = '<svg viewBox="0 0 24 24" fill="currentColor" class="size-5"><path d="M12 7c2.76 0 5 2.24 5 5 0 .65-.13 1.26-.36 1.83l2.92 2.92c1.51-1.26 2.7-2.89 3.43-4.75-1.73-4.39-6-7.5-11-7.5-1.4 0-2.74.25-3.98.7l2.16 2.16C10.74 7.13 11.35 7 12 7zM2 4.27l2.28 2.28.46.46C3.08 8.3 1.78 10.02 1 12c1.73 4.39 6 7.5 11 7.5 1.55 0 3.03-.3 4.38-.84l.42.42L19.73 22 21 20.73 3.27 3 2 4.27zM7.53 9.8l1.55 1.55c-.05.21-.08.43-.08.65 0 1.66 1.34 3 3 3 .22 0 .44-.03.65-.08l1.55 1.55c-.67.33-1.41.53-2.2.53-2.76 0-5-2.24-5-5 0-.79.2-1.53.53-2.2zm4.31-.78l3.15 3.15.02-.16c0-1.66-1.34-3-3-3l-.17.01z"/></svg>';
+
 function iniciarContrasenas() {
     document.querySelectorAll('input[type="password"]:not([data-ojo])').forEach((el) => {
         el.dataset.ojo = '1';
+        el.setAttribute('autocapitalize', 'none');
+        el.setAttribute('spellcheck', 'false');
         const caja = document.createElement('div');
-        caja.className = 'relative';
+        caja.className = 'campo-clave';
         el.parentNode.insertBefore(caja, el);
         caja.appendChild(el);
-        el.classList.add('pr-11');
+
         const b = document.createElement('button');
         b.type = 'button';
         b.tabIndex = -1;
-        b.className = 'absolute right-2 bottom-[5px] inline-flex size-8 items-center justify-center rounded-lg text-espresso-600 hover:text-cobre-700';
+        b.className = 'clave-ojo';
+        b.innerHTML = OJO;
         b.setAttribute('aria-label', 'Mostrar contraseña');
-        const ojo = '<svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>';
-        const tachado = '<svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3l18 18M10.6 10.6a3 3 0 0 0 4.2 4.2M9.9 5.2A10.4 10.4 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-3.2 4.2M6.6 6.6C3.8 8.4 2 12 2 12s3.6 7 10 7a9.8 9.8 0 0 0 5.4-1.6"/></svg>';
-        b.innerHTML = ojo;
+        b.addEventListener('mousedown', (e) => e.preventDefault()); // no robar el foco del campo
         b.addEventListener('click', () => {
             const ver = el.type === 'password';
             el.type = ver ? 'text' : 'password';
-            b.innerHTML = ver ? tachado : ojo;
+            b.innerHTML = ver ? OJO_TACHADO : OJO;
             b.setAttribute('aria-label', ver ? 'Ocultar contraseña' : 'Mostrar contraseña');
         });
         caja.appendChild(b);
-        el.form?.addEventListener('submit', () => { el.type = 'password'; });
+
+        const aviso = document.createElement('p');
+        aviso.className = 'clave-mayus';
+        aviso.setAttribute('role', 'alert');
+        aviso.hidden = true;
+        aviso.innerHTML = '<span aria-hidden="true">⚠️</span> Bloq Mayús está activado';
+        caja.after(aviso);
+        const revisar = (e) => { if (e.getModifierState) aviso.hidden = !e.getModifierState('CapsLock'); };
+        el.addEventListener('keydown', revisar);
+        el.addEventListener('keyup', revisar);
+        el.addEventListener('blur', () => { aviso.hidden = true; });
+
+        el.form?.addEventListener('submit', () => { el.type = 'password'; b.innerHTML = OJO; });
     });
 }
 

@@ -16,11 +16,11 @@
             <h1 class="mt-4 text-2xl font-semibold text-white">Ricambio Caffè</h1>
             <p class="text-sm text-[#dccbb2]/75">Repuestos y taller de máquinas de café</p>
         </div>
-        <form method="POST" action="{{ url('/login') }}" class="card space-y-4 p-6">
+        <form method="POST" action="{{ url('/login') }}" class="card space-y-4 p-6 ring-1 ring-white/10">
             @csrf
             @error('email')<p class="rounded-xl bg-red-500/10 px-3 py-2 text-sm text-red-700">{{ $message }}</p>@enderror
-            <div><label for="email">Correo</label><input id="email" name="email" type="email" value="{{ old('email') }}" class="input" required autofocus autocomplete="username"></div>
-            <div><label for="password">Contraseña</label><input id="password" name="password" type="password" class="input" required autocomplete="current-password"></div>
+            <div><label for="email" class="flex items-center gap-1.5"><span aria-hidden="true">📧</span> Correo</label><input id="email" name="email" type="email" value="{{ old('email') }}" class="input" required autofocus autocomplete="username"></div>
+            <div><label for="password" class="flex items-center gap-1.5"><span aria-hidden="true">🔑</span> Contraseña</label><input id="password" name="password" type="password" class="input" required autocomplete="current-password" placeholder="••••••••"></div>
             <label class="flex items-center gap-2 font-normal"><input type="checkbox" name="recordar"> Recordarme</label>
             <button class="btn-primary w-full">Ingresar</button>
         </form>

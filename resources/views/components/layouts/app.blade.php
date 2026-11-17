@@ -32,6 +32,7 @@
             ['Respaldos', 'respaldos.index', 'respaldos.*', 'admin', 'respaldo'],
             ['Configuración', 'configuracion', 'configuracion', 'admin', 'config'],
             ['Usuarios', 'usuarios.index', 'usuarios.*', 'admin', 'usuario'],
+            ['Sistema', 'sistema', 'sistema', 'admin', 'actualizar'],
         ],
     ];
 @endphp

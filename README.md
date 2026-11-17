@@ -16,7 +16,9 @@ El análisis completo (fórmula del Excel, errores encontrados y cómo se corrig
 | **Terceros** | Clientes (usuario final, empresa, técnico, distribuidor/proveedor), proveedores nacionales e internacionales y técnicos con comisión. |
 | **Reportes** | Ventas y utilidad por tipo de cliente, taller entregado, comisiones de técnicos, repuestos con más movimiento e inventario valorizado por categoría. |
 | **Exportar** | Cada listado (inventario, ventas, órdenes, clientes, proveedores, máquinas, kardex, costeo) sale a **Excel (.xlsx)** o **PDF** con los filtros en pantalla. Remisiones y órdenes de servicio en PDF. |
-| **Respaldos** | Copia de la base de datos con un clic, automática a las 11:00 p. m. (`php artisan schedule:work`), se conservan 30; descarga y restauración (antes de restaurar guarda el estado actual). |
+| **Fotos** | Foto de cada repuesto (miniatura en el inventario), fotos de la máquina y de cada orden en tres columnas **Antes · Durante · Después** para ver cómo llegó y cómo se entregó. Se optimizan (máx. 1600 px, sin datos GPS) y solo se ven con sesión iniciada. |
+| **Respaldos** | Un .zip con **la base de datos y todas las fotos**, con un clic, automática a las 11:00 p. m. (`php artisan schedule:work`), se conservan 30; descarga y restauración (antes de restaurar guarda el estado actual). |
+| **Actualizar** | *Sistema → Actualizar ahora* (o `actualizar.bat`): respaldo completo, `git pull`, dependencias, migraciones y compilación. Si algo falla se detiene y deja el respaldo. |
 | **Interfaz** | Mismo lenguaje visual de control-mantenimiento: tarjetas de vidrio con desenfoque, desplegables con búsqueda (TomSelect), calendarios (Flatpickr), modo oscuro, buscador global (Ctrl+K), confirmaciones y avisos propios, gráficos (Chart.js). |
 
 ### Precios por tipo de cliente
@@ -86,7 +88,7 @@ Para usar MySQL en producción, cambie `DB_CONNECTION=mysql` y los datos de cone
 php artisan test
 ```
 
-25 pruebas, entre ellas la **paridad con las 46 filas del Excel** (costo y precio de cada fila de las 4 hojas), la carga completa de la factura 8724, el costo promedio ponderado, ventas, anulaciones, el piso de precio para vendedores, el ciclo completo de una orden, garantías, roles, cabeceras de seguridad, respaldos, todas las exportaciones y que todas las pantallas cargan.
+38 pruebas y más de 4.000 verificaciones: **paridad con las 46 filas del Excel**, las **263 líneas de la factura** una por una, el kardex cuadrado contra el stock de cada producto, el costo total exacto de la importación, ventas y órdenes cuadradas al peso, ningún precio bajo el piso, la carga completa de la factura 8724, el costo promedio ponderado, ventas, anulaciones, el piso de precio para vendedores, el ciclo completo de una orden, garantías, roles, cabeceras de seguridad, respaldos, todas las exportaciones y que todas las pantallas cargan.
 
 ## Estructura
 

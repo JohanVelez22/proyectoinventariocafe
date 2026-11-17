@@ -16,7 +16,7 @@ class ProductoController extends Controller
 {
     public function index(Request $request)
     {
-        $productos = Producto::with('categoria', 'precios')
+        $productos = Producto::with('categoria', 'precios', 'foto')
             ->buscar($request->q)
             ->when($request->categoria, fn ($q, $c) => $q->where('categoria_id', $c))
             ->when($request->estado === 'bajo', fn ($q) => $q->stockBajo())
@@ -34,7 +34,7 @@ class ProductoController extends Controller
 
     public function show(Producto $producto)
     {
-        $producto->load('categoria', 'proveedor', 'precios');
+        $producto->load('categoria', 'proveedor', 'precios', 'fotos');
 
         return view('productos.show', [
             'producto' => $producto,

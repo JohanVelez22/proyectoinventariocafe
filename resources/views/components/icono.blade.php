@@ -27,6 +27,9 @@
         'x' => '<path d="M18 6 6 18M6 6l12 12"/>',
         'menu' => '<path d="M3 6h18M3 12h18M3 18h18"/>',
         'flecha' => '<path d="m15 18-6-6 6-6"/>',
+        'camara' => '<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>',
+        'actualizar' => '<path d="M21 12a9 9 0 1 1-2.6-6.4L21 8M21 3v5h-5"/>',
+        'mayus' => '<path d="M12 4 4 13h4v6h8v-6h4z"/>',
         'editar' => '<path d="M12 20h9M16.5 3.5a2.1 2.1 0 1 1 3 3L7 19l-4 1 1-4z"/>',
     ][$n] ?? '';
 @endphp

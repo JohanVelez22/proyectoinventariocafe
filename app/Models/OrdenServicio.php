@@ -66,6 +66,11 @@ class OrdenServicio extends Model
         return $this->belongsTo(ListaPrecio::class);
     }
 
+    public function fotos()
+    {
+        return $this->morphMany(Foto::class, 'fotografiable')->oldest('id');
+    }
+
     public function trabajos()
     {
         return $this->hasMany(OrdenTrabajo::class);

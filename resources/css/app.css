@@ -46,26 +46,29 @@
 }
 
 .dark {
-    --color-espresso-950: #fbf3ea;
-    --color-espresso-900: #f2e6d8;
-    --color-espresso-800: #e5d4c0;
-    --color-espresso-700: #d3bda4;
-    --color-espresso-600: #b49a80;
-    --color-crema-50: #1a120d;
-    --color-crema-100: #241811;
-    --color-crema-200: #3a2a20;
-    --color-crema-300: #4d3a2d;
-    --color-cobre-700: #e39a5c;
-    --color-superficie: #20160f;
-    --color-barra: #120c08;
-    --vidrio: rgba(36, 24, 17, 0.62);
-    --vidrio-fuerte: rgba(36, 24, 17, 0.9);
-    --flotante: rgba(34, 23, 16, 0.98);
-    --vidrio-borde: rgba(255, 255, 255, 0.10);
-    --vidrio-brillo: inset 0 1px 0 0 rgba(255, 255, 255, 0.07);
-    --sombra: 0 18px 40px -12px rgba(0, 0, 0, 0.6), 0 2px 8px rgba(0, 0, 0, 0.3);
-    --fondo: radial-gradient(1200px 600px at 0% 0%, rgba(192, 113, 47, 0.16), transparent 60%),
-             linear-gradient(180deg, #160f0b 0%, #1d140e 100%);
+    /* Oscuro cálido de bajo contraste: textos crema apagados (nunca blanco puro) sobre carbón café */
+    --color-espresso-950: #ebe2d6;
+    --color-espresso-900: #ddd2c4;
+    --color-espresso-800: #c8bbab;
+    --color-espresso-700: #ae9f8f;
+    --color-espresso-600: #918373;
+    --color-crema-50: #17120f;
+    --color-crema-100: #1f1915;
+    --color-crema-200: #2e261f;
+    --color-crema-300: #3e342b;
+    --color-cobre-500: #c7804a;
+    --color-cobre-600: #b06a32;
+    --color-cobre-700: #d69b6c;
+    --color-superficie: #1e1814;
+    --color-barra: #110d0a;
+    --vidrio: rgba(34, 28, 23, 0.74);
+    --vidrio-fuerte: rgba(39, 32, 26, 0.94);
+    --flotante: rgba(36, 29, 24, 0.985);
+    --vidrio-borde: rgba(255, 236, 214, 0.07);
+    --vidrio-brillo: inset 0 1px 0 0 rgba(255, 236, 214, 0.04);
+    --sombra: 0 16px 36px -14px rgba(0, 0, 0, 0.55), 0 2px 6px rgba(0, 0, 0, 0.25);
+    --fondo: radial-gradient(1100px 560px at 0% 0%, rgba(199, 128, 74, 0.07), transparent 60%),
+             linear-gradient(180deg, #15110e 0%, #19140f 100%);
     color-scheme: dark;
 }
 
@@ -167,6 +170,14 @@
 .ts-dropdown-content { max-height: 280px; }
 .ts-dropdown .highlight { background: rgba(192, 113, 47, 0.22); border-radius: 3px; }
 
+/* ---- Contraseñas: ojo centrado dentro del campo y aviso de Bloq Mayús ---- */
+.campo-clave { position: relative; }
+.campo-clave > input { padding-right: 2.75rem; }
+.clave-ojo { position: absolute; right: 0.6rem; bottom: 0; height: 42px; display: inline-flex; align-items: center; color: #94a3b8; background: none; border: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.clave-mayus { margin-top: 0.35rem; display: flex; align-items: center; gap: 0.35rem; font-size: 0.75rem; font-weight: 700; color: #b45309; user-select: none; }
+.clave-mayus[hidden] { display: none; }
+.dark .clave-mayus { color: #fbbf24; }
+
 /* ---- Flatpickr en vidrio ---- */
 .flatpickr-calendar { border-radius: 1rem !important; border: 1px solid var(--vidrio-borde) !important; box-shadow: var(--sombra) !important;
     background: var(--flotante) !important; -webkit-backdrop-filter: blur(28px); backdrop-filter: blur(28px); }
@@ -182,17 +193,26 @@ input.flatpickr-input[readonly] { cursor: pointer; }
 .campo-fecha { position: relative; }
 .campo-fecha svg { position: absolute; right: 0.85rem; bottom: 12px; width: 18px; height: 18px; pointer-events: none; color: var(--color-espresso-600); }
 
-/* ---- Modo oscuro: insignias y colores de estado legibles ---- */
-.dark .badge[class*='bg-'] { background-color: color-mix(in srgb, currentColor 16%, transparent) !important; }
-.dark [class*='text-emerald-7'], .dark [class*='text-emerald-8'] { color: #6ee7b7 !important; }
-.dark [class*='text-red-6'], .dark [class*='text-red-7'], .dark [class*='text-red-8'] { color: #fca5a5 !important; }
-.dark [class*='text-amber-7'], .dark [class*='text-amber-8'] { color: #fcd34d !important; }
-.dark [class*='text-sky-8'] { color: #7dd3fc !important; }
-.dark [class*='text-violet-8'], .dark [class*='text-indigo-8'] { color: #c4b5fd !important; }
-.dark [class*='text-orange-8'] { color: #fdba74 !important; }
-.dark [class*='text-slate-7'] { color: #cbd5e1 !important; }
-.dark .bg-emerald-50, .dark .bg-red-50, .dark .bg-amber-50 { background-color: rgba(255, 255, 255, 0.05) !important; }
-.dark [class*='border-emerald-2'], .dark [class*='border-red-2'] { border-color: rgba(255, 255, 255, 0.12) !important; }
+/* ---- Modo oscuro: colores de estado apagados para no forzar la vista ---- */
+.dark .badge[class*='bg-'] { background-color: color-mix(in srgb, currentColor 13%, transparent) !important; }
+.dark [class*='text-emerald-6'], .dark [class*='text-emerald-7'], .dark [class*='text-emerald-8'] { color: #8fc9a8 !important; }
+.dark [class*='text-red-6'], .dark [class*='text-red-7'], .dark [class*='text-red-8'] { color: #e0a39b !important; }
+.dark [class*='text-amber-7'], .dark [class*='text-amber-8'] { color: #dfc189 !important; }
+.dark [class*='text-sky-8'] { color: #9fc4d8 !important; }
+.dark [class*='text-violet-8'], .dark [class*='text-indigo-8'] { color: #bcb1dc !important; }
+.dark [class*='text-orange-8'] { color: #e2b28a !important; }
+.dark [class*='text-slate-7'] { color: #bfc3c9 !important; }
+.dark .bg-emerald-50, .dark .bg-red-50, .dark .bg-amber-50, .dark [class*='bg-red-50/'], .dark [class*='bg-emerald-50/'] { background-color: rgba(255, 236, 214, 0.04) !important; }
+.dark [class*='border-emerald-2'], .dark [class*='border-red-2'] { border-color: rgba(255, 236, 214, 0.09) !important; }
+.dark .bg-emerald-600 { background-color: #4f8f6c !important; }
+.dark .btn-dark { background: #352b23; color: var(--color-espresso-950); }
+.dark .btn-dark:hover { background: #40342a; }
+.dark .btn-primary { box-shadow: none; }
+.dark img { filter: brightness(0.92); }
+
+/* ---- Capas: la tarjeta en uso se eleva para que sus menús no queden debajo de la siguiente ---- */
+.card:focus-within, .card:has(.ts-wrapper.dropdown-active), .card:has([aria-expanded='true']) { position: relative; z-index: 30; }
+header:focus-within { z-index: 40; }
 
 /* ---- Móvil: tablas sueltas en tarjetas con scroll propio ---- */
 @media (max-width: 767px) { .card > .tabla { display: block; overflow-x: auto; } }

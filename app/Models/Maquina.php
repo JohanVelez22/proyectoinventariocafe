@@ -25,6 +25,11 @@ class Maquina extends Model
         return $this->belongsTo(Cliente::class);
     }
 
+    public function fotos()
+    {
+        return $this->morphMany(Foto::class, 'fotografiable')->oldest('id');
+    }
+
     public function ordenes()
     {
         return $this->hasMany(OrdenServicio::class)->latest('fecha_ingreso')->latest('id');
