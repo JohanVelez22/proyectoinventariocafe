@@ -22,7 +22,7 @@
         </div>
         <div><label>Notas</label><textarea name="notas" rows="2" class="input">{{ old('notas', $cliente->notas) }}</textarea></div>
         <label class="flex items-center gap-2 font-normal"><input type="hidden" name="activo" value="0"><input type="checkbox" name="activo" value="1" @checked(old('activo', $cliente->activo ?? true))> Activo</label>
-        <div class="flex gap-2"><button class="btn-primary">Guardar</button>@php $volver = str_starts_with((string) request('volver'), '/') && ! str_starts_with((string) request('volver'), '//') ? request('volver') : null; @endphp
-            <a href="{{ $nuevo ? ($volver ?: route('clientes.index')) : route('clientes.show', $cliente) }}" class="btn-light">Cancelar</a></div>
+        <div class="acciones-form">@php $volver = str_starts_with((string) request('volver'), '/') && ! str_starts_with((string) request('volver'), '//') ? request('volver') : null; @endphp
+            <a href="{{ $nuevo ? ($volver ?: route('clientes.index')) : route('clientes.show', $cliente) }}" class="btn-light">Cancelar</a><button class="btn-primary">Guardar</button></div>
     </form>
 </x-layouts.app>

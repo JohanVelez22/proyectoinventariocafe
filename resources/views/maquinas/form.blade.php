@@ -21,10 +21,10 @@
             <div><label>Próximo mantenimiento</label><input type="date" name="proximo_mantenimiento" value="{{ old('proximo_mantenimiento', $maquina->proximo_mantenimiento?->toDateString()) }}" class="input"></div>
         </div>
         <div><label>Notas</label><textarea name="notas" rows="2" class="input">{{ old('notas', $maquina->notas) }}</textarea></div>
-        <div class="flex flex-wrap items-center gap-3">
-            <button class="btn-primary">Guardar</button>
-            @if ($nueva)<button name="crear_orden" value="1" class="btn-dark">Guardar y recibir en taller</button>@endif
+        <div class="acciones-form">
             <a href="{{ $nueva ? route('maquinas.index') : route('maquinas.show', $maquina) }}" class="btn-light">Cancelar</a>
+            @if ($nueva)<button name="crear_orden" value="1" class="btn-dark">Guardar y recibir en taller</button>@endif
+            <button class="btn-primary">Guardar</button>
         </div>
     </form>
 </x-layouts.app>

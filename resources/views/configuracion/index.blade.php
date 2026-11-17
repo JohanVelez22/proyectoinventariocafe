@@ -35,7 +35,7 @@
                     <option value="estandar" @selected($config['formato_impresion'] !== 'pos')>Estándar (carta)</option>
                     <option value="pos" @selected($config['formato_impresion'] === 'pos')>Tirilla POS 80 mm</option></select></div>
             </div>
-            <button class="btn-primary">Guardar configuración</button>
+            <div class="acciones-form"><button class="btn-primary">Guardar configuración</button></div>
         </form>
 
         <form method="POST" action="{{ route('configuracion.listas') }}" class="card h-fit p-5">
@@ -64,7 +64,7 @@
                 @endforeach
             </div>
             <p class="mt-3 text-xs text-espresso-600">Margen %: ganancia mínima sobre el costo; el precio de la lista nunca baja de ahí. Ejemplo: repuesto con costo de $100.000 y precio público de $175.000.</p>
-            <button class="btn-primary mt-4">Guardar listas</button>
+            <div class="acciones-form mt-4"><button class="btn-primary">Guardar listas</button></div>
         </form>
     </div>
 </x-layouts.app>

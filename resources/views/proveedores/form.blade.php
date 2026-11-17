@@ -16,6 +16,6 @@
         </div>
         <div><label>Notas (condiciones de pago, envío…)</label><textarea name="notas" rows="2" class="input">{{ old('notas', $proveedor->notas) }}</textarea></div>
         <label class="flex items-center gap-2 font-normal"><input type="hidden" name="activo" value="0"><input type="checkbox" name="activo" value="1" @checked(old('activo', $proveedor->activo ?? true))> Activo</label>
-        <div class="flex gap-2"><button class="btn-primary">Guardar</button><a href="{{ route('proveedores.index') }}" class="btn-light">Cancelar</a></div>
+        <div class="acciones-form"><a href="{{ route('proveedores.index') }}" class="btn-light">Cancelar</a><button class="btn-primary">Guardar</button></div>
     </form>
 </x-layouts.app>

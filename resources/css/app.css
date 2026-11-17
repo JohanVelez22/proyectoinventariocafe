@@ -131,7 +131,9 @@
     .tabla tfoot td { @apply h-10 px-3 align-middle; }
     .num, .tabla th.num, .tabla td.num { @apply text-right tabular-nums whitespace-nowrap; }
 
-    .badge { @apply inline-flex h-6 items-center rounded-full px-2.5 text-xs font-semibold whitespace-nowrap; }
+    .badge { @apply inline-flex h-6 items-center justify-center rounded-full px-2.5 text-xs leading-none font-semibold whitespace-nowrap; }
+    /* Botones al final de un formulario: a la derecha, la acción principal de última */
+    .acciones-form { @apply flex flex-wrap items-center justify-end gap-2; }
     .link { @apply font-medium text-cobre-700 hover:underline; }
     .kpi { @apply card relative flex flex-col justify-between overflow-hidden p-5; min-height: 116px; }
     /* Acento de color: solo un degradado suave en la esquina, sin franjas */

@@ -20,6 +20,6 @@
             </div>
         </fieldset>
         <p class="text-xs text-espresso-600">El correo y el rol los cambia el administrador en Usuarios.</p>
-        <button class="btn-primary">Guardar</button>
+        <div class="acciones-form"><button class="btn-primary">Guardar</button></div>
     </form>
 </x-layouts.app>

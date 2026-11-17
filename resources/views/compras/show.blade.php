@@ -1,5 +1,6 @@
 @php use App\Support\Formato as F; $borrador = $compra->estado === 'borrador'; @endphp
 <x-layouts.app :titulo="$compra->numero.' · '.$compra->proveedor->nombre">
+    @if ($borrador)<x-pasos :pasos="[['Datos de la factura', 'Proveedor, fecha, forma de pago e IVA'], ['Artículos', 'Código o artículo nuevo, cantidad y costo o valor'], ['Recibir mercancía', 'Entra al inventario y a caja o cuentas por pagar']]" :actual="$compra->items->isEmpty() ? 2 : 3" />@endif
     <div class="mb-4 flex flex-wrap items-center gap-2">
         <a href="{{ route('compras.index') }}" class="link text-sm">← Compras</a>
         <x-estado :estado="$compra->estado === 'recibida' ? 'recibida_imp' : $compra->estado" />
@@ -11,7 +12,7 @@
                 <a href="{{ route('compras.edit', $compra) }}" class="btn-light btn-sm"><x-icono n="editar" class="size-4" /> Editar</a>
                 <form method="POST" action="{{ route('compras.recibir', $compra) }}" data-titulo="¿Recibir la compra?"
                       data-confirmar="Entra el stock al inventario{{ $compra->forma_pago === 'contado' ? ' y sale '.F::pesos($compra->total).' de caja' : ' y queda como cuenta por pagar' }}. Después no se puede editar.">
-                    @csrf<button class="btn-primary btn-sm">Recibir mercancía</button></form>
+                    @csrf<button class="btn-primary btn-sm" @disabled($compra->items->isEmpty()) title="{{ $compra->items->isEmpty() ? 'Agregue al menos un artículo para recibir la compra' : 'Entra el stock al inventario' }}">Recibir mercancía</button></form>
             @endif
         </div>
     </div>
@@ -43,7 +44,7 @@
                         @if ($borrador)<td class="w-10"><form method="POST" action="{{ route('compras.items.destroy', [$compra, $it]) }}">@csrf @method('DELETE')<button class="btn-icon" aria-label="Quitar"><x-icono n="x" class="size-4" /></button></form></td>@endif
                     </tr>
                 @empty
-                    <tr><td colspan="7" class="py-8 text-center text-espresso-600">Agregue los artículos de la factura.</td></tr>
+                    <tr><td colspan="7" class="py-8 text-center text-espresso-600">Todavía no hay artículos: agréguelos con el formulario de abajo (del inventario o nuevos), con la cantidad y el costo unitario o el valor total de la línea.</td></tr>
                 @endforelse
                 </tbody>
             </table>

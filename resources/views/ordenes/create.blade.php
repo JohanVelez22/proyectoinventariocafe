@@ -33,7 +33,7 @@
                     <div class="sm:col-span-4"><label>Accesorios recibidos</label><input name="accesorios_recibidos" value="{{ old('accesorios_recibidos') }}" class="input" placeholder="Portafiltros, mangueras, jarras…"></div>
                 </div>
             </section>
-            <button class="btn-primary">Crear orden</button>
+            <div class="acciones-form"><a href="{{ route('ordenes.index') }}" class="btn-light">Cancelar</a><button class="btn-primary">Crear orden</button></div>
         </form>
     @endif
 </x-layouts.app>

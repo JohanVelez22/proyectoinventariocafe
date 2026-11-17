@@ -9,6 +9,6 @@
             <div><label>Programar preventivo a los (días)</label><input type="number" min="1" name="dias_proximo_mantenimiento" value="{{ old('dias_proximo_mantenimiento', $servicio->dias_proximo_mantenimiento) }}" class="input"><p class="mt-1 text-xs text-espresso-600">Al entregar, la máquina queda con la fecha del próximo mantenimiento.</p></div>
         </div>
         <label class="flex items-center gap-2 font-normal"><input type="hidden" name="activo" value="0"><input type="checkbox" name="activo" value="1" @checked(old('activo', $servicio->activo ?? true))> Activo</label>
-        <div class="flex gap-2"><button class="btn-primary">Guardar</button><a href="{{ route('servicios.index') }}" class="btn-light">Cancelar</a></div>
+        <div class="acciones-form"><a href="{{ route('servicios.index') }}" class="btn-light">Cancelar</a><button class="btn-primary">Guardar</button></div>
     </form>
 </x-layouts.app>

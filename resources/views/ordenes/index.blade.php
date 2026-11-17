@@ -23,7 +23,7 @@
             <tbody>
             @forelse ($ordenes as $o)
                 <tr>
-                    <td><a href="{{ route('ordenes.show', $o) }}" class="link">{{ $o->numero }}</a>@if ($o->orden_garantia_de_id)<span class="badge ml-1 bg-violet-100 text-violet-800">Garantía</span>@endif</td>
+                    <td><span class="inline-flex items-center gap-2 whitespace-nowrap"><a href="{{ route('ordenes.show', $o) }}" class="link">{{ $o->numero }}</a>@if ($o->orden_garantia_de_id)<span class="badge bg-violet-100 text-violet-800">Garantía</span>@endif</span></td>
                     <td>{{ $o->fecha_ingreso->format('d/m/Y') }}</td>
                     <td>{{ $o->cliente->nombre }}</td>
                     <td>{{ $o->maquina->marca }} {{ $o->maquina->modelo }}<p class="text-xs text-espresso-600">{{ $o->maquina->serie }}</p></td>

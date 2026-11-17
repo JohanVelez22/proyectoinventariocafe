@@ -1,5 +1,6 @@
 @php $nueva = ! $compra->exists; @endphp
 <x-layouts.app :titulo="$nueva ? 'Nueva compra' : 'Editar '.$compra->numero">
+    @if ($nueva)<x-pasos :pasos="[['Datos de la factura', 'Proveedor, fecha, forma de pago e IVA'], ['Artículos', 'Código o artículo nuevo, cantidad y costo o valor'], ['Recibir mercancía', 'Entra al inventario y a caja o cuentas por pagar']]" :actual="1" />@endif
     <form method="POST" action="{{ $nueva ? route('compras.store') : route('compras.update', $compra) }}" class="card space-y-4 p-5">
         @csrf @unless ($nueva) @method('PUT') @endunless
         <div class="grid gap-4 sm:grid-cols-4">
@@ -16,6 +17,6 @@
         </div>
         <div><label>Notas</label><textarea name="notas" rows="2" class="input">{{ old('notas', $compra->notas) }}</textarea></div>
         <p class="text-xs text-espresso-600">El IVA entra al costo del inventario solo si así está configurado (Configuración → "El IVA hace parte del costo"), igual que en las importaciones.</p>
-        <div class="flex gap-2"><button class="btn-primary">{{ $nueva ? 'Crear y agregar productos' : 'Guardar' }}</button><a href="{{ $nueva ? route('compras.index') : route('compras.show', $compra) }}" class="btn-light">Cancelar</a></div>
+        <div class="acciones-form"><a href="{{ $nueva ? route('compras.index') : route('compras.show', $compra) }}" class="btn-light">Cancelar</a><button class="btn-primary">{{ $nueva ? 'Siguiente: agregar artículos' : 'Guardar' }}</button></div>
     </form>
 </x-layouts.app>

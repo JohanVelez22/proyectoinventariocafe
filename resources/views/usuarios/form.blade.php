@@ -12,6 +12,6 @@
             <div><label>Confirmar contraseña</label><input type="password" name="password_confirmation" data-confirma="password" class="input" autocomplete="new-password"></div>
         </div>
         <label class="flex items-center gap-2 font-normal"><input type="hidden" name="activo" value="0"><input type="checkbox" name="activo" value="1" @checked(old('activo', $usuario->activo))> Activo</label>
-        <div class="flex gap-2"><button class="btn-primary">Guardar</button><a href="{{ route('usuarios.index') }}" class="btn-light">Cancelar</a></div>
+        <div class="acciones-form"><a href="{{ route('usuarios.index') }}" class="btn-light">Cancelar</a><button class="btn-primary">Guardar</button></div>
     </form>
 </x-layouts.app>

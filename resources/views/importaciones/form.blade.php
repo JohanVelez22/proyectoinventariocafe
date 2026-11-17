@@ -1,5 +1,6 @@
 @php $nuevo = ! $importacion->exists; @endphp
 <x-layouts.app :titulo="$nuevo ? 'Nueva importación' : 'Parámetros de '.$importacion->numero">
+    @if ($nuevo)<x-pasos :pasos="[['Factura y costos', 'Proveedor, moneda, TRM, flete y aranceles'], ['Líneas', 'Referencias, cantidades y precios de la factura'], ['Recibir mercancía', 'Entra al inventario con el costo puesto']]" :actual="1" />@endif
     <form method="POST" action="{{ $nuevo ? route('importaciones.store') : route('importaciones.update', $importacion) }}"
           class="space-y-6" x-data="{ metodo: '{{ old('metodo_flete', $importacion->metodo_flete) }}' }">
         @csrf @unless ($nuevo) @method('PUT') @endunless
@@ -41,6 +42,6 @@
             </div>
         </section>
         <section class="card p-5"><label>Notas</label><textarea name="notas" rows="2" class="input">{{ old('notas', $importacion->notas) }}</textarea></section>
-        <div class="flex gap-2"><button class="btn-primary">{{ $nuevo ? 'Crear y agregar líneas' : 'Guardar y recalcular' }}</button><a href="{{ $nuevo ? route('importaciones.index') : route('importaciones.show', $importacion) }}" class="btn-light">Cancelar</a></div>
+        <div class="acciones-form"><a href="{{ $nuevo ? route('importaciones.index') : route('importaciones.show', $importacion) }}" class="btn-light">Cancelar</a><button class="btn-primary">{{ $nuevo ? 'Crear y agregar líneas' : 'Guardar y recalcular' }}</button></div>
     </form>
 </x-layouts.app>

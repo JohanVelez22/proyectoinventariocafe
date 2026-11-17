@@ -13,6 +13,6 @@
                 <p class="mt-1 text-xs text-espresso-600">Con usuario, el técnico ve sus órdenes al ingresar.</p></div>
         </div>
         <label class="flex items-center gap-2 font-normal"><input type="hidden" name="activo" value="0"><input type="checkbox" name="activo" value="1" @checked(old('activo', $tecnico->activo ?? true))> Activo</label>
-        <div class="flex gap-2"><button class="btn-primary">Guardar</button><a href="{{ route('tecnicos.index') }}" class="btn-light">Cancelar</a></div>
+        <div class="acciones-form"><a href="{{ route('tecnicos.index') }}" class="btn-light">Cancelar</a><button class="btn-primary">Guardar</button></div>
     </form>
 </x-layouts.app>

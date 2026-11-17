@@ -41,6 +41,6 @@
             </div>
         </section>
 
-        <div class="flex gap-2"><button class="btn-primary">Guardar</button><a href="{{ $nuevo ? route('productos.index') : route('productos.show', $producto) }}" class="btn-light">Cancelar</a></div>
+        <div class="acciones-form"><a href="{{ $nuevo ? route('productos.index') : route('productos.show', $producto) }}" class="btn-light">Cancelar</a><button class="btn-primary">Guardar</button></div>
     </form>
 </x-layouts.app>

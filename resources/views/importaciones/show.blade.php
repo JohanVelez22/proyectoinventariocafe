@@ -9,7 +9,7 @@
             <x-exportar conjunto="importacion" :params="['id' => $imp->id]" />
             @if ($edit)
                 <a href="{{ route('importaciones.edit', $imp) }}" class="btn-light btn-sm">Parámetros</a>
-                <form method="POST" action="{{ route('importaciones.recibir', $imp) }}" data-titulo="¿Recibir la mercancía?" data-confirmar="Entra el stock al inventario y se actualizan costos y precios. Después no se puede editar.">@csrf<button class="btn-primary btn-sm">Recibir mercancía</button></form>
+                <form method="POST" action="{{ route('importaciones.recibir', $imp) }}" data-titulo="¿Recibir la mercancía?" data-confirmar="Entra el stock al inventario y se actualizan costos y precios. Después no se puede editar.">@csrf<button class="btn-primary btn-sm" @disabled($imp->items->isEmpty()) title="{{ $imp->items->isEmpty() ? 'Agregue al menos una línea para recibir la importación' : 'Entra el stock al inventario' }}">Recibir mercancía</button></form>
             @elseif ($imp->estado === 'recibida')
                 <form method="POST" action="{{ route('importaciones.anular', $imp) }}" data-titulo="¿Anular la importación?" data-confirmar="Se saca del inventario el stock que entró con ella." data-peligro>@csrf<button class="btn-danger btn-sm">Anular</button></form>
             @endif

@@ -16,6 +16,6 @@
             <div><label>Descuento (COP)</label><input data-pesos type="text" inputmode="decimal" name="descuento" value="{{ old('descuento', $orden->descuento + 0) }}" class="input"></div>
             <div><label>Días de garantía</label><input type="number" min="0" max="365" name="garantia_dias" value="{{ old('garantia_dias', $orden->garantia_dias) }}" class="input"></div>
         </div>
-        <div class="flex gap-2"><button class="btn-primary">Guardar</button><a href="{{ route('ordenes.show', $orden) }}" class="btn-light">Cancelar</a></div>
+        <div class="acciones-form"><a href="{{ route('ordenes.show', $orden) }}" class="btn-light">Cancelar</a><button class="btn-primary">Guardar</button></div>
     </form>
 </x-layouts.app>
