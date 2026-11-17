@@ -41,7 +41,12 @@ class ClienteController extends Controller
         $cliente->load(['listaPrecio', 'maquinas', 'ventas' => fn ($q) => $q->latest('id')->limit(15),
             'ordenes' => fn ($q) => $q->with('maquina')->latest('id')->limit(15)]);
 
-        return view('clientes.show', compact('cliente'));
+        // Saldo pendiente (todas las ventas y órdenes, no solo las 15 recientes): lo mismo que muestra Cartera
+        $saldo = $cliente->ventas()->with('pagos')->where('estado', '!=', 'anulada')->get()->sum('saldo')
+            + $cliente->ordenes()->with('pagos')->where('estado', 'entregada')->get()->sum('saldo');
+        $enTaller = $cliente->ordenes()->with('pagos')->whereNotIn('estado', ['entregada', 'cancelada'])->get()->sum('saldo');
+
+        return view('clientes.show', compact('cliente', 'saldo', 'enTaller'));
     }
 
     public function edit(Cliente $cliente)

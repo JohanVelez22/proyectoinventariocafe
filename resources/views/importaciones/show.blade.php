@@ -4,7 +4,7 @@
         <a href="{{ route('importaciones.index') }}" class="link text-sm">← Importaciones</a>
         <x-estado :estado="$imp->estado === 'recibida' ? 'recibida_imp' : $imp->estado" />
         <span class="text-sm text-espresso-600">Factura {{ $imp->factura_proveedor ?: '—' }} · {{ $imp->fecha->format('d/m/Y') }}{{ $imp->recibida_en ? ' · recibida '.$imp->recibida_en->format('d/m/Y H:i') : '' }}</span>
-        <div class="ml-auto flex flex-wrap justify-end gap-2">
+        <div class="acciones-encabezado ml-auto flex flex-wrap justify-end gap-2">
             <x-historial modulo="importacion" :id="$imp->id" />
             <x-exportar conjunto="importacion" :params="['id' => $imp->id]" />
             @if ($edit)
@@ -19,7 +19,7 @@
     {{-- Resumen de la cadena de costo --}}
     <div class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 2xl:grid-cols-6">
         <div data-tono="azul" class="kpi"><p class="kpi-l">Mercancía</p><p class="kpi-v text-xl">{{ F::moneda($t['valor_moneda'], $imp->moneda) }}</p><p class="text-xs text-espresso-600">× TRM {{ F::num($imp->trm, 2) }} = {{ F::pesos($t['valor_cop']) }}</p></div>
-        <div data-tono="violeta" class="kpi"><p class="kpi-l">Arancel {{ F::num($imp->arancel_pct, 2) }} %</p><p class="kpi-v text-xl">{{ F::pesos($t['arancel']) }}</p></div>
+        <div data-tono="violeta" class="kpi"><p class="kpi-l">Arancel {{ F::num($imp->arancel_pct, 2) }} %</p><p class="kpi-v text-xl">{{ F::pesos($t['arancel']) }}</p><p class="text-xs text-espresso-600">sobre la mercancía en pesos</p></div>
         <div data-tono="violeta" class="kpi"><p class="kpi-l">IVA {{ F::num($imp->iva_pct, 2) }} %</p><p class="kpi-v text-xl">{{ F::pesos($t['iva']) }}</p><p class="text-xs text-espresso-600">{{ $imp->iva_como_costo ? 'sumado al costo' : 'descontable (no suma)' }}</p></div>
         <div data-tono="azul" class="kpi"><p class="kpi-l">Envío + otros</p><p class="kpi-v text-xl">{{ F::pesos($t['flete'] + $t['otros']) }}</p>
             <p class="text-xs text-espresso-600">@if ($t['tarifa_gramo_efectiva']) = {{ F::num($t['tarifa_gramo_efectiva'], 1) }} COP/g @elseif ($imp->peso_neto_kg && $t['flete_factura_cop']) ≈ {{ F::num($t['flete_factura_cop'] / ($imp->peso_neto_kg * 1000), 1) }} COP/g (por peso neto) @endif</p></div>

@@ -3,11 +3,11 @@
     <div class="mb-4 flex flex-wrap items-center gap-2">
         <a href="{{ route('ventas.index') }}" class="link text-sm">← Ventas</a>
         <x-estado :estado="$venta->estado" />
-        <div class="ml-auto flex flex-wrap justify-end gap-2"><x-historial modulo="venta" :id="$venta->id" /><x-imprimir :url="route('ventas.imprimir', $venta)" />
+        <div class="acciones-encabezado ml-auto flex flex-wrap justify-end gap-2"><x-historial modulo="venta" :id="$venta->id" /><x-imprimir :url="route('ventas.imprimir', $venta)" />
             <a href="{{ route('ventas.pdf', $venta) }}" class="btn-light btn-sm"><x-icono n="pdf" class="size-4" /> PDF</a></div>
     </div>
     <div class="grid gap-6 lg:grid-cols-3">
-        <section class="card lg:col-span-2">
+        <section class="card self-start lg:col-span-2">
             <div class="card-h"><h2 class="card-t">Detalle</h2><span class="text-sm text-espresso-600">{{ $venta->fecha->format('d/m/Y') }} · {{ $venta->listaPrecio->nombre }}</span></div>
             <div class="overflow-x-auto">
             <table class="tabla">

@@ -6,7 +6,7 @@
         <x-estado :estado="$compra->estado === 'recibida' ? 'recibida_imp' : $compra->estado" />
         <x-telefono :numero="$compra->proveedor->telefono" vacio="" class="text-sm" :mensaje="'Hola, le escribimos de '.\App\Support\Telefono::empresa().' sobre la compra '.($compra->factura_proveedor ? 'factura '.$compra->factura_proveedor : $compra->numero).'.'" />
         <span class="text-sm text-espresso-600">Factura {{ $compra->factura_proveedor ?: '—' }} · {{ $compra->fecha->format('d/m/Y') }} · {{ $compra->forma_pago === 'credito' ? 'Crédito' : 'Contado' }} · {{ \App\Models\Pago::METODOS[$compra->metodo] ?? $compra->metodo }}</span>
-        <div class="ml-auto flex flex-wrap justify-end gap-2">
+        <div class="acciones-encabezado ml-auto flex flex-wrap justify-end gap-2">
             <x-historial modulo="compra" :id="$compra->id" />
             @if ($borrador)
                 <a href="{{ route('compras.edit', $compra) }}" class="btn-light btn-sm"><x-icono n="editar" class="size-4" /> Editar</a>
@@ -25,7 +25,7 @@
     </div>
 
     <div class="mt-6 grid gap-6 lg:grid-cols-[1fr_22rem]">
-        <section class="card min-w-0">
+        <section class="card min-w-0 self-start">
             <div class="card-h"><h2 class="card-t">Productos</h2></div>
             <div class="overflow-x-auto">
             <table class="tabla">

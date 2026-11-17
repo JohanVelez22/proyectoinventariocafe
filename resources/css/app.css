@@ -349,6 +349,13 @@ input.flatpickr-input[readonly] { cursor: pointer; }
 .card:focus-within, .card:has(.ts-wrapper.dropdown-active), .card:has([aria-expanded='true']) { position: relative; z-index: 30; }
 header:focus-within { z-index: 40; }
 
+/* ---- Móvil: los botones del encabezado de una ficha ocupan el ancho y se reparten parejo ---- */
+@media (max-width: 639px) {
+    .acciones-encabezado { width: 100%; justify-content: stretch; }
+    .acciones-encabezado > * { flex: 1 1 auto; }
+    .acciones-encabezado > form > button, .acciones-encabezado > .relative.inline-flex > a:first-child { width: 100%; flex: 1 1 auto; }
+}
+
 /* ---- Móvil: tablas sueltas en tarjetas con scroll propio ---- */
 @media (max-width: 767px) { .card > .tabla { display: block; overflow-x: auto; } }
 

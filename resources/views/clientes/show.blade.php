@@ -3,8 +3,8 @@
     <div class="mb-4 flex flex-wrap items-center gap-2">
         <a href="{{ route('clientes.index') }}" class="link text-sm">← Clientes</a>
         <span class="badge bg-crema-200 text-espresso-700">{{ $cliente->tipo_nombre }}</span>
-        <span class="badge bg-sky-100 text-sky-800">{{ $cliente->listaPrecio->nombre }}</span>
-        <div class="ml-auto flex flex-wrap justify-end gap-2">
+        @if ($cliente->listaPrecio->nombre !== $cliente->tipo_nombre)<span class="badge bg-sky-100 text-sky-800" title="Lista de precios del cliente">Precios: {{ $cliente->listaPrecio->nombre }}</span>@endif
+        <div class="acciones-encabezado ml-auto flex flex-wrap justify-end gap-2">
             <x-historial modulo="cliente" :id="$cliente->id" />
             <a href="{{ route('clientes.edit', $cliente) }}" class="btn-light btn-sm">Editar</a>
             <a href="{{ route('maquinas.create', ['cliente_id' => $cliente->id]) }}" class="btn-light btn-sm"><x-icono n="mas" class="size-4" /> Máquina</a>
@@ -12,8 +12,14 @@
         </div>
     </div>
     <div class="grid gap-6 lg:grid-cols-3">
-        <section class="card p-5 text-sm">
+        <section class="card self-start p-5 text-sm">
             <h2 class="card-t">Datos</h2>
+            @if ($saldo > 0.5 || $enTaller > 0.5)
+                <a href="{{ auth()->user()->tieneRol('vendedor') ? route('cartera') : '#' }}" class="mt-3 block rounded-xl border px-3 py-2 {{ $saldo > 0.5 ? 'border-red-200 bg-red-50 dark:border-red-500/30 dark:bg-red-500/10' : 'border-crema-200 bg-crema-100/60' }}">
+                    @if ($saldo > 0.5)<p class="kpi-l">Saldo pendiente</p><p class="text-lg font-bold tabular-nums text-red-700">{{ F::pesos($saldo) }}</p>@endif
+                    @if ($enTaller > 0.5)<p class="text-xs text-espresso-600">{{ F::pesos($enTaller) }} por cobrar al entregar en taller</p>@endif
+                </a>
+            @endif
             <dl class="mt-3 space-y-2">
                 <div><dt class="kpi-l">Documento</dt><dd>{{ $cliente->tipo_documento }} {{ $cliente->documento ?? '—' }}</dd></div>
                 <div><dt class="kpi-l">Contacto</dt><dd>{{ $cliente->contacto ?? '—' }}</dd></div>
@@ -46,7 +52,7 @@
                 </tbody></table>
             </section>
             <section class="card">
-                <div class="card-h"><h2 class="card-t">Compras</h2></div>
+                <div class="card-h"><h2 class="card-t">Compras del cliente</h2></div>
                 <table class="tabla"><tbody>
                 @forelse ($cliente->ventas as $v)
                     <tr><td>@if (auth()->user()->tieneRol('vendedor'))<a href="{{ route('ventas.show', $v) }}" class="link">{{ $v->numero }}</a>@else{{ $v->numero }}@endif</td><td>{{ $v->fecha->format('d/m/Y') }}</td><td><x-estado :estado="$v->estado" /></td><td class="num">{{ F::pesos($v->total) }}</td></tr>
