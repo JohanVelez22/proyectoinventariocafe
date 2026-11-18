@@ -1,6 +1,6 @@
 # Ricambio Caffè — notas para agentes
 
-Laravel 13 + Blade + Tailwind 4 + Alpine. SQLite en desarrollo. Todo el texto de la interfaz va en español.
+Laravel 13 + Blade + Tailwind 4 + Alpine. MySQL 8 (ServBay, bases ricambio_caffe y ricambio_demo); SQLite sigue funcionando cambiando `.env`. Todo el texto de la interfaz va en español.
 
 - Lee `docs/ANALISIS.md` antes de tocar costeo o precios: explica la fórmula del Excel del cliente.
 - El stock solo cambia a través de `App\Services\InventarioService` (deja kardex y costo promedio). No escribas `productos.stock` directamente.
