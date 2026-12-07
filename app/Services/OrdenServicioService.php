@@ -67,6 +67,7 @@ class OrdenServicioService
         }
 
         DB::transaction(function () use ($orden, $nuevo, $nota) {
+            $orden = $this->bloquearAbierta($orden);
             $anterior = $orden->estado;
             if ($nuevo === 'cancelada') {
                 // Los repuestos vuelven al inventario
@@ -92,6 +93,7 @@ class OrdenServicioService
     private function entregar(OrdenServicio $orden, ?string $nota): void
     {
         DB::transaction(function () use ($orden, $nota) {
+            $orden = $this->bloquearAbierta($orden);
             $anterior = $orden->estado;
             $orden->update([
                 'estado' => 'entregada',
@@ -119,6 +121,7 @@ class OrdenServicioService
         $this->asegurarAbierta($orden);
 
         return DB::transaction(function () use ($orden, $producto, $cantidad, $precio) {
+            $orden = $this->bloquearAbierta($orden);
             $precio ??= $this->precios->precio($producto, $orden->listaPrecio);
             app(VentaService::class)->validarPiso($producto, $precio, $orden->listaPrecio);
             $mov = $this->inventario->salida($producto, $cantidad, 'salida_servicio', $orden, $orden->numero);
@@ -141,6 +144,10 @@ class OrdenServicioService
     {
         $this->asegurarAbierta($orden);
         DB::transaction(function () use ($orden, $r) {
+            $orden = $this->bloquearAbierta($orden);
+            if (! $orden->repuestos()->whereKey($r->id)->exists()) { // ya lo retiró otra persona: no devolver dos veces
+                return;
+            }
             $this->inventario->entrada($r->producto, $r->cantidad, 0, 'devolucion_servicio', $orden, "Retirado de {$orden->numero}");
             $this->evento($orden, 'repuesto', "Repuesto retirado y devuelto al inventario: {$r->cantidad} × {$r->descripcion}.");
             $r->delete();
@@ -183,14 +190,16 @@ class OrdenServicioService
 
     public function registrarPago(OrdenServicio $orden, float $monto, string $metodo, ?string $referencia = null): Pago
     {
-        $orden->loadMissing('pagos');
-        if ($orden->estado === 'cancelada') {
-            throw ValidationException::withMessages(['monto' => 'La orden está cancelada.']);
-        }
-        if ($monto <= 0 || $monto > $orden->saldo + 0.01) {
-            throw ValidationException::withMessages(['monto' => 'El abono debe ser mayor a 0 y no superar el saldo ('.Formato::pesos($orden->saldo).').']);
-        }
         $pago = DB::transaction(function () use ($orden, $monto, $metodo, $referencia) {
+            // El saldo se revisa con la orden bloqueada: dos abonos simultáneos no pueden pasarse del total
+            $orden = OrdenServicio::query()->lockForUpdate()->findOrFail($orden->id)->load('pagos');
+            if ($orden->estado === 'cancelada') {
+                throw ValidationException::withMessages(['monto' => 'La orden está cancelada.']);
+            }
+            if ($monto <= 0 || $monto > $orden->saldo + 0.01) {
+                throw ValidationException::withMessages(['monto' => 'El abono debe ser mayor a 0 y no superar el saldo ('.Formato::pesos($orden->saldo).').']);
+            }
+
             $pago = $orden->pagos()->create([
                 'fecha' => now()->toDateString(), 'monto' => $monto, 'metodo' => $metodo,
                 'referencia' => $referencia, 'user_id' => auth()->id(),
@@ -229,5 +238,14 @@ class OrdenServicioService
         if (! $orden->abierta) {
             throw ValidationException::withMessages(['orden' => 'La orden está cerrada; no se puede modificar.']);
         }
+    }
+
+    /** Dentro de una transacción: bloquea la orden y vuelve a revisar que siga abierta (otra persona pudo cerrarla). */
+    private function bloquearAbierta(OrdenServicio $orden): OrdenServicio
+    {
+        $orden = OrdenServicio::query()->lockForUpdate()->findOrFail($orden->id);
+        $this->asegurarAbierta($orden);
+
+        return $orden;
     }
 }

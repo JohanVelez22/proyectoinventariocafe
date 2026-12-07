@@ -135,7 +135,7 @@ El sistema usa **MySQL** (bases `ricambio_caffe` y `ricambio_demo`, usuario `ric
 - **Pasar datos de SQLite (o de cualquier respaldo) a MySQL:** `php artisan migrate --force` y luego `php artisan ricambio:restaurar database/database.sqlite`. Compara bien: conserva los id, los saldos y el kardex. Antes guarda un respaldo de lo que haya en MySQL.
 - **Respaldos con MySQL:** el .zip trae `database.json` (todas las tablas) y las fotos; se restaura desde *Respaldos* igual que antes. Los respaldos viejos de SQLite también se pueden restaurar en MySQL.
 - **Volver a SQLite:** `DB_CONNECTION=sqlite` en `.env` (sin las demás líneas `DB_`), `php artisan migrate` y restaurar un respaldo.
-- **Pruebas contra MySQL:** `vendor/bin/phpunit -c phpunit.mysql.xml` (usa la base `ricambio_test`; ajuste puerto y usuario en ese archivo).
+- **Pruebas contra MySQL:** `vendor/bin/phpunit -c phpunit.mysql.xml` (usa la base `ricambio_test`). La clave del usuario `ricambio` se pasa como variable de entorno, sin escribirla en el archivo: en PowerShell `$env:DB_PASSWORD = '...'` antes del comando (también `DB_PORT` y `DB_USERNAME`).
 
 ## Pruebas
 

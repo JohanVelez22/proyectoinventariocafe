@@ -18,7 +18,10 @@ class ExportacionController extends Controller
     {
         // Las exportaciones grandes (inventario completo en PDF) superan los 128 MB por defecto de PHP
         ini_set('memory_limit', '512M');
-        set_time_limit(120);
+        // En las pruebas todo corre en un solo proceso: el límite (que en Windows cuenta tiempo real) cortaría la suite
+        if (! app()->runningUnitTests()) {
+            set_time_limit(120);
+        }
     }
 
     public function listado(Request $request, string $conjunto, string $formato, ReporteDatos $datos)

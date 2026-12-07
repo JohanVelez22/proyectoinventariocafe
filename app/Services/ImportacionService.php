@@ -27,6 +27,9 @@ class ImportacionService
 
         return DB::transaction(function () use ($imp) {
             $imp = Importacion::query()->lockForUpdate()->findOrFail($imp->id);
+            if ($imp->estado !== 'borrador') { // otra persona la recibió al mismo tiempo
+                throw ValidationException::withMessages(['estado' => 'Solo se puede recibir una importación en borrador.']);
+            }
             $calc = $this->costeo->paraImportacion($imp);
             $categoriaOtros = null;
 
@@ -83,6 +86,10 @@ class ImportacionService
     public function anular(Importacion $imp): void
     {
         DB::transaction(function () use ($imp) {
+            $imp = Importacion::query()->lockForUpdate()->findOrFail($imp->id);
+            if ($imp->estado === 'anulada') { // otra persona la anuló al mismo tiempo
+                return;
+            }
             if ($imp->estado === 'recibida') {
                 foreach ($imp->items as $item) {
                     $this->inventario->salida($item->producto, $item->cantidad, 'ajuste_salida', $imp, "Anulación {$imp->numero}");

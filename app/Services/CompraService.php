@@ -50,6 +50,9 @@ class CompraService
 
         return DB::transaction(function () use ($compra) {
             $compra = Compra::lockForUpdate()->findOrFail($compra->id);
+            if ($compra->estado !== 'borrador') { // otra persona la recibió al mismo tiempo
+                throw ValidationException::withMessages(['estado' => 'Solo se recibe una compra en borrador.']);
+            }
             $this->recalcular($compra);
             $otros = null;
             foreach ($compra->items as $item) {
@@ -92,16 +95,19 @@ class CompraService
     /** Pago (total o parcial) de una compra a crédito. */
     public function pagar(Compra $compra, float $monto, string $metodo): MovimientoCaja
     {
-        $compra->loadMissing('pagos', 'proveedor');
-        if ($compra->estado !== 'recibida') {
-            throw ValidationException::withMessages(['monto' => 'Solo se pagan compras recibidas.']);
-        }
-        if ($monto <= 0 || $monto > $compra->saldo + 0.01) {
-            throw ValidationException::withMessages(['monto' => 'El pago debe ser mayor a 0 y no superar el saldo ('.Formato::pesos($compra->saldo).').']);
-        }
+        return DB::transaction(function () use ($compra, $monto, $metodo) {
+            // El saldo se revisa con la compra bloqueada: dos pagos simultáneos no pueden pasarse del total
+            $compra = Compra::query()->lockForUpdate()->findOrFail($compra->id)->load('pagos', 'proveedor');
+            if ($compra->estado !== 'recibida') {
+                throw ValidationException::withMessages(['monto' => 'Solo se pagan compras recibidas.']);
+            }
+            if ($monto <= 0 || $monto > $compra->saldo + 0.01) {
+                throw ValidationException::withMessages(['monto' => 'El pago debe ser mayor a 0 y no superar el saldo ('.Formato::pesos($compra->saldo).').']);
+            }
 
-        return $this->caja->registrar('egreso', ConceptoCaja::porClave('compra'), $monto, $metodo, null,
-            $compra->proveedor->nombre, "Pago compra {$compra->numero}", $compra);
+            return $this->caja->registrar('egreso', ConceptoCaja::porClave('compra'), $monto, $metodo, null,
+                $compra->proveedor->nombre, "Pago compra {$compra->numero}", $compra);
+        });
     }
 
     /** Anula la compra: saca del inventario lo que entró y anula los pagos de caja. */
@@ -111,6 +117,10 @@ class CompraService
             return;
         }
         DB::transaction(function () use ($compra, $motivo) {
+            $compra = Compra::lockForUpdate()->findOrFail($compra->id);
+            if ($compra->estado === 'anulada') { // otra persona la anuló al mismo tiempo
+                return;
+            }
             if ($compra->estado === 'recibida') {
                 foreach ($compra->items()->with('producto')->get() as $item) {
                     $this->inventario->salida($item->producto, $item->cantidad, 'devolucion_compra', $compra, "Anulación {$compra->numero}");

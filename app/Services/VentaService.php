@@ -96,15 +96,16 @@ class VentaService
 
     public function registrarPago(Venta $venta, float $monto, string $metodo, ?string $referencia = null): Pago
     {
-        $venta->loadMissing('pagos');
-        if ($venta->estado === 'anulada') {
-            throw ValidationException::withMessages(['monto' => 'La venta está anulada.']);
-        }
-        if ($monto <= 0 || $monto > $venta->saldo + 0.01) {
-            throw ValidationException::withMessages(['monto' => 'El pago debe ser mayor a 0 y no superar el saldo ('.number_format($venta->saldo, 0, ',', '.').').']);
-        }
-
         return DB::transaction(function () use ($venta, $monto, $metodo, $referencia) {
+            // El saldo se revisa con la venta bloqueada: dos abonos simultáneos no pueden pasarse del total
+            $venta = Venta::query()->lockForUpdate()->findOrFail($venta->id)->load('pagos');
+            if ($venta->estado === 'anulada') {
+                throw ValidationException::withMessages(['monto' => 'La venta está anulada.']);
+            }
+            if ($monto <= 0 || $monto > $venta->saldo + 0.01) {
+                throw ValidationException::withMessages(['monto' => 'El pago debe ser mayor a 0 y no superar el saldo ('.number_format($venta->saldo, 0, ',', '.').').']);
+            }
+
             $pago = $venta->pagos()->create([
                 'fecha' => now()->toDateString(), 'monto' => $monto, 'metodo' => $metodo,
                 'referencia' => $referencia, 'user_id' => auth()->id(),
@@ -121,6 +122,10 @@ class VentaService
             return;
         }
         DB::transaction(function () use ($venta, $motivo) {
+            $venta = Venta::query()->lockForUpdate()->findOrFail($venta->id);
+            if ($venta->estado === 'anulada') { // otra persona la anuló al mismo tiempo
+                return;
+            }
             foreach ($venta->items as $item) {
                 $this->inventario->entrada($item->producto, $item->cantidad, 0, 'devolucion_venta', $venta, "Anulación {$venta->numero}");
             }
