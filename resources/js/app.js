@@ -60,6 +60,7 @@ function normalizarPesos(form) {
 export function iniciarSelects(raiz = document) {
     raiz.querySelectorAll('select.input:not([data-nativo]):not(.tomselected)').forEach((sel) => {
         const ts = new TomSelect(sel, {
+            refreshThrottle: 0, // filtra al instante (TomSelect 2.3 espera 300 ms por defecto)
             create: false,
             allowEmptyOption: true,
             maxOptions: 500,
@@ -75,6 +76,8 @@ export function iniciarSelects(raiz = document) {
             onItemAdd() { this.wrapper.classList.remove('escribiendo'); setTimeout(() => this.blur(), 0); },
         });
         // Alpine (x-model) cambia el select original: sincronizar el control visible
+        // Oculta la opción elegida en cuanto se escribe la primera letra (sin esperar el evento onType)
+        ts.control_input.addEventListener('input', () => ts.wrapper.classList.toggle('escribiendo', ts.control_input.value.length > 0));
         sel.addEventListener('sincronizar', () => ts.setValue(sel.value, true));
     });
 }
